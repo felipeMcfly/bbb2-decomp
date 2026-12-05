@@ -1,0 +1,28 @@
+﻿# Local game files and analysis outputs; never commit these.
+/work/
+/data/
+/discs/
+/extracted/
+/ghidra/
+/reports-local/
+
+# Toolchains and generated build output.
+/tools/
+/.venv/
+/build/
+/out/
+*.o
+*.obj
+*.elf
+*.iso
+*.bin
+*.ps2
+*.p2s
+*.gzf
+*.gpr
+*.rep
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

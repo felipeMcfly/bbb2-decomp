@@ -1,0 +1,14 @@
+{
+  "target_id": "SCPS_151.19-ptbr-pre-widescreen",
+  "filename": "SCPS_151.19",
+  "size_bytes": 2361392,
+  "sha256": "0a298f2d051b74b79a6b03632299ef2244604203340a5ade45fe4d27044f985a",
+  "elf": {
+    "class": 1,
+    "data": 1,
+    "type": 2,
+    "machine": 8,
+    "entry": 1048584
+  },
+  "identity_note": "Extracted from the PT-BR image before the widescreen patch. Its relationship to the Japanese retail executable is not verified."
+}
