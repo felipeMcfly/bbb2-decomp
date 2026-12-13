@@ -14,8 +14,8 @@ Current project-level progress:
 | Assigned to a Bleach module | 0 / 7,126 |
 | Assigned to a source file | 0 / 7,126 |
 | Byte-matched complete | 0 / 7,126 |
-| Supplementary entry leads outside original export | 306 (not in denominator) |
-| Supplementary leads triaged / awaiting review | 111 / 195 |
+| Supplementary entry leads outside original export | 310 (not in denominator) |
+| Supplementary leads triaged / awaiting review | 235 / 75 |
 
 All 7,126 entries remain candidates. A function counts as complete only from an exact per-function match report produced by the measured Bleach build; this script cannot mark a function matched. No function is currently complete.
 

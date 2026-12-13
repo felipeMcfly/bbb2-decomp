@@ -8,7 +8,7 @@ The goal is to recover readable, documented C/C++ source incrementally and verif
 
 The translated-image ELF before the widescreen patch has been analyzed in Ghidra 12.1.2 with the Emotion Engine Reloaded extension. The initial Ghidra export lists 7,126 function candidates. This is only an inventory: boundaries and completeness have not been verified, and no function is confirmed as a match.
 
-Current progress: 7,126 / 7,126 original Ghidra entries inventoried; 2 entries triaged in that register; 0 boundaries validated; 0 assigned to a Bleach module; 0 assigned to a source file; 0 byte-matched functions. A separate local queue has 306 supplementary entry leads (111 triaged, 195 awaiting review), not yet merged into the baseline. The per-address registers and Ghidra project stay local under ignored `work/`. See [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md) for provenance and audit results, [docs/PROGRESS.md](docs/PROGRESS.md) for the accounting rules, and [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) for the planned source/config/report organization. Progress numbers are a snapshot; automated build-and-compare reporting is not in place yet.
+Current progress: 7,126 / 7,126 original Ghidra entries inventoried; 2 entries triaged in that register; 0 boundaries validated; 0 assigned to a Bleach module; 0 assigned to a source file; 0 byte-matched functions. A separate local queue has 310 supplementary entry leads (235 triaged, 75 awaiting review), not yet merged into the baseline. The per-address registers and Ghidra project stay local under ignored `work/`. See [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md) for provenance and audit results, [docs/PROGRESS.md](docs/PROGRESS.md) for the accounting rules, and [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) for the planned source/config/report organization. Progress numbers are a snapshot; automated build-and-compare reporting is not in place yet.
 
 The ELF comment points to the Metrowerks CodeWarrior PS2 compiler family, but the exact compiler build and flags still need probes. Ghidra maps all candidates into one read/write/execute ELF block; the first ELF/range audit is documented in [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md), and code/data/module ranges still need review before candidates are assigned. The target ELF's exact retail identity also remains unverified.
 
@@ -34,7 +34,7 @@ Keep this checklist current as work is completed. The detailed methodology and o
 - [x] Evaluate Splat's ELF import. It reads this ELF but emits one `cod` segment and treats the full load image as assembly; its automatic function count is not suitable as our register without a manual split.
 - [x] Probe a candidate Metrowerks PS2 2.4 compiler executable. It reports Engineering Build 0017, but the compile attempt is blocked by FlexLM because no license is installed; this does not identify the game's exact toolchain. The proprietary candidate stays local under ignored `tools/`.
 - [ ] Complete the ELF map: the first pass recorded PT_LOAD geometry and Ghidra listing coverage, but code/data, SDK/library, and embedded-module ranges remain unclassified. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md).
-- [ ] Review possible unrepresented code, including the 306 supplementary entry leads (111 triaged, 195 awaiting review), shorter unclassified instruction runs, and the corridor `0x001E6F68-0x001E8523`; validate boundaries and look for omitted code. The candidate audit flags 401 multi-range bodies and 341 eight-byte bodies; these are review queues, not confirmed errors. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md) and [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md).
+- [ ] Review possible unrepresented code, including the 310 supplementary entry leads (235 triaged, 75 awaiting review), shorter unclassified instruction runs, and the corridor `0x001E6F68-0x001E8523`; validate boundaries and look for omitted code. The candidate audit flags 401 multi-range bodies and 341 eight-byte bodies; these are review queues, not confirmed errors. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md) and [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md).
 - [ ] Define an auditable coverage manifest and checker. Preserve all 7,126 original entries with a disposition and evidence; assign module/source only to validated functions.
 - [ ] Obtain a legally usable compiler/assembler setup and identify the exact build and flags with small compile probes.
 - [ ] Set up function-level object comparison and progress reports with `objdiff`, following Sly's reporting workflow.
@@ -47,8 +47,8 @@ Update this checklist and the progress report as each item is completed; do not 
 
 ## References
 
-- [Sly 2 matching decompilation](https://github.com/OpenThievius/sly2-decomp) — workflow and repository organization reference; no game-specific source is copied.
-- [decomp-kit](https://github.com/kira-502/decomp-kit) — candidate PS1/PS2 analysis and matching tools.
-- [Ghidra Emotion Engine Reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded) — PS2 processor support for Ghidra.
+- [Sly 2 matching decompilation](https://github.com/OpenThievius/sly2-decomp)  -  workflow and repository organization reference; no game-specific source is copied.
+- [decomp-kit](https://github.com/kira-502/decomp-kit)  -  candidate PS1/PS2 analysis and matching tools.
+- [Ghidra Emotion Engine Reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded)  -  PS2 processor support for Ghidra.
 
 See [docs/STARTING_PLAN.md](docs/STARTING_PLAN.md) for the work plan.
