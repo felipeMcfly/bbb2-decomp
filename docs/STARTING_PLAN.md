@@ -2,7 +2,7 @@
 
 ## Objective
 
-Recover the Bleach: Blade Battlers 2nd program as readable C/C++ in small, verifiable steps. The current canonical candidate is the EE executable `SCPS_151.19` extracted from the PT-BR ISO before the widescreen patch; its identity relative to the Japanese retail executable is not yet verified. The existing native recomp remains a local tool for running and observing the game; its generated C++ is not treated as recovered source.
+Deliver a **native PC port** of Bleach: Blade Battlers 2nd in readable, portable C++. Recover the game in small steps and verify the PS2 reconstruction against the canonical executable. Use those validated functions as the equivalence baseline for the PC implementation, then compare representative behavior and game scenarios on both targets. The current canonical candidate is the EE executable `SCPS_151.19` extracted from the PT-BR ISO before the widescreen patch; its identity relative to the Japanese retail executable is not yet verified. The existing native recomp remains a local tool for running and observing the game; its generated C++ is not treated as recovered source.
 
 ## Rules for the first phase
 
@@ -26,16 +26,28 @@ Recover the Bleach: Blade Battlers 2nd program as readable C/C++ in small, verif
 6. **Pilot function:** choose a small, low-risk function; produce a source draft, compile it, inspect the diff, and document what matches and what remains unknown.
 7. **Expand carefully:** after the pilot works, add symbol/type tracking, nonmatching drafts, reports, and module boundaries incrementally.
 
+8. **PC data and platform boundary.** Recover types, lifetimes, and ownership for game state. Convert fixed EE addresses and callbacks into typed native references. Preserve verified EE widths in serialized data and isolate EE-specific hardware and ABI details from portable game code. [PC port address map](PC_PORT.md)
+9. **Native PC build.** Build the recovered gameplay with native implementations of the platform services it uses. Verify representative scenarios against the PS2 baseline, including state transitions, timing, input, rendering, and audio as those systems become available.
+
 Use [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md) to keep source, drafts, configuration, reports, and local analysis products in distinct roles. Its planned directories are not evidence that the corresponding build pipeline exists yet.
+
+## Local automation
+
+1. Run the read-only Ghidra script `work/ScanUncoveredLeaves.java` through the scanner-only command to refresh `work/uncovered_leaves.tsv`. The queue covers unseen game functions with 150–400 instructions and excludes the evidence-backed SDK and runtime entries.
+2. Run `scripts/auto_grind.ps1` with a local Luna executor. The `scripts/run_codex_luna.ps1` adapter can be used when its Codex backend has been configured for local inference. Round outputs are C++98 drafts, provisional comparison ranges, inventory source mappings, and logs.
+3. Run `scripts/build_leaf_drafts.py --sdatathreshold 8` with the local WSL compiler and validate isolated links against the canonical ELF. The loop runs this build and `function_progress.py --write` automatically at the end.
+4. Feed remaining comparison gaps to local `decomp-permuter` in WSL. Review candidate source changes and run the normal build and inventory update again to verify any improvement.
+
+[Commands and local prerequisites](MATCHING_WORKFLOW.md#offline-candidate-wave)
 
 ## Next checks
 
 - Treat the translated-image ELF before the widescreen patch as the initial matching target; compare it to a Japanese retail ELF only if that copy becomes available or if cross-version support is wanted.
-- Complete the ELF map in [EXECUTABLE_MAP.md](EXECUTABLE_MAP.md): the first pass confirms PT_LOAD geometry and records Ghidra listing coverage, but code/data, SDK/library, and embedded-module ranges remain unclassified. Review the 310 supplementary entry leads (235 triaged, 75 awaiting manual review), beginning with the possible unrepresented-code corridor `0x001E6F68-0x001E8523`, before reconciling additions into the baseline candidate register.
+- Complete the ELF map in [EXECUTABLE_MAP.md](EXECUTABLE_MAP.md): the first pass confirms PT_LOAD geometry and records Ghidra listing coverage, but code/data, SDK/library, and embedded-module ranges remain unclassified. Review the 311 supplementary entry leads (311 triaged, 0 awaiting initial triage), beginning with the possible unrepresented-code corridor `0x001E6F68-0x001E8523`, before reconciling additions into the baseline candidate register.
 - Maintain the Ghidra function list as a candidate-only register; see [FUNCTION_INVENTORY.md](FUNCTION_INVENTORY.md) for its provenance, schema, and export script. Review structural candidates (401 multi-range bodies and 341 eight-byte bodies); these queues can overlap and are not false-positive counts.
 - Define an auditable disposition for every original entry and track inventory coverage, boundary validation, module/source mapping, drafts, and byte-matched completion separately; see [PROGRESS.md](PROGRESS.md). Assign modules only after ranges and boundaries are validated.
 - Evaluate decomp-kit's available Metrowerks compiler builds as probe candidates; do not inherit Sly's EE-GCC selection or Splat's EEGCC guess. A local MW PS2 2.4 Engineering Build 0017 probe prints its version/help, but compiling stops at FlexLM because no valid license is installed. Do not treat it as the game toolchain or put its proprietary files in Git.
-- The gp-relative routines at `0x001001E0` and `0x001001F0` have been triaged as likely BSS accessors; keep their provisional status and choose a pilot only after boundary and compiler probes.
+- The GP-relative leaves at `0x001001E0` and `0x001001F0` have validated eight-byte extents. The load leaf at `0x001001F0` is the objdiff diagnostic pilot. The selector at `0x001B3040` has a verified decomp.me object under `MWCPS2 3.0.1b210 (Built 060308)` with `-O4,p -lang=c++`. PS2DEV GNU ld 2.45.1 linked the saved object in an isolated ELF and reproduced its original 88 bytes. Local PS2DEV syntax and link checks use the staged Windows runtime DLLs.
 - Find a legally usable matching compiler/assembler setup, then probe candidate builds and flags against small functions before setting up a byte-match gate. The 2.4.0017 compile probe is currently blocked by its license check; its local archive and files remain ignored under `tools/`.
 - Keep the current Ghidra analysis and raw inventory under `work/`; do not bulk-decompile until the compiler and function-boundary workflow are validated.
 - Keep the denominator transparent as boundary review proceeds: publish both the original-entry count and the confirmed-function count, with unresolved/excluded dispositions accounted for.

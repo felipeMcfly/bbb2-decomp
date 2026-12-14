@@ -3,16 +3,22 @@
 
 import argparse
 import csv
+import hashlib
+import json
 import re
 import sys
 from collections import Counter
 from pathlib import Path
+
+from setup_elf import TARGET_CONFIG, WORK_ELF
+from verify_linked_function import linked_code, relocatable_code
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INVENTORY = ROOT / "work" / "function_inventory.tsv"
 DEFAULT_SUPPLEMENT = ROOT / "work" / "provisional_function_entries.tsv"
 DEFAULT_OUTPUT = ROOT / "docs" / "PROGRESS.md"
+DEFAULT_DECOMPME = ROOT / "config" / "decompme_results.json"
 REQUIRED_COLUMNS = {
     "entry", "name", "body_bytes", "thunk", "status", "review_state",
     "module", "source_file", "review_note",
@@ -61,6 +67,15 @@ def load_inventory(path: Path) -> list[dict[str, str]]:
             raise ValueError(f"non-positive body size on TSV line {line_number}: {entry}")
         if row["review_state"] != "unreviewed" and not row["review_note"].strip():
             raise ValueError(f"reviewed entry needs an evidence note: {entry}")
+        validated_end = row.get("validated_end_inclusive") or ""
+        if row["review_state"] == "boundary_validated":
+            if not ADDRESS_RE.fullmatch(validated_end):
+                raise ValueError(f"validated entry needs an inclusive end address: {entry}")
+            start, end = int(entry, 16), int(validated_end, 16)
+            if start % 4 or end % 4 != 3 or end - start + 1 != body_addresses:
+                raise ValueError(f"validated range differs from the original contiguous body: {entry}")
+        elif validated_end:
+            raise ValueError(f"validated end without boundary review: {entry}")
     return rows
 
 
@@ -88,7 +103,7 @@ def load_supplement(path: Path, inventory_entries: set[str]) -> list[dict[str, s
         seen.add(key)
         if row["status"] != "candidate":
             raise ValueError(f"supplement status must remain 'candidate': {entry}")
-        if row["review_state"] not in {"unreviewed", "triaged_candidate"}:
+        if row["review_state"] not in REVIEW_STATES:
             raise ValueError(f"invalid supplement review_state: {entry}")
         if not row["evidence"].strip():
             raise ValueError(f"supplement entry needs its evidence or triage basis: {entry}")
@@ -100,16 +115,190 @@ def load_supplement(path: Path, inventory_entries: set[str]) -> list[dict[str, s
             raise ValueError(f"invalid proposed boundary on supplement TSV line {line_number}") from error
         if size <= 0 or end < start or end - start + 1 != size:
             raise ValueError(f"inconsistent proposed boundary or size: {entry}")
+        if row["review_state"] == "boundary_validated" and (start % 4 or end % 4 != 3):
+            raise ValueError(f"validated supplement boundary is not instruction-aligned: {entry}")
     return rows
 
 
-def render(rows: list[dict[str, str]], supplement_rows: list[dict[str, str]]) -> str:
+def count_decompme_matches(path: Path, rows: list[dict[str, str]]) -> tuple[int, int, int]:
+    target = json.loads((ROOT / "config" / "target.json").read_text(encoding="utf-8"))
+    entries = {row["entry"].lower(): row for row in rows}
+    seen = set()
+    verified_objects = 0
+    verified_isolated_links = 0
+    for result in json.loads(path.read_text(encoding="utf-8")):
+        entry = result["entry"].lower()
+        if entry in seen or entry not in entries:
+            raise ValueError(f"duplicate or unknown decomp.me result: {entry}")
+        row = entries[entry]
+        if (result["target_sha256"] != target["sha256"]
+                or row["review_state"] != "boundary_validated"
+                or row["validated_end_inclusive"].lower() != result["end_inclusive"].lower()
+                or row["source_file"] != result["source_path"]):
+            raise ValueError(f"decomp.me result conflicts with the target or reviewed inventory: {entry}")
+        if not result["compiler"] or result["reported_score_percent"] != 100:
+            raise ValueError(f"decomp.me result needs a compiler and a reported 100% score: {entry}")
+        source = (ROOT / result["source_path"]).resolve()
+        source.relative_to((ROOT / "src").resolve())
+        normalized = source.read_text(encoding="utf-8").encode("utf-8")
+        if hashlib.sha256(normalized).hexdigest() != result["source_sha256_lf"]:
+            raise ValueError(f"source changed since the decomp.me result: {entry}")
+        verification = result.get("verification")
+        if verification:
+            check = verification["object_comparison"]
+            if (verification["source_sha256_lf"] != result["source_sha256_lf"]
+                    or verification["decompme_diff_score"] != 0
+                    or verification["decompme_max_score"] <= 0
+                    or not check["exact_byte_match"]
+                    or check["candidate_format"] != "ET_REL"
+                    or check["entry"] != result["entry"]
+                    or check["end_inclusive"] != result["end_inclusive"]
+                    or check["byte_count"] != int(row["body_bytes"])
+                    or check["target_sha256"] != result["target_sha256"]
+                    or check["target_bytes_sha256"] != result["target_bytes_sha256"]
+                    or check["candidate_bytes_sha256"] != result["target_bytes_sha256"]):
+                raise ValueError(f"invalid compiled object verification: {entry}")
+            verified_objects += 1
+            isolated = verification.get("isolated_link")
+            if isolated:
+                linked = isolated["comparison"]
+                if (isolated["input_object_sha256"] != check["candidate_sha256"]
+                        or not linked["exact_byte_match"]
+                        or linked["candidate_format"] != "ET_EXEC"
+                        or linked["entry"] != check["entry"]
+                        or linked["end_inclusive"] != check["end_inclusive"]
+                        or linked["byte_count"] != check["byte_count"]
+                        or linked["target_sha256"] != check["target_sha256"]
+                        or linked["target_bytes_sha256"] != check["target_bytes_sha256"]
+                        or linked["candidate_bytes_sha256"] != check["target_bytes_sha256"]):
+                    raise ValueError(f"invalid isolated link verification: {entry}")
+                verified_isolated_links += 1
+        seen.add(entry)
+    return len(seen), verified_objects, verified_isolated_links
+
+
+def count_local_exact_drafts() -> set[str]:
+    """Return leaf sources whose isolated linked code equals the canonical bytes."""
+    target = json.loads((ROOT / "config" / "target.json").read_text(encoding="utf-8"))
+    target_sha256 = target["sha256"].lower()
+    matched = set()
+    report_root = ROOT / "work" / "objdiff" / "leaf-drafts"
+    sources = sorted((ROOT / "nonmatching").glob("func_*.cpp")) + sorted((ROOT / "src").glob("func_*.cpp"))
+    for source in sources:
+        report_path = report_root / source.stem / "verification.json"
+        if not report_path.is_file():
+            continue
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        if report.get("entry", "").lower() != "0x" + source.stem.removeprefix("func_").lower():
+            raise ValueError(f"leaf verification entry does not match its source: {source.name}")
+        if report.get("target_sha256", "").lower() != target_sha256:
+            raise ValueError(f"leaf verification uses a different target: {source.name}")
+        if not report.get("exact_original_bytes") or report.get("objdiff_percent") != 100.0:
+            continue
+        if report.get("source_sha256", "").lower() != hashlib.sha256(source.read_bytes()).hexdigest():
+            raise ValueError(f"leaf verification is stale for its source: {source.name}")
+        address = int(report["entry"], 16)
+        length = int(report["target_bytes"])
+        linked = ROOT / "work" / "mwcc_objs" / "linked" / f"{source.stem}.elf"
+        expected, _ = linked_code(WORK_ELF / target["filename"], address, length)
+        actual, digest = linked_code(linked, address, length)
+        if (actual != expected or report.get("target_bytes") != report.get("draft_bytes")
+                or digest != report.get("linked_elf_sha256")
+                or hashlib.sha256(actual).hexdigest() != report.get("linked_function_sha256")):
+            raise ValueError(f"exact leaf report failed isolated byte verification: {source.name}")
+        matched.add(report["entry"].lower())
+    return matched
+
+
+def count_local_mwcc_object_matches(rows: list[dict[str, str]]) -> set[str]:
+    """Revalidate saved object bytes and objdiff results against the canonical ELF."""
+    path = ROOT / "config" / "mwcc_object_matches.json"
+    target = json.loads(TARGET_CONFIG.read_text(encoding="utf-8"))
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if (report.get("target_id") != target["target_id"]
+            or report.get("target_sha256", "").lower() != target["sha256"].lower()):
+        raise ValueError("local CodeWarrior object report targets a different ELF")
+    by_entry = {row["entry"].lower(): row for row in rows}
+    seen = set()
+    exact = set()
+    comparisons = report.get("comparisons", [])
+    for result in comparisons:
+        entry = result["entry"].lower()
+        if entry in seen or entry not in by_entry:
+            raise ValueError(f"duplicate or unknown local object comparison: {entry}")
+        row = by_entry[entry]
+        if (row["review_state"] != "boundary_validated"
+                or row["validated_end_inclusive"].lower() != result["end_inclusive"].lower()
+                or int(result["byte_count"]) != int(row["body_bytes"])):
+            raise ValueError(f"local object comparison conflicts with the reviewed range: {entry}")
+        seen.add(entry)
+        # New isolated builds supersede the archived diagnostics for drafts.
+        if not result.get("exact_byte_match"):
+            continue
+        source = (ROOT / result["source_path"]).resolve()
+        if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != result["source_sha256"]:
+            raise ValueError(f"local object comparison is stale for its source: {entry}")
+        if (result.get("source_sha256_at_build")
+                and result["source_sha256_at_build"] != result["source_sha256"]):
+            raise ValueError(f"local object comparison source differs from its WSL build: {entry}")
+        object_path = (ROOT / result["object_path"]).resolve()
+        object_path.relative_to((ROOT / "work" / "mwcc_objs").resolve())
+        if not object_path.is_file() or hashlib.sha256(object_path.read_bytes()).hexdigest() != result["object_sha256"]:
+            raise ValueError(f"local object comparison is stale for its object: {entry}")
+        comparison_path = (ROOT / result["comparison_path"]).resolve()
+        comparison_path.relative_to((ROOT / "work" / "mwcc_objs").resolve())
+        if (not comparison_path.is_file()
+                or hashlib.sha256(comparison_path.read_bytes()).hexdigest()
+                != result["comparison_sha256"]):
+            raise ValueError(f"local object comparison is stale for its comparison input: {entry}")
+        target_start, target_end = int(entry, 16), int(result["end_inclusive"], 16)
+        expected, target_digest = linked_code(
+            WORK_ELF / target["filename"], target_start, target_end - target_start + 1
+        )
+        if (target_digest.lower() != target["sha256"].lower()
+                or hashlib.sha256(expected).hexdigest() != result["target_bytes_sha256"]):
+            raise ValueError(f"local object comparison has stale canonical bytes: {entry}")
+        if result.get("exact_byte_match"):
+            linked_path = result.get("linked_elf_path")
+            if linked_path:
+                linked = (ROOT / linked_path).resolve()
+                linked.relative_to((ROOT / "work" / "mwcc_objs").resolve())
+                if (not linked.is_file()
+                        or hashlib.sha256(linked.read_bytes()).hexdigest()
+                        != result.get("linked_elf_sha256")):
+                    raise ValueError(f"local object comparison is stale for its linked ELF: {entry}")
+                candidate, _ = linked_code(linked, int(entry, 16), len(expected))
+            else:
+                symbol = f"func_{entry[2:].upper()}"
+                candidate, _ = relocatable_code(object_path, symbol, len(expected))
+            if (result.get("objdiff_percent") != 100.0
+                    or candidate != expected
+                    or hashlib.sha256(candidate).hexdigest() != result.get("candidate_bytes_sha256")):
+                raise ValueError(f"local object match failed byte-level revalidation: {entry}")
+            exact.add(entry)
+    return exact
+
+
+def render(
+    rows: list[dict[str, str]], supplement_rows: list[dict[str, str]],
+    reported_matches: int, verified_objects: int, verified_isolated_links: int,
+    mwcc_object_matches: int,
+) -> str:
     review_states = Counter(row["review_state"] for row in rows)
-    module_mapped = sum(row["module"].strip() not in ("", "unassigned") for row in rows)
+    library_count = sum(row["module"].startswith(("sdk/", "runtime/")) for row in rows)
+    module_mapped = sum(row["module"].strip() not in ("", "unassigned") and
+                        not row["module"].startswith(("sdk/", "runtime/")) for row in rows)
+    modules = Counter(row["module"] for row in rows)
+    game_modules = ("battle", "character", "ui", "sound", "system")
     source_mapped = sum(bool(row["source_file"].strip()) for row in rows)
     candidate_count = sum(row["status"] == "candidate" for row in rows)
-    complete_count = 0  # Exact-match results must come from a future objdiff report importer.
+    complete_count = 0  # The linked-game comparison is still pending.
     supplement_states = Counter(row["review_state"] for row in supplement_rows)
+    draft_sources = sorted((ROOT / "nonmatching").glob("func_*.cpp"))
+    draft_comparisons = sum(
+        (ROOT / "work" / "objdiff" / "leaf-drafts" / source.stem / "verification.json").is_file()
+        for source in draft_sources
+    )
 
     lines = [
         "# Function mapping and completion",
@@ -125,17 +314,34 @@ def render(rows: list[dict[str, str]], supplement_rows: list[dict[str, str]]) ->
         f"| Entries inventoried | {len(rows):,} / {len(rows):,} |",
         f"| Ghidra register candidates triaged (boundaries still provisional) | {review_states['triaged_candidate']:,} / {len(rows):,} |",
         f"| Boundaries validated | {review_states['boundary_validated']:,} / {len(rows):,} |",
+        f"| Excluded from game scanning as SDK or runtime | {library_count:,} / {len(rows):,} |",
         f"| Assigned to a Bleach module | {module_mapped:,} / {len(rows):,} |",
         f"| Assigned to a source file | {source_mapped:,} / {len(rows):,} |",
-        f"| Byte-matched complete | {complete_count:,} / {len(rows):,} |",
+        f"| decomp.me 100% results reported by contributors | {reported_matches:,} / {len(rows):,} |",
+        f"| Byte matches verified in compiled objects | {verified_objects:,} / {len(rows):,} |",
+        f"| Exact local CodeWarrior-compatible object matches | {mwcc_object_matches:,} / {len(json.loads((ROOT / 'config' / 'leaf_drafts.json').read_text(encoding='utf-8')))+1:,} |",
+        f"| Byte matches verified in isolated linked ELF pilots | {verified_isolated_links:,} / {len(rows):,} |",
+        f"| Byte matches verified in the linked game build | {complete_count:,} / {len(rows):,} |",
+        f"| Readable C++ drafts in `nonmatching/` (not a match count) | {len(draft_sources):,} |",
+        f"| Drafts with local PS2DEV/objdiff verification reports | {draft_comparisons:,} / {len(draft_sources):,} |",
         f"| Supplementary entry leads outside original export | {len(supplement_rows):,} (not in denominator) |",
-        f"| Supplementary leads triaged / awaiting review | {supplement_states['triaged_candidate']:,} / {supplement_states['unreviewed']:,} |",
+        f"| Supplementary leads triaged / boundary-validated / awaiting review | {supplement_states['triaged_candidate']:,} / {supplement_states['boundary_validated']:,} / {supplement_states['unreviewed']:,} |",
         "",
-        f"All {candidate_count:,} entries remain candidates. A function counts as complete only from an exact per-function match report produced by the measured Bleach build; this script cannot mark a function matched. No function is currently complete.",
+        f"The {candidate_count:,} entries remain in the original candidate register. Compiled-object and isolated-link counts require exact bytes from the canonical ELF. Game-build completion requires a comparison from the linked game executable.",
+        "",
+        "Compiled-object totals combine validated contributor objects, exact locally linked drafts, and exact saved CodeWarrior-compatible objects. The local object importer rechecks target/source/object/comparison-input fingerprints and, when present, the isolated linked ELF bytes. Isolated-link totals include only independently checked links; full-game verification remains a separate measure.",
         "",
         "The supplementary leads are a local review queue for instruction runs outside the original Ghidra function-body union. They remain candidates and are excluded from the 7,126-entry baseline until an auditable reconciliation adds them.",
         "",
         "Run `python3 scripts/function_progress.py --write` from the repository root to validate the local register and regenerate this summary. The raw per-address register stays under ignored `work/`; the summary contains aggregate counts only.",
+        "",
+        "## Bleach modules",
+        "",
+        "| Module | Entries assigned |",
+        "| --- | ---: |",
+        *(f"| `{module}` | {modules[module]:,} / {len(rows):,} |" for module in game_modules),
+        "",
+        "See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.",
         "",
         "## Accounting rules",
         "",
@@ -151,20 +357,20 @@ def render(rows: list[dict[str, str]], supplement_rows: list[dict[str, str]]) ->
         "",
         "Always report numerators, denominators, target fingerprint, and evidence source. Preserve every original entry in the reconciled register; classify exclusions with evidence instead of deleting them. The original-entry denominator and validated-function denominator must remain distinguishable.",
         "",
-        "The exact-match importer is not implemented. This report intentionally shows zero matches rather than inferring them from source presence, a fuzzy score, or a successful compile.",
+        "Contributor results are recorded in [decompme_results.json](../config/decompme_results.json). Local CodeWarrior-compatible object results are recorded in [mwcc_object_matches.json](../config/mwcc_object_matches.json) and revalidated against source/object hashes, the reviewed function range, and canonical ELF bytes.",
         "",
         "## Workflow adapted from Sly 2",
         "",
         "Sly 2 keeps a function manifest with address, name, size, and source file; groups functions into modules; keeps the best compiling source for unmatched functions; and reports functions as matched only when the linked result reproduces retail bytes. Its README describes a Sly 1 code matcher as one input to module/name recovery. That matcher and its recovered mappings are game-specific, so they are not imported here.",
         "",
-        "For Bleach, use the same separation of concerns; see [MATCHING_WORKFLOW.md](MATCHING_WORKFLOW.md) for the planned `objdiff` and exact-build roles:",
+        "The [matching workflow](MATCHING_WORKFLOW.md) describes the objdiff pilot and the exact-link checks required for progress.",
         "",
         "1. **Inventory:** Ghidra entry and provisional body size, kept locally.",
         "2. **Mapping:** assign a Bleach module and source file only after evidence from references, executable layout, behavior, or verified name recovery. Record evidence for each assignment.",
         "3. **Draft:** keep readable but unproven reconstructions separate from matched code.",
         "4. **Complete:** count a function only after compiling with the identified toolchain and checking byte equality against the canonical ELF.",
         "",
-        "The initial mapping pass must first validate Ghidra boundaries and partition the EE image into code, data, SDK/library, and game-specific ranges. Then map call-graph clusters and callers/callees to provisional modules. Small routines at `0x001001E0` and `0x001001F0` have been triaged as gp-relative accessors based on their instructions, decompiler output, and incoming references; their boundaries and source meaning remain provisional. See [FUNCTION_INVENTORY.md](FUNCTION_INVENTORY.md).",
+        "The initial mapping pass must first validate Ghidra boundaries and partition the EE image into code, data, SDK/library, and game-specific ranges. Then map call-graph clusters and callers/callees to provisional modules. The GP-relative leaves at `0x001001E0` and `0x001001F0` have validated eight-byte extents. The C declarations and link context still require evidence. See [FUNCTION_INVENTORY.md](FUNCTION_INVENTORY.md).",
         "",
         "Reference workflow: [Sly 2 README](https://github.com/OpenThievius/sly2-decomp), [Sly 2 source layout and manifest](https://github.com/OpenThievius/sly2-decomp/blob/main/src/README.md).",
         "",
@@ -176,20 +382,38 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY)
     parser.add_argument("--supplement", type=Path, default=DEFAULT_SUPPLEMENT)
+    parser.add_argument("--decompme-results", type=Path, default=DEFAULT_DECOMPME)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--write", action="store_true", help="write the generated report")
     args = parser.parse_args()
     try:
         rows = load_inventory(args.inventory)
         supplement_rows = load_supplement(args.supplement, {row["entry"].strip().lower() for row in rows})
-        report = render(rows, supplement_rows)
+        reported, _, _ = count_decompme_matches(args.decompme_results, rows)
+        decompme_rows = json.loads(args.decompme_results.read_text(encoding="utf-8"))
+        decompme_objects = {
+            result["entry"].lower() for result in decompme_rows
+            if result.get("verification", {}).get("object_comparison", {}).get("exact_byte_match")
+        }
+        decompme_links = {
+            result["entry"].lower() for result in decompme_rows
+            if result.get("verification", {}).get("isolated_link", {}).get("comparison", {}).get("exact_byte_match")
+        }
+        local_exact_drafts = count_local_exact_drafts()
+        mwcc_objects = count_local_mwcc_object_matches(rows)
+        report = render(
+            rows, supplement_rows, reported,
+            len(decompme_objects | local_exact_drafts | mwcc_objects),
+            len(decompme_links | local_exact_drafts),
+            len(mwcc_objects | local_exact_drafts),
+        )
         if args.write:
             args.output.write_text(report, encoding="utf-8", newline="\n")
             print(f"Validated {len(rows):,} unique candidate entries; wrote {args.output}")
         else:
             print(report, end="")
         return 0
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"function_progress: {error}", file=sys.stderr)
         return 1
 

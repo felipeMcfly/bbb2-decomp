@@ -1,0 +1,35 @@
+#include "ee_integer_types.hpp"
+typedef uint8_t undefined1; typedef uint16_t undefined2; typedef uint32_t undefined4; typedef uint64_t undefined8;
+typedef uint8_t byte; typedef uint32_t uint; typedef unsigned long ulong;
+extern "C" uint64_t func_0013F9F0(...);
+
+extern "C" void func_0020DD40(undefined4 *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+                 undefined4 param_5)
+
+{
+  undefined4 uVar1;
+  undefined4 *puVar2;
+  int iVar4;
+  undefined4 *puVar5;
+  long lVar3;
+  
+  lVar3 = func_0013F9F0(0x20dc10,0x270,0x240,0x309,2,0);
+  puVar2 = (undefined4 *)lVar3;
+  if (lVar3 != 0) {
+    iVar4 = 8;
+    puVar5 = puVar2;
+    do {
+      iVar4 = iVar4 + -1;
+      uVar1 = param_1[1];
+      *puVar5 = *param_1;
+      param_1 = param_1 + 2;
+      puVar5[1] = uVar1;
+      puVar5 = puVar5 + 2;
+    } while (0 < iVar4);
+    puVar2[0x14] = param_2;
+    puVar2[0x15] = param_3;
+    puVar2[0x16] = param_4;
+    puVar2[0x17] = param_5;
+  }
+  return;
+}

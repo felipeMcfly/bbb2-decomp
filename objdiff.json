@@ -1,0 +1,563 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/v3.8.2/config.schema.json",
+  "min_version": "3.8.2",
+  "build_target": false,
+  "build_base": false,
+  "units": [
+    {
+      "name": "probe/gp-load",
+      "target_path": "work/objdiff/expected/gp_load.o",
+      "base_path": "work/objdiff/current/gp_load.o",
+      "metadata": {
+        "complete": false
+      }
+    },
+    {
+      "name": "probe/selector",
+      "target_path": "work/objdiff/expected/func_001B3040.o",
+      "base_path": "work/objdiff/current/func_001B3040.o",
+      "metadata": {
+        "source_path": "src/func_001B3040.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "probe/selector-ps2dev",
+      "target_path": "work/objdiff/expected/func_001B3040.o",
+      "base_path": "work/objdiff/ps2dev/func_001B3040.o",
+      "metadata": {
+        "source_path": "src/func_001B3040.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00257B70",
+      "target_path": "work/objdiff/leaf-drafts/func_00257B70/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00257B70/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00257B70.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00259CB0",
+      "target_path": "work/objdiff/leaf-drafts/func_00259CB0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00259CB0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00259CB0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0025A1B0",
+      "target_path": "work/objdiff/leaf-drafts/func_0025A1B0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0025A1B0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0025A1B0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001077D0",
+      "target_path": "work/objdiff/leaf-drafts/func_001077D0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001077D0/current.o",
+      "metadata": {
+        "source_path": "src/func_001077D0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00107918",
+      "target_path": "work/objdiff/leaf-drafts/func_00107918/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00107918/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00107918.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00107B20",
+      "target_path": "work/objdiff/leaf-drafts/func_00107B20/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00107B20/current.o",
+      "metadata": {
+        "source_path": "src/func_00107B20.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00107B38",
+      "target_path": "work/objdiff/leaf-drafts/func_00107B38/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00107B38/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00107B38.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00107B48",
+      "target_path": "work/objdiff/leaf-drafts/func_00107B48/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00107B48/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00107B48.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001001E0",
+      "target_path": "work/objdiff/leaf-drafts/func_001001E0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001001E0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_001001E0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001001F0",
+      "target_path": "work/objdiff/leaf-drafts/func_001001F0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001001F0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_001001F0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00100998",
+      "target_path": "work/objdiff/leaf-drafts/func_00100998/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00100998/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00100998.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00101050",
+      "target_path": "work/objdiff/leaf-drafts/func_00101050/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00101050/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00101050.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00101078",
+      "target_path": "work/objdiff/leaf-drafts/func_00101078/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00101078/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00101078.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00101DC8",
+      "target_path": "work/objdiff/leaf-drafts/func_00101DC8/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00101DC8/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00101DC8.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00103E28",
+      "target_path": "work/objdiff/leaf-drafts/func_00103E28/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00103E28/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00103E28.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00105010",
+      "target_path": "work/objdiff/leaf-drafts/func_00105010/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00105010/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00105010.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001079E0",
+      "target_path": "work/objdiff/leaf-drafts/func_001079E0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001079E0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_001079E0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001083D0",
+      "target_path": "work/objdiff/leaf-drafts/func_001083D0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001083D0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_001083D0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001EE630",
+      "target_path": "work/objdiff/leaf-drafts/func_001EE630/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001EE630/current.o",
+      "metadata": {
+        "source_path": "src/func_001EE630.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001EE640",
+      "target_path": "work/objdiff/leaf-drafts/func_001EE640/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001EE640/current.o",
+      "metadata": {
+        "source_path": "src/func_001EE640.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001EE650",
+      "target_path": "work/objdiff/leaf-drafts/func_001EE650/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001EE650/current.o",
+      "metadata": {
+        "source_path": "src/func_001EE650.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234AE0",
+      "target_path": "work/objdiff/leaf-drafts/func_00234AE0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234AE0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234AE0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234B60",
+      "target_path": "work/objdiff/leaf-drafts/func_00234B60/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234B60/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234B60.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234E30",
+      "target_path": "work/objdiff/leaf-drafts/func_00234E30/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234E30/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234E30.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234E50",
+      "target_path": "work/objdiff/leaf-drafts/func_00234E50/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234E50/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234E50.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234E70",
+      "target_path": "work/objdiff/leaf-drafts/func_00234E70/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234E70/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234E70.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234E90",
+      "target_path": "work/objdiff/leaf-drafts/func_00234E90/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234E90/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234E90.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C100",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C100/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C100/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C100.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C120",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C120/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C120/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C120.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C140",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C140/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C140/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C140.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C180",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C180/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C180/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C180.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C1C0",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C1C0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C1C0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C1C0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0023C200",
+      "target_path": "work/objdiff/leaf-drafts/func_0023C200/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0023C200/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0023C200.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00244F00",
+      "target_path": "work/objdiff/leaf-drafts/func_00244F00/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00244F00/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00244F00.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00244F30",
+      "target_path": "work/objdiff/leaf-drafts/func_00244F30/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00244F30/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00244F30.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00244F50",
+      "target_path": "work/objdiff/leaf-drafts/func_00244F50/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00244F50/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00244F50.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00244F70",
+      "target_path": "work/objdiff/leaf-drafts/func_00244F70/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00244F70/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00244F70.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00244F90",
+      "target_path": "work/objdiff/leaf-drafts/func_00244F90/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00244F90/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00244F90.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_001FD540",
+      "target_path": "work/objdiff/leaf-drafts/func_001FD540/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_001FD540/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_001FD540.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00200440",
+      "target_path": "work/objdiff/leaf-drafts/func_00200440/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00200440/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00200440.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0020EB10",
+      "target_path": "work/objdiff/leaf-drafts/func_0020EB10/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0020EB10/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0020EB10.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0020EB20",
+      "target_path": "work/objdiff/leaf-drafts/func_0020EB20/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0020EB20/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0020EB20.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0021F740",
+      "target_path": "work/objdiff/leaf-drafts/func_0021F740/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0021F740/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_0021F740.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0022BF50",
+      "target_path": "work/objdiff/leaf-drafts/func_0022BF50/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0022BF50/current.o",
+      "metadata": {
+        "source_path": "src/func_0022BF50.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0022BF60",
+      "target_path": "work/objdiff/leaf-drafts/func_0022BF60/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0022BF60/current.o",
+      "metadata": {
+        "source_path": "src/func_0022BF60.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_0022BF70",
+      "target_path": "work/objdiff/leaf-drafts/func_0022BF70/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_0022BF70/current.o",
+      "metadata": {
+        "source_path": "src/func_0022BF70.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_002312E0",
+      "target_path": "work/objdiff/leaf-drafts/func_002312E0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_002312E0/current.o",
+      "metadata": {
+        "source_path": "src/func_002312E0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_002312F0",
+      "target_path": "work/objdiff/leaf-drafts/func_002312F0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_002312F0/current.o",
+      "metadata": {
+        "source_path": "src/func_002312F0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234020",
+      "target_path": "work/objdiff/leaf-drafts/func_00234020/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234020/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234020.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234B90",
+      "target_path": "work/objdiff/leaf-drafts/func_00234B90/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234B90/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234B90.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234BE0",
+      "target_path": "work/objdiff/leaf-drafts/func_00234BE0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234BE0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234BE0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234DA0",
+      "target_path": "work/objdiff/leaf-drafts/func_00234DA0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234DA0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234DA0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00234DE0",
+      "target_path": "work/objdiff/leaf-drafts/func_00234DE0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00234DE0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00234DE0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00238320",
+      "target_path": "work/objdiff/leaf-drafts/func_00238320/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00238320/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00238320.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00238400",
+      "target_path": "work/objdiff/leaf-drafts/func_00238400/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00238400/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00238400.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00238600",
+      "target_path": "work/objdiff/leaf-drafts/func_00238600/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00238600/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00238600.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00238DD0",
+      "target_path": "work/objdiff/leaf-drafts/func_00238DD0/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00238DD0/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00238DD0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "draft/func_00238E10",
+      "target_path": "work/objdiff/leaf-drafts/func_00238E10/expected.o",
+      "base_path": "work/objdiff/leaf-drafts/func_00238E10/current.o",
+      "metadata": {
+        "source_path": "nonmatching/func_00238E10.cpp",
+        "complete": false
+      }
+    }
+  ],
+  "custom_make": "powershell.exe",
+  "custom_args": [
+    "-NoProfile",
+    "-File",
+    "scripts/build_selector.ps1",
+    "-ObjectOnly"
+  ]
+}

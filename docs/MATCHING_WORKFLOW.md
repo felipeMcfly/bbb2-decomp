@@ -29,6 +29,94 @@ Sly's current project uses `objdiff` reports as input to ByteMatch, while its pe
 
 ## Bleach-specific prerequisite
 
-The exact Metrowerks compiler, assembler, and flags are not known yet. Do not count `objdiff` output as authoritative until the expected object baseline, function boundaries, and linker context have been validated for Bleach. First identify the toolchain with small probes, then implement the per-function build and report generation. The current script in `scripts/function_progress.py` only summarizes the candidate register; it is not the final match report. Follow [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md) for the planned separation between confirmed source and nonmatching drafts.
+The selector pilot has a confirmed build and flags. The exact commercial compiler and assembler provenance for the full image remains open. The local diagnostic unit below exercises the objdiff path. An exact-match report still requires validated function ranges and original linker context. `scripts/function_progress.py` now imports the saved-object comparison report and rechecks its target, source, object and function-byte fingerprints. Follow [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md) for the separation between source files with exact object-byte evidence and nonmatching drafts.
 
 `decomp-kit` documents a matrix of EE-GCC and Metrowerks builds and a compiler-probe workflow. We can use that matrix as research input, but keep this repository's public entry point ELF-based and use no Sly- or other game-specific function maps. See the [decomp-kit README](https://github.com/kira-502/decomp-kit).
+
+## Compiler identification and local objdiff pilot
+
+The ELF `.comment` contains `MW MIPS C Compiler (2.4.1.01) PlayStation2`. The same producer string appears in the release catalog for CodeWarrior 2.4 Engineering Build 0017, 3.0, 3.0.1, 3.0.3 and 3.0 build 22. The locally tested driver and linker identify themselves as Engineering Build 0017 on 2000-12-13. The driver SHA-256 is `98d3fb6fc362c6b28208e1cc05ff25e32b7c78ffca0c3114cde5392a67c06294`. The producer string therefore narrows the family without distinguishing these builds. [Metrowerks release catalog](https://daniel-mccarthy.github.io/MW/)
+
+The header records `e_flags = 0x20924000` and `.reginfo` records `$gp = 0x00348170`. The standalone assembler emits little-endian MIPS ELF32 with `e_flags = 0x20924001` for the reference fixture. The differing low bit is `EF_MIPS_NOREORDER`, set for the fixture's `.set noreorder` directive. The header flags, GP-relative references and filled delay slots constrain the ABI and selected code generation. The executable does not preserve the original optimization, inlining or small-data threshold options. [MIPS ELF ABI](https://refspecs.linuxfoundation.org/elf/mipsabi.pdf)
+
+A local `mwccps2.exe -c -o probe.o probe.c` run failed with FlexLM `-1,359` for feature `Win32_Plugins_MIPS_PS2` and produced no object. The separate assembler succeeded. Once a licensed compiler is available, the local 0017 help supports a first sweep of `-O0` through `-O4`, with `p` and `s` speed and size choices for optimizing builds. Prioritize `-O3` and `-O4` as hypotheses because that driver documents scheduling and tail-call optimization at those levels. Use multiple fingerprints before choosing a build or flags. The two GP leaves distinguish an address from a load, and the reviewed framed tail calls provide tests for register preservation and stack restoration in the delay slot. Compare the relocatable GP reference and the final linked bytes separately.
+
+The tracked [objdiff configuration](../objdiff.json) defines two diagnostic units. The GP-load unit covers `0x001001F0-0x001001F7`. The preparation script checks the canonical ELF hash, extracts the two words from its file-backed load, packages them into a symbol named `gp_load`, and verifies the resulting object bytes. It creates the reference object only. Supply a user-built MIPS object at `work/objdiff/current/gp_load.o` to run the comparison. [objdiff v3.8.2](https://github.com/encounter/objdiff/releases/tag/v3.8.2)
+
+```powershell
+./scripts/prepare_objdiff_pilot.ps1 -AssemblerPath <path-to-asm_r5900_elf.exe>
+objdiff-cli diff -p . -u probe/gp-load -o work/objdiff/diff.json gp_load
+objdiff-cli report generate -p . -o work/objdiff/diagnostic-report.json
+```
+
+The test used objdiff-cli 3.8.2 in a separate directory. Its JSON outputs are in the ignored `work/objdiff/verification/` directory. An identical control scored 100% and an assembled control with its delay slot changed scored 70%. The latter also produced a JSON project report for one unit and one 8-byte function. These controls verify the object format, unit configuration and CLI output. The reference object carries the resolved GP displacement from the linked ELF. Original relocation information must be recovered separately. A real comparison still requires a compiler-built object and a link at the original GP/displacement. The diagnostic report carries no matching progress.
+
+## Selector pilot
+
+The verified [func_001B3040](../src/func_001B3040.cpp) uses **MWCPS2 3.0.1b210 (Built 060308)**, compiler ID `mwcps2-3.0.1b210-060308`, and the literal flags `-O4,p -lang=c++`. The historical scratch uses a switch with the same cases and omits the explicit C linkage declaration. A separate decomp.me compile request with the exact checked-in C++ returned zero differences. The returned ELF32 object defines the unmangled function in a relocation-free executable section. Its 88 bytes match `0x001B3040–0x001B3097` in the canonical ELF, including the last delay slot. The [evidence record](../config/decompme_results.json) pins the source, object, and target hashes. [Historical scratch](https://www.decomp.me/scratch/xsqCV)
+
+The current Windows workflow runs offline with the open PS2DEV compiler, assembler and linker for the local build steps. The installed CodeWarrior is pending a valid license. The selector object from decomp.me is staged at `work/objdiff/current/func_001B3040.o`. The byte comparator reports file hashes and the first differing address, and exits with status 1 for a byte mismatch.
+
+```powershell
+./scripts/prepare_objdiff_pilot.ps1 -AssemblerPath <path-to-asm_r5900_elf.exe> -Unit selector
+objdiff-cli diff -p . -u probe/selector -o work/objdiff/selector-diff.json func_001B3040
+python3 scripts/verify_linked_function.py 0x001B3040 work/objdiff/current/func_001B3040.o --relocatable-symbol func_001B3040
+python3 scripts/verify_linked_function.py 0x001B3040 work/selector-linked.elf
+```
+
+PS2DEV GNU ld 2.45.1 linked the saved object in a standalone executable at `0x001B3040` using [selector.ld](../config/selector.ld). The offline byte verifier confirmed all 88 bytes in its executable `PT_LOAD`. The verification record pairs the original object hash with the linked ELF hash. The full game link remains a separate milestone.
+
+Use `./scripts/build_selector.ps1 -SyntaxOnly` for GNU C++ syntax checks or omit the switch to compile and link the selector. `probe/selector-ps2dev` is the objdiff unit for GNU output. GCC 15.2.0 produced 32 bytes with the recipe's `-O2` flags. Its first instruction is `0x2C820004`. The canonical 88-byte routine starts with `0x24020003`. The linked selector starts at `0x001B3040` and preserves the GCC object's 32 bytes. Objdiff reports 25.18% against the canonical selector. The ignored comparison report is `work/objdiff/selector-ps2dev-byte-comparison.json`.
+
+The explicit `-VerifiedObject` path repeats the exact isolated link using the saved, fingerprinted CodeWarrior object. The script checks source and object hashes before linking.
+
+### WSL native CodeWarrior-compatible leaf build
+
+On Windows, `scripts/build_leaf_drafts.py --func 0x00107918` verifies one leaf and prints its score and exact divergent instruction pairs; it promotes the source into `src/` only after both 100% objdiff and exact canonical bytes. Without a function or batch selector, the builder checks drafts still in `nonmatching/` and promotes exact results. The builder requires every local draft to have a comparison range in `config/leaf_drafts.json` before a full batch. The builder invokes the user-provided `/home/fepel/mwccps2-test/mwccps2-native64-linux-amd64` binary through `wsl.exe`; it does not call the original `mwccps2.exe` under `tools/mwcps2-3.0.1b210/`. It passes `-O4,p -lang=c++ -sdatathreshold 8` and the repository include directory, then uses the local PS2DEV linker and local `objdiff`. Run the current unmatched-source batch with:
+
+```powershell
+& .\tools\python\python.exe .\scripts\build_leaf_drafts.py --sdatathreshold 8
+& .\tools\python\python.exe .\scripts\function_progress.py --write
+```
+
+The builder links each object at its configured target address and defines `_gp` as `0x00348170`. PS2DEV `nm` lists undefined symbols in the compiled object. The temporary linker script uses `PROVIDE` to take the address from each `func_XXXXXXXX` or `global_XXXXXXXX` name, covering direct calls and data relocations including `R_MIPS_GPREL16`. Undefined names without an encoded address still need their own definition. Objdiff compares the canonical and resolved instruction bytes in two relocatable comparison objects with a common section origin. The builder also verifies the bytes directly in the isolated ELF. For leaves `0x001001E0` and `0x001001F0`, declaring the referenced globals `extern volatile` produced the expected `$gp` instruction. Thresholds 8, 16 and 32 each reached 100.00% objdiff for both after linking. The tested and selected default is 8.
+
+`work/mwcc_objs/` contains the saved objects for the 58 leaf functions plus the pilot object. Corresponding isolated links for the rebuilt batch are under `work/mwcc_objs/linked/`. The comparison script verifies object/linked bytes and requires 100.00% objdiff plus exact canonical bytes before promotion. It writes the detailed machine-readable diagnostics to `config/mwcc_object_matches.json` and per-address diffs under ignored `work/mwcc_objs/reports/`; `function_progress.py` rechecks the source, object, comparison input and linked-image hashes. Twenty-five non-pilot sources are promoted in total, with 33 drafts still below 100%; ten context setters and three additional leaf functions were promoted across the 2026-12-14 single-function passes. The compiler is the supplied open-source reimplementation, not proof of original commercial CodeWarrior provenance.
+
+### Offline candidate wave
+
+The read-only Ghidra scanner exports the eligible unseen candidates with 150–400 instructions to `work/uncovered_leaves.tsv`. Each block starts with a `FUNCTION` row with the entry point, body size, instruction and call counts, and inclusive end. The `INS` rows contain the listing, followed by Ghidra pseudo-C between `C_BEGIN` and `C_END`. The scanner keeps the game address window and requires a contiguous body, a return, and direct `jal` calls where applicable. It skips thunks, existing sources, and entries tagged as Sony SDK or runtime.
+
+Run `.\scripts\auto_grind.ps1 -SomenteScanner` to refresh the queue. The drafting loop defaults to ten rounds of up to eight drafts each and selects candidates by instruction count and address. It prompts Luna to check the pseudo-C against the listing and use the relevant types from `include/`. When a candidate is ambiguous or too complex for the round, the prompt directs Luna to take the next eligible entry.
+
+```powershell
+.\scripts\auto_grind.ps1 -Rodadas 10 -ExecutorLunaLocal <path-to-local-runner.ps1>
+```
+
+Supply a local PowerShell runner that accepts `-Modelo` and `-Prompt` and can edit files in the current repository using an installed offline model. The default model name passed to the runner is `gpt-6-luna`. The runner must perform inference locally and exit nonzero if it cannot complete the round. `scripts/run_codex_luna.ps1` is an adapter that forwards to `codex exec`. Use it for offline runs only with a Codex backend already configured for local inference. Plain `codex exec` does not establish that prerequisite. The scanner-only command requires no model.
+
+Each round writes a `RESUMO_*` summary and a full `TECNICO_*` transcript under `work/grind_logs/`. The loop stops on `work/STOP`, an empty round, or a failed round. The final local build and progress update run once after the loop and write a `FINAL_*` log.
+
+### Local decomp-permuter in WSL
+
+Use decomp-permuter on a draft after the isolated-link report identifies a code generation gap. The local WSL checkout at `~/decomp-permuter` has a C parser. Prepare a per-function directory with a compatible, preprocessed C input (`base.c`), the target object (`target.o`), an executable `compile.sh` that accepts the input and output paths, and `settings.toml` with the function name and any preprocessing arguments. Use the canonical comparison object from `work/objdiff/leaf-drafts/func_XXXXXXXX/expected.o` and the same local WSL compiler and threshold as the normal build. C++ constructs need a C-compatible input or explicit permuter parser annotations before the search can start.
+
+```bash
+python3 ~/decomp-permuter/permuter.py -j 4 /path/to/per-function-input
+```
+
+Run the search locally. Review improvements against both the listing and the original draft, then apply suitable changes to the C++ source. Confirm the result with `build_leaf_drafts.py --func 0xADDRESS --sdatathreshold 8` and regenerate progress. The isolated byte check is the promotion gate for permuter results.
+
+### Windows runtime dependencies
+
+The PS2DEV v2.0.0 Windows driver and its helpers are PE i386. The driver lives under `tools/ps2dev/ee/bin`, the C++ frontend is `tools/ps2dev/ee/libexec/gcc/mips64r5900el-ps2-elf/15.2.0/cc1plus.exe`, and the GCC driver launches the assembler in `tools/ps2dev/ee/mips64r5900el-ps2-elf/bin`. Each helper needs its dependencies in its own DLL search path.
+
+Stage the five DLLs below beside the driver and frontend. Use the existing i686 `libwinpthread-1.dll`, `libgcc_s_dw2-1.dll` and `libzstd.dll` beside the frontend and target assembler/linker as well as the driver. Reading the direct and transitive PE import tables accounts for these eight DLLs. This GCC build completes the selector pipeline with those runtime files. The packages below were verified against the SHA-256 published by MSYS2.
+
+| DLL | MSYS2 mingw32 package |
+| --- | --- |
+| `libiconv-2.dll` | [`mingw-w64-i686-libiconv` 1.19.1-1](https://packages.msys2.org/packages/mingw-w64-i686-libiconv) |
+| `libgmp-10.dll` | [`mingw-w64-i686-gmp` 6.3.0-2](https://packages.msys2.org/packages/mingw-w64-i686-gmp) |
+| `libisl-23.dll` | [`mingw-w64-i686-isl` 0.28-1](https://packages.msys2.org/packages/mingw-w64-i686-isl) |
+| `libmpc-3.dll` | [`mingw-w64-i686-mpc` 1.4.1-1](https://packages.msys2.org/packages/mingw-w64-i686-mpc) |
+| `libmpfr-6.dll` | [`mingw-w64-i686-mpfr` 4.2.2-3](https://packages.msys2.org/packages/mingw-w64-i686-mpfr) |

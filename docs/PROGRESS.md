@@ -9,19 +9,40 @@ Current project-level progress:
 | Measure | Count |
 | --- | ---: |
 | Entries inventoried | 7,126 / 7,126 |
-| Ghidra register candidates triaged (boundaries still provisional) | 2 / 7,126 |
-| Boundaries validated | 0 / 7,126 |
-| Assigned to a Bleach module | 0 / 7,126 |
-| Assigned to a source file | 0 / 7,126 |
-| Byte-matched complete | 0 / 7,126 |
-| Supplementary entry leads outside original export | 310 (not in denominator) |
-| Supplementary leads triaged / awaiting review | 235 / 75 |
+| Ghidra register candidates triaged (boundaries still provisional) | 55 / 7,126 |
+| Boundaries validated | 453 / 7,126 |
+| Excluded from game scanning as SDK or runtime | 141 / 7,126 |
+| Assigned to a Bleach module | 146 / 7,126 |
+| Assigned to a source file | 432 / 7,126 |
+| decomp.me 100% results reported by contributors | 1 / 7,126 |
+| Byte matches verified in compiled objects | 160 / 7,126 |
+| Exact local CodeWarrior-compatible object matches | 160 / 580 |
+| Byte matches verified in isolated linked ELF pilots | 160 / 7,126 |
+| Byte matches verified in the linked game build | 0 / 7,126 |
+| Readable C++ drafts in `nonmatching/` (not a match count) | 420 |
+| Drafts with local PS2DEV/objdiff verification reports | 404 / 420 |
+| Supplementary entry leads outside original export | 395 (not in denominator) |
+| Supplementary leads triaged / boundary-validated / awaiting review | 298 / 97 / 0 |
 
-All 7,126 entries remain candidates. A function counts as complete only from an exact per-function match report produced by the measured Bleach build; this script cannot mark a function matched. No function is currently complete.
+The 7,126 entries remain in the original candidate register. Compiled-object and isolated-link counts require exact bytes from the canonical ELF. Game-build completion requires a comparison from the linked game executable.
+
+Compiled-object totals combine validated contributor objects, exact locally linked drafts, and exact saved CodeWarrior-compatible objects. The local object importer rechecks target/source/object/comparison-input fingerprints and, when present, the isolated linked ELF bytes. Isolated-link totals include only independently checked links; full-game verification remains a separate measure.
 
 The supplementary leads are a local review queue for instruction runs outside the original Ghidra function-body union. They remain candidates and are excluded from the 7,126-entry baseline until an auditable reconciliation adds them.
 
 Run `python3 scripts/function_progress.py --write` from the repository root to validate the local register and regenerate this summary. The raw per-address register stays under ignored `work/`; the summary contains aggregate counts only.
+
+## Bleach modules
+
+| Module | Entries assigned |
+| --- | ---: |
+| `battle` | 66 / 7,126 |
+| `character` | 55 / 7,126 |
+| `ui` | 22 / 7,126 |
+| `sound` | 0 / 7,126 |
+| `system` | 3 / 7,126 |
+
+See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.
 
 ## Accounting rules
 
@@ -37,19 +58,19 @@ These are separate coverage measures, not one blended completion percentage:
 
 Always report numerators, denominators, target fingerprint, and evidence source. Preserve every original entry in the reconciled register; classify exclusions with evidence instead of deleting them. The original-entry denominator and validated-function denominator must remain distinguishable.
 
-The exact-match importer is not implemented. This report intentionally shows zero matches rather than inferring them from source presence, a fuzzy score, or a successful compile.
+Contributor results are recorded in [decompme_results.json](../config/decompme_results.json). Local CodeWarrior-compatible object results are recorded in [mwcc_object_matches.json](../config/mwcc_object_matches.json) and revalidated against source/object hashes, the reviewed function range, and canonical ELF bytes.
 
 ## Workflow adapted from Sly 2
 
 Sly 2 keeps a function manifest with address, name, size, and source file; groups functions into modules; keeps the best compiling source for unmatched functions; and reports functions as matched only when the linked result reproduces retail bytes. Its README describes a Sly 1 code matcher as one input to module/name recovery. That matcher and its recovered mappings are game-specific, so they are not imported here.
 
-For Bleach, use the same separation of concerns; see [MATCHING_WORKFLOW.md](MATCHING_WORKFLOW.md) for the planned `objdiff` and exact-build roles:
+The [matching workflow](MATCHING_WORKFLOW.md) describes the objdiff pilot and the exact-link checks required for progress.
 
 1. **Inventory:** Ghidra entry and provisional body size, kept locally.
 2. **Mapping:** assign a Bleach module and source file only after evidence from references, executable layout, behavior, or verified name recovery. Record evidence for each assignment.
 3. **Draft:** keep readable but unproven reconstructions separate from matched code.
 4. **Complete:** count a function only after compiling with the identified toolchain and checking byte equality against the canonical ELF.
 
-The initial mapping pass must first validate Ghidra boundaries and partition the EE image into code, data, SDK/library, and game-specific ranges. Then map call-graph clusters and callers/callees to provisional modules. Small routines at `0x001001E0` and `0x001001F0` have been triaged as gp-relative accessors based on their instructions, decompiler output, and incoming references; their boundaries and source meaning remain provisional. See [FUNCTION_INVENTORY.md](FUNCTION_INVENTORY.md).
+The initial mapping pass must first validate Ghidra boundaries and partition the EE image into code, data, SDK/library, and game-specific ranges. Then map call-graph clusters and callers/callees to provisional modules. The GP-relative leaves at `0x001001E0` and `0x001001F0` have validated eight-byte extents. The C declarations and link context still require evidence. See [FUNCTION_INVENTORY.md](FUNCTION_INVENTORY.md).
 
 Reference workflow: [Sly 2 README](https://github.com/OpenThievius/sly2-decomp), [Sly 2 source layout and manifest](https://github.com/OpenThievius/sly2-decomp/blob/main/src/README.md).

@@ -1,0 +1,9 @@
+#include "ee_integer_types.hpp"
+extern unsigned char global_00225370[];
+extern "C" uint32_t func_0013F9F0(uint32_t,...);extern "C" void func_00123238(uint32_t,...);extern "C" void func_00124C38(uint32_t,...);extern "C" void func_00124200(uint32_t,...);extern "C" void func_00131960(void);extern "C" void func_00123FF0(uint32_t,...);
+extern "C" uint32_t func_002254A0(uint32_t* vector,uint32_t a1,uint32_t a2,uint32_t a3,uint32_t t0,uint32_t t1)
+{
+ uint32_t* p=reinterpret_cast<uint32_t*>(func_0013F9F0(reinterpret_cast<uint32_t>(global_00225370),0x230,0x240,0x309,2,6));if(!p)return 0;
+ func_00123238(reinterpret_cast<uint32_t>(p),0x400);func_00124C38(reinterpret_cast<uint32_t>(p),reinterpret_cast<uint32_t>(vector));for(int i=0;i<4;i++)p[0x40/4+i]=vector[i];func_00124200(reinterpret_cast<uint32_t>(p)+0x50,a1);
+ func_00131960();func_00123FF0(reinterpret_cast<uint32_t>(p)+0x50,reinterpret_cast<uint32_t>(p)+0x50,8.0f);p[0x60/4]=a2;p[0x64/4]=a3;p[0x68/4]=t0;p[0x6C/4]=t1;return reinterpret_cast<uint32_t>(p);
+}

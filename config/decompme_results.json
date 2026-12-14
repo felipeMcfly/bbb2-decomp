@@ -1,0 +1,51 @@
+[
+  {
+    "target_sha256": "0a298f2d051b74b79a6b03632299ef2244604203340a5ade45fe4d27044f985a",
+    "entry": "0x001B3040",
+    "end_inclusive": "0x001B3097",
+    "target_bytes_sha256": "c01bb68919cceeb3f130fe890732939b1daee49970c89289d95e417a371f8199",
+    "source_path": "src/func_001B3040.cpp",
+    "source_sha256_lf": "8a8616751d580b0f4c38eb97b321de05228a65f51a0f8d747a8142e1e98d986e",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_flags": "-O4,p -lang=c++",
+    "scratch_url": "https://www.decomp.me/scratch/xsqCV",
+    "reported_by": "user",
+    "reported_score_percent": 100,
+    "verification": {
+      "compile_endpoint": "https://www.decomp.me/api/scratch/xsqCV/compile",
+      "source_sha256_lf": "8a8616751d580b0f4c38eb97b321de05228a65f51a0f8d747a8142e1e98d986e",
+      "decompme_diff_score": 0,
+      "decompme_max_score": 2200,
+      "object_comparison": {
+        "entry": "0x001B3040",
+        "end_inclusive": "0x001B3097",
+        "byte_count": 88,
+        "candidate_format": "ET_REL",
+        "candidate_symbol": "func_001B3040",
+        "target_sha256": "0a298f2d051b74b79a6b03632299ef2244604203340a5ade45fe4d27044f985a",
+        "candidate_sha256": "7a0297b4bf7c697cc0034b82e9ca92ecb2d77d4fce2b62974cd9964caca60979",
+        "target_bytes_sha256": "c01bb68919cceeb3f130fe890732939b1daee49970c89289d95e417a371f8199",
+        "candidate_bytes_sha256": "c01bb68919cceeb3f130fe890732939b1daee49970c89289d95e417a371f8199",
+        "exact_byte_match": true,
+        "first_differing_address": null
+      },
+      "isolated_link": {
+        "linker": "ps2dev v2.0.0 / GNU ld 2.45.1",
+        "input_object_sha256": "7a0297b4bf7c697cc0034b82e9ca92ecb2d77d4fce2b62974cd9964caca60979",
+        "comparison": {
+          "entry": "0x001B3040",
+          "end_inclusive": "0x001B3097",
+          "byte_count": 88,
+          "candidate_format": "ET_EXEC",
+          "candidate_symbol": null,
+          "target_sha256": "0a298f2d051b74b79a6b03632299ef2244604203340a5ade45fe4d27044f985a",
+          "candidate_sha256": "7b52e6a39351c87cfc517cdfb31d10005d58b28d184e6a3cfc61c08ec53e1e0e",
+          "target_bytes_sha256": "c01bb68919cceeb3f130fe890732939b1daee49970c89289d95e417a371f8199",
+          "candidate_bytes_sha256": "c01bb68919cceeb3f130fe890732939b1daee49970c89289d95e417a371f8199",
+          "exact_byte_match": true,
+          "first_differing_address": null
+        }
+      }
+    }
+  }
+]

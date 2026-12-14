@@ -8,10 +8,11 @@ This is the Bleach project's role-based layout, adapted from the Sly 2 decompila
 | --- | --- | --- |
 | `README.md` | Project overview, target input, current counts, and next steps | In use |
 | `docs/` | Method, provenance, decisions, executable map, and human-readable progress rules | In use |
-| `config/` | Small, reviewable target and build metadata; future symbol/layout manifests | `target.json` in use; other manifests not yet established |
-| `scripts/` | Reproducible analysis and project maintenance tools | ELF staging and candidate-register reporting exist |
-| `src/` | Recovered C/C++ intended to replace target code after a verified build exists | Planned; no matching source tree yet |
-| `nonmatching/` | Best readable/compiling drafts that have not passed exact comparison | Planned; keep drafts distinct from confirmed matches |
+| `config/` | Small, reviewable target and build metadata; future symbol/layout manifests | `target.json` in use; local coverage manifest is generated under ignored `work/` |
+| `scripts/` | Reproducible analysis and project maintenance tools | ELF staging, candidate-register reporting, coverage-manifest checking, PS2DEV leaf builds, and saved-object comparison/import exist |
+| `src/` | Recovered C/C++ used for matching probes and future builds | The selector pilot and ten leaf functions have exact object-byte evidence; per-address records are in `config/mwcc_object_matches.json` |
+| `include/` | Shared declarations for address-documented globals, MMIO registers, and recovered object layouts | In use by short leaf drafts; offsets remain provisional |
+| `nonmatching/` | Best readable/compiling drafts that have not passed the measured exact-match workflow | In use; keep drafts distinct from confirmed matches |
 | `progress/` | Generated, reviewable comparison reports and aggregate progress, if the eventual tooling supports them | Planned; do not hand-edit generated match results |
 | `tools/` | Tool bootstrap metadata or wrappers that can be tracked; locally installed proprietary tools are excluded | Local tool directory is ignored |
 

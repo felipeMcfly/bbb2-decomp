@@ -2,44 +2,69 @@
 
 A clean-room reconstruction of Bleach: Blade Battlers 2nd's PS2 program, initially targeting `SCPS_151.19` extracted from the PT-BR ISO before the widescreen patch.
 
-The goal is to recover readable, documented C/C++ source incrementally and verify it against the original executable. This repository does not contain game data, executables, disc images, Ghidra projects, or proprietary toolchains. Use a copy of the game you own and keep all extracted material local and untracked.
+The final goal is a **native PC port** of Bleach: Blade Battlers 2nd in readable, portable C++. The PS2 reconstruction and byte comparisons against the original ELF provide an equivalence baseline for the recovered behavior. The PC build will use native state, pointers, and platform services, with behavior checked against that baseline. This repository does not contain game data, executables, disc images, Ghidra projects, or proprietary toolchains. Use a copy of the game you own and keep all extracted material local and untracked.
 
 ## Status
 
-The translated-image ELF before the widescreen patch has been analyzed in Ghidra 12.1.2 with the Emotion Engine Reloaded extension. The initial Ghidra export lists 7,126 function candidates. This is only an inventory: boundaries and completeness have not been verified, and no function is confirmed as a match.
+The translated-image ELF before the widescreen patch has been analyzed in Ghidra 12.1.2 with the Emotion Engine Reloaded extension. The initial Ghidra export lists 7,126 function candidates. The first verified compiled-object match is [func_001B3040](src/func_001B3040.cpp). **MWCPS2 3.0.1b210 (Built 060308)** with `-O4,p -lang=c++` produces the exact 88 bytes of this function. [Evidence record](config/decompme_results.json) · [Historical scratch](https://www.decomp.me/scratch/xsqCV)
 
-Current progress: 7,126 / 7,126 original Ghidra entries inventoried; 2 entries triaged in that register; 0 boundaries validated; 0 assigned to a Bleach module; 0 assigned to a source file; 0 byte-matched functions. A separate local queue has 310 supplementary entry leads (235 triaged, 75 awaiting review), not yet merged into the baseline. The per-address registers and Ghidra project stay local under ignored `work/`. See [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md) for provenance and audit results, [docs/PROGRESS.md](docs/PROGRESS.md) for the accounting rules, and [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) for the planned source/config/report organization. Progress numbers are a snapshot; automated build-and-compare reporting is not in place yet.
+The current register contains 7,126 Ghidra candidates, 453 validated boundaries and 146 module assignments. Local verification confirms 160 exact matches. Of the 420 drafts in `nonmatching/`, 404 have local comparison reports. The supplementary register contains 395 entries, with 97 validated boundaries and 298 triaged. See [current progress](docs/PROGRESS.md) for the per-function and full-image counts.
 
-The ELF comment points to the Metrowerks CodeWarrior PS2 compiler family, but the exact compiler build and flags still need probes. Ghidra maps all candidates into one read/write/execute ELF block; the first ELF/range audit is documented in [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md), and code/data/module ranges still need review before candidates are assigned. The target ELF's exact retail identity also remains unverified.
+The ELF comment identifies the Metrowerks CodeWarrior PS2 compiler family and is shared by several builds. The executable map records SDK and runtime anchors and the remaining archive boundary questions. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md). The target ELF's exact retail identity also remains unverified.
 
 ## Getting started
 
 Agents and contributors should read [AGENTS.md](AGENTS.md) before changing the repository.
 
 Bring an extracted `SCPS_151.19` ELF from your own copy of the game. The repository does not need the ISO once you have the ELF. Validate and stage the current pre-widescreen target locally with:
-
 ```sh
 python3 scripts/setup_elf.py /path/to/SCPS_151.19
 ```
 
 The command checks the exact target size, SHA-256, and ELF header, then copies it to the Git-ignored `work/elf/` directory. It refuses other revisions so they cannot be mixed into this baseline. The expected fingerprint and the unverified relationship to the Japanese retail ELF are recorded in [config/target.json](config/target.json). See [docs/MATCHING_WORKFLOW.md](docs/MATCHING_WORKFLOW.md) for how input, `objdiff`, and exact-match accounting fit together.
 
+## Offline Windows pilot
+
+`scripts/build_selector.ps1` uses the installed PS2DEV Windows tools under `tools/ps2dev/ee/bin`. The GNU C++ driver checks syntax for the C++ sources, then compiles the selector and invokes the GNU EE linker at its original address. The objdiff unit `probe/selector-ps2dev` points to that GNU object.
+```powershell
+./scripts/build_selector.ps1 -SyntaxOnly
+./scripts/build_selector.ps1
+./scripts/build_selector.ps1 -VerifiedObject ./work/objdiff/current/func_001B3040.o
+```
+
+PS2DEV GCC 15.2.0 passes the C++ syntax check and links the selector on Windows. Its 32-byte routine differs from the original 88-byte routine at `0x001B3040` and scores 25.18% in objdiff. The [matching workflow](docs/MATCHING_WORKFLOW.md#windows-runtime-dependencies) records the i686 DLLs staged beside the executables. The saved CodeWarrior-compatible object batch is documented separately; reproducing the full build with the original commercial toolchain remains open.
+
+The third command uses the already saved object, checks its recorded hash, and links it entirely offline with PS2DEV GNU ld 2.45.1. The resulting isolated ELF has all 88 original bytes at `0x001B3040-0x001B3097`. [Matching workflow](docs/MATCHING_WORKFLOW.md) · [Verification record](config/decompme_results.json)
+
+### WSL native leaf batch
+
+Verify one function and print its exact differing instructions with `--func`; an exact 100% result is moved to `src/` automatically:
+```powershell
+& .\tools\python\python.exe .\scripts\build_leaf_drafts.py --func 0x00107918
+```
+
+The remaining short drafts build through `/home/fepel/mwccps2-test/mwccps2-native64-linux-amd64` via `wsl.exe`, with `-O4,p -lang=c++ -sdatathreshold 8`; the final links and comparisons use local PS2DEV and `objdiff` only. Run:
+```powershell
+& .\tools\python\python.exe .\scripts\build_leaf_drafts.py --sdatathreshold 8
+& .\tools\python\python.exe .\scripts\function_progress.py --write
+```
+
+The workflow does not invoke the original `mwccps2.exe` from `tools/mwcps2-3.0.1b210/`. See [matching workflow](docs/MATCHING_WORKFLOW.md) for GP relocation handling and report details.
+
+The offline pipeline starts with `work/ScanUncoveredLeaves.java`, which exports unseen game candidates of 150–400 instructions. The `auto_grind.ps1` loop sends each round to the configured local Luna runner. The `run_codex_luna.ps1` adapter requires a Codex backend that performs inference locally. After the loop, `build_leaf_drafts.py` links, compares and promotes exact matches, and `function_progress.py --write` regenerates the progress report. Use `decomp-permuter` in WSL for remaining comparison gaps, then confirm each adopted result through the same build. [Offline automation and commands](docs/MATCHING_WORKFLOW.md#offline-candidate-wave)
+
 ## Next steps
 
 Keep this checklist current as work is completed. The detailed methodology and open questions are in [docs/STARTING_PLAN.md](docs/STARTING_PLAN.md); inventory and completion definitions are in [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md) and [docs/PROGRESS.md](docs/PROGRESS.md). The role-based directory plan is in [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md).
 
-- [x] Export the initial Ghidra function candidates to the local register. This records Ghidra's 7,126 entries; it does not confirm their boundaries or source meaning.
-- [x] Re-export from the saved Ghidra project and compare it with the initial register: all 7,126 entries and their exported metadata agree; no duplicate entry addresses.
-- [x] Triage the two gp-relative candidates at `0x001001E0` and `0x001001F0`. Ghidra suggests BSS accessors; both remain candidates with provisional boundaries and meaning.
-- [x] Evaluate Splat's ELF import. It reads this ELF but emits one `cod` segment and treats the full load image as assembly; its automatic function count is not suitable as our register without a manual split.
-- [x] Probe a candidate Metrowerks PS2 2.4 compiler executable. It reports Engineering Build 0017, but the compile attempt is blocked by FlexLM because no license is installed; this does not identify the game's exact toolchain. The proprietary candidate stays local under ignored `tools/`.
-- [ ] Complete the ELF map: the first pass recorded PT_LOAD geometry and Ghidra listing coverage, but code/data, SDK/library, and embedded-module ranges remain unclassified. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md).
-- [ ] Review possible unrepresented code, including the 310 supplementary entry leads (235 triaged, 75 awaiting review), shorter unclassified instruction runs, and the corridor `0x001E6F68-0x001E8523`; validate boundaries and look for omitted code. The candidate audit flags 401 multi-range bodies and 341 eight-byte bodies; these are review queues, not confirmed errors. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md) and [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md).
-- [ ] Define an auditable coverage manifest and checker. Preserve all 7,126 original entries with a disposition and evidence; assign module/source only to validated functions.
-- [ ] Obtain a legally usable compiler/assembler setup and identify the exact build and flags with small compile probes.
-- [ ] Set up function-level object comparison and progress reports with `objdiff`, following Sly's reporting workflow.
-- [ ] Reconstruct one low-risk pilot function and verify its compiled bytes against the canonical ELF.
-- [ ] Automate the full build and exact match accounting. Count a function as complete only when its bytes match; use the linked ELF comparison as the final build check.
+1. [ ] Run `decomp-permuter` locally in batches over `nonmatching/` to improve drafts below 100%. `decomp-permuter` and `pycparser` are installed in WSL.
+2. [x] Filter the evidence-backed Sony SDK and runtime entries from the game scan. See the [executable map](docs/EXECUTABLE_MAP.md) for unresolved archive boundaries.
+3. [x] Consolidate the EE integer types and the recovered `0x00340978` record fields in `include/`. The executable map records the field evidence.
+4. [ ] Resolve fixed EE addresses and provisional globals into native state, typed callbacks, and owned data. [PC port address map](docs/PC_PORT.md)
+5. [ ] Extract and type static `.data`, `.rodata`, and vtables after their ranges and references are delimited.
+6. [ ] Reconstruct medium and large functions after boundaries and module ownership have sufficient evidence.
+7. [ ] Complete a reproducible final batch with the CodeWarrior-compatible toolchain, then verify the linked ELF against the canonical executable.
+8. [ ] Build the native PC target and verify recovered behavior with representative game scenarios against the PS2 reference.
 
 The Sly 2 references are methodological: this repository adopts the separation between candidate inventory, source drafts, per-function comparison, and full-image verification. Sly-specific compiler settings, symbols, game maps, and directory contents are not assumed to apply here.
 
