@@ -8,6 +8,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from setup_elf import ROOT, TARGET_CONFIG, WORK_ELF
@@ -112,10 +113,14 @@ def update_inventory(promoted: set[str]) -> None:
             found.add(key)
     if found != promoted:
         raise ValueError(f"inventory did not contain promoted entries: {sorted(promoted - found)}")
-    with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix="inventory-promotion-") as directory:
+        pending = Path(directory) / path.name
+        with pending.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t",
+                                    lineterminator="\n", extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        pending.replace(path)
 
 
 def main() -> int:

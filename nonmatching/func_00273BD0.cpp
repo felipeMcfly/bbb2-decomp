@@ -22,12 +22,12 @@ struct DecompilerVector {
 extern "C" uint32_t func_00122C80(...);
 extern "C" uint32_t func_00123360(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
 extern "C" int32_t func_002597E0(...);
-extern "C" uint32_t func_002599A0(...);
+extern "C" float func_002599A0(uint64_t, int32_t);
 extern "C" uint32_t func_0025B6C0(...);
 extern "C" uint32_t func_0025EE20(...);
 extern "C" uint32_t func_0025EE30(...);
@@ -45,7 +45,7 @@ long func_00273BD0(undefined8 param_1,undefined8 param_2)
   int iVar4;
   float fVar5;
   float fVar6;
-  undefined4 uVar7;
+  float scale;
   undefined1 auStack_70 [64];
   float afStack_30 [2];
   float fStack_28;
@@ -74,31 +74,31 @@ long func_00273BD0(undefined8 param_1,undefined8 param_2)
   }
   func_00124C48(auStack_10[0],0,uStack_8,afStack_30);
   fVar6 = (float)func_00124200(afStack_30,afStack_30);
-  if (0.0001 < fVar6) {
+  if (0.0001f < fVar6) {
     fVar6 = (float)func_00122C80(iVar4 + 0x110,afStack_30);
-    if (fVar6 < -0.985) {
+    if (fVar6 < -0.985f) {
       func_00123360(auStack_70,0x71);
       func_00124100(afStack_30,afStack_30,auStack_70);
     }
     *(float *)(iVar4 + 0x110) =
-         (afStack_30[0] - *(float *)(iVar4 + 0x110)) * 0.35 + *(float *)(iVar4 + 0x110) + 0.0;
+         (afStack_30[0] - *(float *)(iVar4 + 0x110)) * 0.35f + *(float *)(iVar4 + 0x110) + 0.0f;
     *(undefined4 *)(iVar4 + 0x114) = 0;
     *(float *)(iVar4 + 0x118) =
-         (fStack_28 - *(float *)(iVar4 + 0x118)) * 0.35 + *(float *)(iVar4 + 0x118) + 0.0;
+         (fStack_28 - *(float *)(iVar4 + 0x118)) * 0.35f + *(float *)(iVar4 + 0x118) + 0.0f;
     func_00124200(iVar4 + 0x110,iVar4 + 0x110);
   }
-  uVar7 = func_002599A0(param_1,0x100);
-  func_00123FF0(uVar7,auStack_10,auStack_10);
+  scale = func_002599A0(param_1,0x100);
+  func_00123FF0(scale,auStack_10,auStack_10);
   if ((*(byte *)(iVar4 + 0x496) & 1) == 0) {
     if ((long)((ulong)*(byte *)(iVar4 + 0x496) << 0x3e) < 0) {
-      fVar6 = 1.0;
-      fVar5 = (*(float *)(iVar4 + 0xf4) - *(float *)(iVar4 + 400)) / 10.0;
-      if (fVar5 <= 1.0) {
+      fVar6 = 1.0f;
+      fVar5 = (*(float *)(iVar4 + 0xf4) - *(float *)(iVar4 + 400)) / 10.0f;
+      if (fVar5 <= 1.0f) {
         fVar6 = fVar5;
       }
-      fVar5 = 1.0;
-      fVar6 = (1.0 - fVar6) * 0.8 + 0.2;
-      if (fVar6 <= 1.0) {
+      fVar5 = 1.0f;
+      fVar6 = (1.0f - fVar6) * 0.8f + 0.2f;
+      if (fVar6 <= 1.0f) {
         fVar5 = fVar6;
       }
       func_00123FF0(fVar5,auStack_10,auStack_10);
@@ -111,7 +111,7 @@ long func_00273BD0(undefined8 param_1,undefined8 param_2)
   }
   else {
     func_00124200(auStack_10,auStack_10);
-    func_00123FF0(0x3d75c28f,auStack_10,auStack_10);
+    func_00123FF0(0.06f,auStack_10,auStack_10);
     func_0025B6C0(param_1,auStack_10);
     cVar1 = *(char *)(iVar4 + 0x27e);
   }

@@ -8,7 +8,7 @@ The final goal is a **native PC port** of Bleach: Blade Battlers 2nd in readable
 
 The translated-image ELF before the widescreen patch has been analyzed in Ghidra 12.1.2 with the Emotion Engine Reloaded extension. The initial Ghidra export lists 7,126 function candidates. The first verified compiled-object match is [func_001B3040](src/func_001B3040.cpp). **MWCPS2 3.0.1b210 (Built 060308)** with `-O4,p -lang=c++` produces the exact 88 bytes of this function. [Evidence record](config/decompme_results.json) · [Historical scratch](https://www.decomp.me/scratch/xsqCV)
 
-The current register contains 7,126 Ghidra candidates, 453 validated boundaries and 146 module assignments. Local verification confirms 160 exact matches. Of the 420 drafts in `nonmatching/`, 404 have local comparison reports. The supplementary register contains 395 entries, with 97 validated boundaries and 298 triaged. See [current progress](docs/PROGRESS.md) for the per-function and full-image counts.
+The current register contains 7,126 Ghidra candidates, 928 validated boundaries and 291 module assignments. Local verification confirms 619 exact matches. All 825 drafts in `nonmatching/` have local comparison reports. The supplementary register contains 395 entries, with 97 validated boundaries and 298 triaged. See [current progress](docs/PROGRESS.md) for the per-function and full-image counts.
 
 The ELF comment identifies the Metrowerks CodeWarrior PS2 compiler family and is shared by several builds. The executable map records SDK and runtime anchors and the remaining archive boundary questions. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md). The target ELF's exact retail identity also remains unverified.
 
@@ -51,7 +51,7 @@ The remaining short drafts build through `/home/fepel/mwccps2-test/mwccps2-nativ
 
 The workflow does not invoke the original `mwccps2.exe` from `tools/mwcps2-3.0.1b210/`. See [matching workflow](docs/MATCHING_WORKFLOW.md) for GP relocation handling and report details.
 
-The offline pipeline starts with `work/ScanUncoveredLeaves.java`, which exports unseen game candidates of 150–400 instructions. The `auto_grind.ps1` loop sends each round to the configured local Luna runner. The `run_codex_luna.ps1` adapter requires a Codex backend that performs inference locally. After the loop, `build_leaf_drafts.py` links, compares and promotes exact matches, and `function_progress.py --write` regenerates the progress report. Use `decomp-permuter` in WSL for remaining comparison gaps, then confirm each adopted result through the same build. [Offline automation and commands](docs/MATCHING_WORKFLOW.md#offline-candidate-wave)
+The offline pipeline starts with `work/ScanUncoveredLeaves.java`, which exports up to 650 unseen game candidates of 2–600 instructions. The `auto_grind.ps1` loop sends slices of up to eight candidates to the configured local Luna runner. The `run_codex_luna.ps1` adapter requires a Codex backend that performs inference locally. After the loop, `build_leaf_drafts.py` links, compares and promotes exact matches, and `function_progress.py --write` regenerates the progress report. Use `decomp-permuter` in WSL for remaining comparison gaps, then confirm each adopted result through the same build. [Offline automation and commands](docs/MATCHING_WORKFLOW.md#offline-candidate-wave)
 
 ## Next steps
 

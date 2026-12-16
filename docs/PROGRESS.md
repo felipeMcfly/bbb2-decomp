@@ -9,18 +9,18 @@ Current project-level progress:
 | Measure | Count |
 | --- | ---: |
 | Entries inventoried | 7,126 / 7,126 |
-| Ghidra register candidates triaged (boundaries still provisional) | 55 / 7,126 |
-| Boundaries validated | 453 / 7,126 |
+| Ghidra register candidates triaged (boundaries still provisional) | 220 / 7,126 |
+| Boundaries validated | 928 / 7,126 |
 | Excluded from game scanning as SDK or runtime | 141 / 7,126 |
-| Assigned to a Bleach module | 146 / 7,126 |
-| Assigned to a source file | 432 / 7,126 |
+| Assigned to a Bleach module | 291 / 7,126 |
+| Assigned to a source file | 1,444 / 7,126 |
 | decomp.me 100% results reported by contributors | 1 / 7,126 |
-| Byte matches verified in compiled objects | 160 / 7,126 |
-| Exact local CodeWarrior-compatible object matches | 160 / 580 |
-| Byte matches verified in isolated linked ELF pilots | 160 / 7,126 |
+| Byte matches verified in compiled objects | 619 / 7,126 |
+| Exact local CodeWarrior-compatible object matches | 619 / 1,444 |
+| Byte matches verified in isolated linked ELF pilots | 619 / 7,126 |
 | Byte matches verified in the linked game build | 0 / 7,126 |
-| Readable C++ drafts in `nonmatching/` (not a match count) | 420 |
-| Drafts with local PS2DEV/objdiff verification reports | 404 / 420 |
+| Readable C++ drafts in `nonmatching/` (not a match count) | 825 |
+| Drafts with local PS2DEV/objdiff verification reports | 825 / 825 |
 | Supplementary entry leads outside original export | 395 (not in denominator) |
 | Supplementary leads triaged / boundary-validated / awaiting review | 298 / 97 / 0 |
 
@@ -34,13 +34,15 @@ Run `python3 scripts/function_progress.py --write` from the repository root to v
 
 ## Bleach modules
 
-| Module | Entries assigned |
-| --- | ---: |
-| `battle` | 66 / 7,126 |
-| `character` | 55 / 7,126 |
-| `ui` | 22 / 7,126 |
-| `sound` | 0 / 7,126 |
-| `system` | 3 / 7,126 |
+| Module | Entries assigned | In `src/` |
+| --- | ---: | ---: |
+| `battle` | 99 / 7,126 | 99 |
+| `character` | 149 / 7,126 | 149 |
+| `ui` | 39 / 7,126 | 39 |
+| `sound` | 0 / 7,126 | 0 |
+| `system` | 4 / 7,126 | 4 |
+
+Of 619 promoted sources, 291 have a game module, 327 await ownership evidence, and 1 belong to SDK or runtime.
 
 See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.
 

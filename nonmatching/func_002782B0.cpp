@@ -23,13 +23,13 @@ struct DecompilerVector {
 
 extern "C" uint32_t func_00122B70(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124260(...);
-extern "C" uint32_t func_00124C48(...);
+extern "C" void func_00124C48(float, float, float, void*);
 extern "C" uint64_t func_0024B790(...);
-extern "C" uint32_t func_002599A0(...);
+extern "C" float func_002599A0(uint64_t, int32_t);
 extern "C" uint32_t func_0025B6C0(...);
 extern "C" int32_t func_002765D0(...);
 extern "C" int32_t func_00276BD0(...);
@@ -49,7 +49,7 @@ long func_002782B0(undefined8 param_1,uint param_2,undefined2 param_3)
   int iVar5;
   float fVar6;
   float fVar7;
-  undefined4 uVar8;
+  float scale;
   float fVar9;
   DecompilerVector auVar10;
   undefined1 auStack_10 [4];
@@ -64,8 +64,8 @@ long func_002782B0(undefined8 param_1,uint param_2,undefined2 param_3)
       *(byte *)(iVar5 + 0x48c) = *(byte *)(iVar5 + 0x48c) & 0xfe | 1;
       *(byte *)(iVar5 + 0x48c) = *(byte *)(iVar5 + 0x48c) & 0xf7;
       *(byte *)(iVar5 + 0x495) = *(byte *)(iVar5 + 0x495) & 0xbf;
-      uVar8 = func_002599A0(param_1,0x307);
-      *(undefined4 *)(iVar5 + 0x350) = uVar8;
+      scale = func_002599A0(param_1,0x307);
+      *(float *)(iVar5 + 0x350) = scale;
       *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
     }
     *(byte *)(iVar5 + 0x4c2) = *(byte *)(iVar5 + 0x4c2) & 0xef | 0x10;
@@ -93,23 +93,23 @@ long func_002782B0(undefined8 param_1,uint param_2,undefined2 param_3)
               auVar10 = _lqc2(*(DecompilerVector*)(iVar5 + 0x110));
               _sqc2(auVar10);
             }
-            uVar8 = func_002599A0(param_1,0x308);
-            func_00123FF0(uVar8,auStack_10,auStack_10);
+            scale = func_002599A0(param_1,0x308);
+            func_00123FF0(scale,auStack_10,auStack_10);
             func_00123F20(iVar5 + 0x130,iVar5 + 0x130,auStack_10);
             fVar9 = *(float *)(iVar5 + 0x130);
             fVar6 = ee_sqrt(fVar9 * fVar9 + *(float *)(iVar5 + 0x138) * *(float *)(iVar5 + 0x138));
             if (*(float *)(iVar5 + 0x350) < fVar6) {
               fVar6 = *(float *)(iVar5 + 0x350) / fVar6;
               fVar7 = fVar9 * fVar6;
-              *(float *)(iVar5 + 0x130) = (fVar9 - fVar7) * 0.8 + fVar7 + 0.0;
+              *(float *)(iVar5 + 0x130) = (fVar9 - fVar7) * 0.8f + fVar7 + 0.0f;
               fVar6 = *(float *)(iVar5 + 0x138) * fVar6;
-              *(float *)(iVar5 + 0x138) = (*(float *)(iVar5 + 0x138) - fVar6) * 0.8 + fVar6 + 0.0;
+              *(float *)(iVar5 + 0x138) = (*(float *)(iVar5 + 0x138) - fVar6) * 0.8f + fVar6 + 0.0f;
             }
-            fVar6 = (float)func_002599A0(param_1,0x309);
+            fVar6 = func_002599A0(param_1,0x309);
             *(float *)(iVar5 + 0x130) = *(float *)(iVar5 + 0x130) * fVar6;
-            fVar6 = (float)func_002599A0(param_1,0x309);
+            fVar6 = func_002599A0(param_1,0x309);
             *(float *)(iVar5 + 0x138) = *(float *)(iVar5 + 0x138) * fVar6;
-            fVar6 = (float)func_002599A0(param_1,0x30a);
+            fVar6 = func_002599A0(param_1,0x30a);
             *(float *)(iVar5 + 0x134) = *(float *)(iVar5 + 0x134) + fVar6;
             func_00123F20(iVar5 + 0xf0,iVar5 + 0xf0,iVar5 + 0x130);
             lVar3 = 0;

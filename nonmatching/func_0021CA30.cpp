@@ -22,7 +22,7 @@ struct DecompilerVector {
 
 extern "C" uint32_t func_00123918(...);
 extern "C" uint32_t func_00124C38(...);
-extern "C" uint32_t func_00124C48(...);
+extern "C" void func_00124C48(float, float, float, void*);
 extern "C" uint64_t func_00137D70(...);
 extern "C" uint32_t func_0013F570(...);
 extern "C" uint32_t func_0013F590(...);
@@ -103,9 +103,9 @@ undefined4 func_0021CA30(undefined4 *param_1)
     puVar5 = puVar5 + 1;
   } while (sVar6 < 4);
   iVar4 = param_1[1];
-  func_00124C48(*(undefined4 *)(iVar4 + 0x10),
-               *(float *)(iVar4 + 0x3c) * -110.0 + *(float *)(iVar4 + 0x14) + 0.0,
-               *(float *)(iVar4 + 0x3c) * -90.0 + *(float *)(iVar4 + 0x18) + 0.0,auStack_10);
+  func_00124C48(*(float *)(iVar4 + 0x10),
+               *(float *)(iVar4 + 0x3c) * -110.0f + *(float *)(iVar4 + 0x14) + 0.0f,
+               *(float *)(iVar4 + 0x3c) * -90.0f + *(float *)(iVar4 + 0x18) + 0.0f,&auStack_10);
   func_00123918(param_1 + 4,auStack_10,param_1[1] + 0x10);
   func_00124C38(param_1 + 4,auStack_10);
   puVar5 = param_1 + 4;

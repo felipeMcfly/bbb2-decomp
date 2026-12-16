@@ -1,4 +1,5 @@
 ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_locations	global_locations	header_alias_locations
+0x00100000	identify_literal_use_and_layout				src/func_002C7E70.cpp:5		
 0x001E0320	identify_global_type_and_owner				nonmatching/func_001E0400.cpp:18	nonmatching/func_001E0400.cpp:18,35	
 0x001E0330	identify_global_type_and_owner				nonmatching/func_001E0400.cpp:17	nonmatching/func_001E0400.cpp:17,34	
 0x001E0400	verify_and_type_code_reference	unreviewed			nonmatching/func_001E0510.cpp:6		
@@ -82,7 +83,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x001F5F80	verify_and_type_code_reference	unreviewed			nonmatching/func_001F60E0.cpp:11		
 0x001F6E50	verify_and_type_code_reference	unreviewed			nonmatching/func_001F6F80.cpp:16		
 0x001F7420	verify_and_type_code_reference	unreviewed			nonmatching/func_001F7500.cpp:12		
-0x001F7590	verify_and_type_code_reference	unreviewed			nonmatching/func_001F7B90.cpp:190		
+0x001F7590	verify_and_type_code_reference	boundary_validated			nonmatching/func_001F7B90.cpp:190		
 0x001F75E0	identify_literal_use_and_layout				nonmatching/func_001F7B90.cpp:189		
 0x001F75F0	identify_literal_use_and_layout				nonmatching/func_001F7B90.cpp:177		
 0x001F76B0	verify_and_type_code_reference	unreviewed			nonmatching/func_001F7B90.cpp:188		
@@ -99,6 +100,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x001F9ED0	identify_literal_use_and_layout				nonmatching/func_001EA1E0.cpp:31		
 0x001F9F90	identify_literal_use_and_layout				nonmatching/func_001EA1E0.cpp:30		
 0x001FC290	identify_literal_use_and_layout				nonmatching/func_001F63D0.cpp:6		
+0x00200000	identify_literal_use_and_layout				src/func_002C7E50.cpp:5		
 0x00201450	verify_and_type_code_reference	unreviewed			nonmatching/func_00201590.cpp:6		
 0x00201F10	verify_and_type_code_reference	unreviewed			nonmatching/func_00202030.cpp:10		
 0x002021C0	verify_and_type_code_reference	unreviewed			nonmatching/func_002022F0.cpp:11		
@@ -109,7 +111,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x00205BE0	verify_and_type_code_reference	unreviewed			nonmatching/func_00206030.cpp:14		
 0x00206030	verify_and_type_code_reference	unreviewed			nonmatching/func_00206130.cpp:6		
 0x00206690	verify_and_type_code_reference	unreviewed			nonmatching/func_00206700.cpp:11		
-0x00206780	verify_and_type_code_reference	unreviewed			nonmatching/func_00206D40.cpp:13		
+0x00206780	verify_and_type_code_reference	boundary_validated			nonmatching/func_00206D40.cpp:13		
 0x002067C0	identify_literal_use_and_layout				nonmatching/func_00206D40.cpp:13		
 0x002067D0	identify_literal_use_and_layout				nonmatching/func_00206D40.cpp:13		
 0x002067F0	verify_and_type_code_reference	unreviewed			nonmatching/func_00206D40.cpp:13		
@@ -151,7 +153,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x0020D890	verify_and_type_code_reference	unreviewed			nonmatching/func_0020D9A0.cpp:16		
 0x0020DC10	verify_and_type_code_reference	unreviewed			nonmatching/func_0020DD40.cpp:16		
 0x0020E020	verify_and_type_code_reference	unreviewed			nonmatching/func_0020E1F0.cpp:16		
-0x0020E8E0	verify_and_type_code_reference	unreviewed		include/ee_game_addresses.hpp			nonmatching/func_0020EB50.cpp:11,12
+0x0020E8E0	verify_and_type_code_reference	unreviewed		include/ee_game_addresses.hpp	include/ee_game_addresses.hpp:7		include/ee_game_addresses.hpp:7 nonmatching/func_0020EB50.cpp:11,12
 0x002107D0	verify_and_type_code_reference	unreviewed			nonmatching/func_00210900.cpp:4		
 0x002109C0	recover_state_or_data_owner	boundary_validated	const char[]			nonmatching/func_00210C60.cpp:21,40	
 0x002109F0	recover_state_or_data_owner		const char[]			nonmatching/func_00210C60.cpp:20,39	
@@ -222,7 +224,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x00224F00	verify_and_type_code_reference	unreviewed			nonmatching/func_00224F70.cpp:11		
 0x00225370	recover_state_or_data_owner	unreviewed	uint8_t[]			nonmatching/func_002254A0.cpp:2,6	
 0x00228D90	verify_and_type_code_reference	unreviewed			nonmatching/func_00229410.cpp:10		
-0x0022B840	recover_state_or_data_owner	unreviewed	const char[]			nonmatching/func_0022B890.cpp:6,10	
+0x0022B840	recover_state_or_data_owner	boundary_validated	const char[]			nonmatching/func_0022B890.cpp:6,10	
 0x0022C2D0	recover_state_or_data_owner	unreviewed	uint8_t[]			nonmatching/func_0022C4A0.cpp:2,6	
 0x0022C8E0	recover_state_or_data_owner	unreviewed	uint8_t[]			nonmatching/func_0022CA10.cpp:2,9	
 0x0022CB00	recover_state_or_data_owner	unreviewed	const char[]			nonmatching/func_0022CC00.cpp:20,38	
@@ -249,17 +251,110 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x00234EC0	identify_literal_use_and_layout				nonmatching/func_002377C0.cpp:76		
 0x00234F30	verify_and_type_code_reference	unreviewed			nonmatching/func_002377C0.cpp:75		
 0x002374D0	verify_and_type_code_reference	unreviewed			nonmatching/func_002377C0.cpp:74		
+0x00239030	identify_literal_use_and_layout				nonmatching/func_00239040.cpp:7		
 0x00239410	identify_literal_use_and_layout				nonmatching/func_00239890.cpp:67		
 0x00239420	identify_literal_use_and_layout				nonmatching/func_00239890.cpp:66		
 0x00239510	verify_and_type_code_reference	unreviewed			nonmatching/func_00239890.cpp:65		
 0x00239660	verify_and_type_code_reference	unreviewed			nonmatching/func_00239890.cpp:64		
+0x0023A400	identify_literal_use_and_layout				nonmatching/func_0023A570.cpp:11		
+0x0023A410	identify_literal_use_and_layout				nonmatching/func_0023A570.cpp:10		
+0x0023A420	verify_and_type_code_reference	unreviewed			nonmatching/func_0023A570.cpp:9		
+0x0023B480	verify_and_type_code_reference	unreviewed			nonmatching/func_0023B4D0.cpp:11		
+0x0023B4D0	verify_and_type_code_reference	boundary_validated			nonmatching/func_0023B510.cpp:10		
+0x0023B510	recover_state_or_data_owner	unreviewed	const char[]			src/func_0023B550.cpp:1,9	
+0x0023B580	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_0023B5D0.cpp:5,10	
+0x0023B5D0	recover_state_or_data_owner	boundary_validated	uint8_t[]			nonmatching/func_0023B600.cpp:6,12	
+0x0023B600	verify_and_type_code_reference	unreviewed			nonmatching/func_0023B650.cpp:10		
+0x0023C250	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_0023C720.cpp:5,9	
+0x0023C6B0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_0023C720.cpp:4,9	
 0x0024EEE0	verify_and_type_code_reference	unreviewed			nonmatching/func_00255F10.cpp:114		
 0x0024F260	verify_and_type_code_reference	unreviewed			nonmatching/func_0024EFD0.cpp:35		
-0x0027C9F0	recover_state_or_data_owner	unreviewed	const uint8_t[]			nonmatching/func_0027CE20.cpp:31,80	
-0x0027CA30	recover_state_or_data_owner	unreviewed	const uint8_t[]			nonmatching/func_0027CE20.cpp:30,79	
+0x0026A420	recover_state_or_data_owner		const char[]			src/func_0026A440.cpp:3,10	
+0x0026AC70	identify_literal_use_and_layout				nonmatching/func_0026BCF0.cpp:13		
+0x0026AC80	verify_and_type_code_reference	unreviewed			nonmatching/func_0026BCF0.cpp:12		
+0x0026C770	verify_and_type_code_reference	unreviewed			nonmatching/func_0026C7F0.cpp:12		
+0x0027C9F0	recover_state_or_data_owner	boundary_validated	const uint8_t[]			nonmatching/func_0027CE20.cpp:31,80	
+0x0027CA30	recover_state_or_data_owner	boundary_validated	const uint8_t[]			nonmatching/func_0027CE20.cpp:30,79	
 0x0027CA60	recover_state_or_data_owner	unreviewed	const uint8_t[]			nonmatching/func_0027CE20.cpp:29,78	
 0x0027CC10	recover_state_or_data_owner	unreviewed	const uint8_t[]			nonmatching/func_0027CE20.cpp:28,77	
-0x00294AC0	verify_and_type_code_reference	unreviewed		include/ee_game_addresses.hpp			nonmatching/func_00294B80.cpp:37,46,55,64,73,82,91,100,109,118,127,136
+0x00281A40	verify_and_type_code_reference	unreviewed			nonmatching/func_00281A00.cpp:9		
+0x00293560	verify_and_type_code_reference	boundary_validated			nonmatching/func_00293970.cpp:74		
+0x002935A0	verify_and_type_code_reference	boundary_validated			nonmatching/func_00293970.cpp:73		
+0x002935E0	verify_and_type_code_reference	unreviewed			nonmatching/func_00293970.cpp:72		
+0x00293690	verify_and_type_code_reference	unreviewed			nonmatching/func_00293970.cpp:71		
+0x00294AC0	verify_and_type_code_reference	unreviewed		include/ee_game_addresses.hpp	include/ee_game_addresses.hpp:8		include/ee_game_addresses.hpp:8 nonmatching/func_00294B80.cpp:37,46,55,64,73,82,91,100,109,118,127,136
+0x002961C0	verify_and_type_code_reference	unreviewed			nonmatching/func_00296410.cpp:68		
+0x002A0190	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002A02B0.cpp:4,8	
+0x002A0400	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002A0910.cpp:4,8	
+0x002A09A0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002A0EB0.cpp:4,8	
+0x002A5490	verify_and_type_code_reference	boundary_validated			nonmatching/func_002A5440.cpp:7		
+0x002A54C0	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002A5490.cpp:5,10	
+0x002A5540	recover_state_or_data_owner		const uint8_t[]			src/func_002A5490.cpp:6,11	
+0x002A73B0	identify_literal_use_and_layout				nonmatching/func_002A7470.cpp:11		
+0x002A7400	verify_and_type_code_reference	unreviewed			nonmatching/func_002A7470.cpp:10		
+0x002AA120	verify_and_type_code_reference	unreviewed			nonmatching/func_002AA430.cpp:63		
+0x002AA170	verify_and_type_code_reference	unreviewed			nonmatching/func_002AA430.cpp:62		
+0x002AA1E0	verify_and_type_code_reference	unreviewed			nonmatching/func_002AA430.cpp:61		
+0x002AA2E0	verify_and_type_code_reference	unreviewed			nonmatching/func_002AA430.cpp:60		
+0x002AC310	verify_and_type_code_reference	boundary_validated			nonmatching/func_002AC590.cpp:11		
+0x002AC350	verify_and_type_code_reference	unreviewed			nonmatching/func_002AC590.cpp:10		
+0x002AC410	verify_and_type_code_reference	unreviewed			nonmatching/func_002AC590.cpp:9		
+0x002AEB90	recover_state_or_data_owner	unreviewed	const uint8_t[]			nonmatching/func_002AF2D0.cpp:5,10	
+0x002AF2D0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002AF310.cpp:3,8	
+0x002BADC0	recover_state_or_data_owner		const uint8_t[]			src/func_002BAF50.cpp:6,13	
+0x002BCBF0	verify_and_type_code_reference	unreviewed			nonmatching/func_002BDF90.cpp:79		
+0x002BCC50	verify_and_type_code_reference	unreviewed			nonmatching/func_002BDF90.cpp:78		
+0x002BCC80	verify_and_type_code_reference	unreviewed			nonmatching/func_002BDF90.cpp:77		
+0x002BCD70	verify_and_type_code_reference	unreviewed			nonmatching/func_002BDF90.cpp:76		
+0x002BE6D0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002BE820.cpp:4,8	
+0x002BE950	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002BEB90.cpp:4,8	
+0x002C01C0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002C0480.cpp:4,8	
+0x002CC9C0	recover_state_or_data_owner	unreviewed	const char[]			src/func_002CCC90.cpp:6,13	
+0x002CE790	identify_literal_use_and_layout				nonmatching/func_002CEA70.cpp:9		
+0x002CE920	verify_and_type_code_reference	unreviewed			nonmatching/func_002CEA70.cpp:8		
+0x002CFC80	identify_literal_use_and_layout				nonmatching/func_002CFE80.cpp:9		
+0x002CFC90	identify_literal_use_and_layout				nonmatching/func_002CFE80.cpp:8		
+0x002D6BB0	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002D6D10.cpp:4,11	
+0x002D6C50	recover_state_or_data_owner	unreviewed	uint8_t[]			src/func_002D6D10.cpp:3,10	
+0x002D8700	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002D86C0.cpp:3,13	
+0x002D87C0	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002D86C0.cpp:2,12	
+0x002D8C60	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002D86C0.cpp:1,11	
+0x002E0B30	verify_and_type_code_reference	unreviewed			nonmatching/func_002E0A60.cpp:7		
+0x002E6AC0	recover_state_or_data_owner		const char[]			src/func_002E6A80.cpp:8,14	
+0x002E6AD0	recover_state_or_data_owner		const char[]			src/func_002E6A80.cpp:7,13	
+0x002E6DB0	recover_state_or_data_owner	unreviewed	const char[]			src/func_002E6A80.cpp:6,12	
+0x002E74A0	recover_state_or_data_owner	unreviewed	const char[]			src/func_002E7460.cpp:8,14	
+0x002E74E0	recover_state_or_data_owner	unreviewed	const char[]			src/func_002E7460.cpp:7,13	
+0x002E7560	recover_state_or_data_owner	unreviewed	const char[]			src/func_002E7460.cpp:6,12	
+0x002E85B0	recover_state_or_data_owner		const char[]			src/func_002E8570.cpp:8,14	
+0x002E85C0	recover_state_or_data_owner		const char[]			src/func_002E8570.cpp:7,13	
+0x002E8600	recover_state_or_data_owner		const char[]			src/func_002E8570.cpp:6,12	
+0x002E87B0	recover_state_or_data_owner		const char[]			src/func_002E8770.cpp:8,14	
+0x002E87C0	recover_state_or_data_owner		const char[]			src/func_002E8770.cpp:7,13	
+0x002E8A50	recover_state_or_data_owner	unreviewed	const char[]			src/func_002E8770.cpp:6,12	
+0x002FA120	verify_and_type_code_reference	unreviewed			nonmatching/func_002FA0F0.cpp:7		
+0x002FA4F0	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FA4B0.cpp:6,12	
+0x002FA710	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FA4B0.cpp:8,14	
+0x002FA770	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FA4B0.cpp:7,13	
+0x002FB030	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FAFF0.cpp:6,12	
+0x002FB0E0	recover_state_or_data_owner	boundary_validated	const uint8_t[]			src/func_002FAFF0.cpp:8,14	
+0x002FB110	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FAFF0.cpp:7,13	
+0x002FB980	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FB940.cpp:6,12	
+0x002FBB10	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FB940.cpp:8,14	
+0x002FBB70	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_002FB940.cpp:7,13	
+0x002FEA60	verify_and_type_code_reference	unreviewed			nonmatching/func_002FE9E0.cpp:7		
+0x00302970	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_00302940.cpp:3,10	
+0x00302BD0	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_00302940.cpp:4,11	
+0x00303B90	verify_and_type_code_reference	unreviewed			nonmatching/func_00303B50.cpp:9		
+0x00303D10	identify_literal_use_and_layout				nonmatching/func_00303B50.cpp:11		
+0x00303D20	identify_literal_use_and_layout				nonmatching/func_00303B50.cpp:10		
+0x0030D1B0	verify_and_type_code_reference	unreviewed			nonmatching/func_0030D250.cpp:8		
+0x0030D240	identify_literal_use_and_layout				nonmatching/func_0030D250.cpp:9		
+0x0030E8C0	recover_state_or_data_owner	boundary_validated	const uint8_t[]			src/func_0030EA10.cpp:5,14	
+0x0030E8E0	recover_state_or_data_owner	unreviewed	const uint8_t[]			src/func_0030EA10.cpp:3,12	
+0x0030E9F0	recover_state_or_data_owner		const uint8_t[]			src/func_0030EA10.cpp:4,13	
+0x0031B910	recover_state_or_data_owner		const uint8_t[]	include/ee_leaf_types.hpp		include/ee_leaf_types.hpp:12,20	include/ee_leaf_types.hpp:19 src/func_00100998.cpp:5
+0x0031B9B8	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:28		
 0x0032BEB0	identify_global_type_and_owner				nonmatching/func_001E0400.cpp:15	nonmatching/func_001E0400.cpp:15,27	
 0x0032BEE0	identify_global_type_and_owner				nonmatching/func_001E11A0.cpp:5	nonmatching/func_001E11A0.cpp:5,10	
 0x0032C110	identify_literal_use_and_layout				nonmatching/func_001E3B10.cpp:12		
@@ -276,6 +371,7 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x0032CD90	recover_state_or_data_owner		uint32_t[]			nonmatching/func_001F7B90.cpp:23,175	
 0x0032CDB0	identify_literal_use_and_layout				nonmatching/func_001F7B90.cpp:169		
 0x0032CDE0	identify_literal_use_and_layout				nonmatching/func_001F8190.cpp:10		
+0x0032CE10	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:50		include/ee_leaf_types.hpp:49 nonmatching/func_00200440.cpp:4
 0x0032D040	identify_literal_use_and_layout				nonmatching/func_00206030.cpp:11		
 0x0032D070	identify_literal_use_and_layout				nonmatching/func_00206D40.cpp:11		
 0x0032D120	recover_state_or_data_owner		uint8_t[]			nonmatching/func_00209080.cpp:2,14	
@@ -296,8 +392,10 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x0032DEF0	recover_state_or_data_owner		const char[]			nonmatching/func_0022CC00.cpp:16,26	
 0x0032E070	recover_state_or_data_owner		const char[]			nonmatching/func_0022E1D0.cpp:17,27	
 0x0032E6E0	recover_state_or_data_owner		const uint8_t[]			src/func_00238DD0.cpp:11,17	
+0x0032E6E8	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:52		include/ee_leaf_types.hpp:51 nonmatching/func_00238E10.cpp:5
 0x0032EA24	identify_literal_use_and_layout				nonmatching/func_00247F50.cpp:5		
 0x0032EA28	identify_literal_use_and_layout				nonmatching/func_00248110.cpp:5		
+0x0032EA2C	identify_literal_use_and_layout				nonmatching/func_00248200.cpp:10 nonmatching/func_002484E0.cpp:10		
 0x0032EA48	identify_literal_use_and_layout				nonmatching/func_00248470.cpp:7		
 0x0032EA4C	identify_literal_use_and_layout				nonmatching/func_00248410.cpp:7		
 0x0032EA50	identify_literal_use_and_layout				nonmatching/func_002483E0.cpp:7		
@@ -314,43 +412,121 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x0032F650	recover_state_or_data_owner		const uint8_t[]			nonmatching/func_0027CE20.cpp:25,52	
 0x0032F680	recover_state_or_data_owner		const uint8_t[]			nonmatching/func_0027CE20.cpp:24,49	
 0x0032F6E0	recover_state_or_data_owner		const uint8_t[]			nonmatching/func_0027CE20.cpp:26,53	
-0x003331D4	recover_state_or_data_owner		float			nonmatching/func_002CC600.cpp:25,85	
-0x003402E0	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		nonmatching/func_0023E7A0.cpp:20,65 nonmatching/func_00245FD0.cpp:10 nonmatching/func_002461C0.cpp:8 nonmatching/func_00246200.cpp:8 nonmatching/func_00246240.cpp:8 nonmatching/func_00246280.cpp:7 src/func_0023C240.cpp:3,7	
+0x0032F746	recover_state_or_data_owner		const uint16_t[]			nonmatching/func_0027D500.cpp:3,9	
+0x00330310	identify_literal_use_and_layout				nonmatching/func_00293970.cpp:59		
+0x00330330	identify_literal_use_and_layout				nonmatching/func_00293970.cpp:61		
+0x00330360	identify_literal_use_and_layout				nonmatching/func_00293970.cpp:70		
+0x003318A0	identify_literal_use_and_layout				nonmatching/func_002BDF90.cpp:70		
+0x003318C0	identify_literal_use_and_layout				nonmatching/func_002BDF90.cpp:72		
+0x003331D4	recover_state_or_data_owner		const float[]			nonmatching/func_002CC600.cpp:26,86	
+0x00333640	recover_state_or_data_owner		const uint16_t[]			nonmatching/func_002EEF40.cpp:11,39	
+0x00333650	recover_state_or_data_owner		GameRecordDA9D0Entry[]	include/game_leaf_layouts_2d.hpp		include/game_leaf_layouts_2d.hpp:79 nonmatching/func_002DA9D0.cpp:7	
+0x00333A44	recover_state_or_data_owner		volatile float[]			src/func_002DE090.cpp:3,7	
+0x00333A4C	identify_literal_use_and_layout				nonmatching/func_002DE0A0.cpp:6		
+0x00333A50	recover_state_or_data_owner		uint8_t[]			src/func_002DE070.cpp:3,7	
+0x00333A58	recover_state_or_data_owner		volatile uint32_t[]			src/func_002DE0D0.cpp:3,7	
+0x00334B20	recover_state_or_data_owner		GameLeafLookupEntry2E4E[]	include/game_leaf_lookup_2e4e.hpp		include/game_leaf_lookup_2e4e.hpp:15 src/func_002E4E40.cpp:5 src/func_002E4E60.cpp:5	
+0x00334F60	recover_state_or_data_owner		volatile uint32_t[]			src/func_002E7AE0.cpp:3,7	
+0x00335A40	recover_state_or_data_owner		uint32_t[]			src/func_002EA750.cpp:3,7	
+0x00335BF0	recover_state_or_data_owner		uint32_t[]			src/func_002EA730.cpp:3,7	
+0x00335F50	recover_state_or_data_owner		uint16_t[]			src/func_002EA720.cpp:3,7	
+0x00339320	recover_state_or_data_owner		const uint32_t[]			nonmatching/func_00302E10.cpp:3,11	
+0x003393F0	recover_state_or_data_owner		const uint32_t[]			nonmatching/func_00303990.cpp:3,11	
+0x003394C0	recover_state_or_data_owner		const uint32_t[]			nonmatching/func_00303960.cpp:3,10	
+0x00339730	recover_state_or_data_owner		uint8_t[]			src/func_00310470.cpp:3,11	
+0x003402D0	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:46		include/ee_leaf_types.hpp:45 nonmatching/func_0021F740.cpp:4
+0x003402E0	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		include/game_state_globals.hpp:8 nonmatching/func_0023E7A0.cpp:20,65 nonmatching/func_00245FD0.cpp:10 nonmatching/func_002461C0.cpp:8 nonmatching/func_00246200.cpp:8 nonmatching/func_00246240.cpp:8 nonmatching/func_00246280.cpp:7 src/func_0023C240.cpp:3,7	
 0x00340300	recover_state_or_data_owner		volatile float			nonmatching/func_0024EFD0.cpp:15,66	
+0x0034030C	recover_state_or_data_owner		volatile uint32_t			src/func_0026C970.cpp:3,7	
 0x00340310	recover_state_or_data_owner		float			nonmatching/func_00270FC0.cpp:23,126	
 0x00340348	identify_global_type_and_owner					nonmatching/func_0022C4A0.cpp:3,8	
 0x0034034C	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_0022CA10.cpp:4,13,14	
-0x00340600	recover_state_or_data_owner		volatile int32_t			src/func_001001F0.cpp:3,7	
-0x00340608	recover_state_or_data_owner		volatile uint32_t			src/func_001001E0.cpp:3,7	
+0x00340388	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002A7470.cpp:3,9	
+0x003403C4	recover_state_or_data_owner		volatile uint32_t			src/func_002CBDF0.cpp:4,9	
+0x003403C8	recover_state_or_data_owner		volatile float			src/func_002CC4F0.cpp:1,5	
+0x003403CC	recover_state_or_data_owner		volatile float			src/func_002CC4C0.cpp:1,5 src/func_002CC4D0.cpp:1,5	
+0x003403D0	recover_state_or_data_owner		volatile uint8_t			src/func_002CC4B0.cpp:3,7	
+0x003403E0	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002D3E20.cpp:3,7,11 src/func_002D3E50.cpp:3,7	
+0x00340410	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002E92C0.cpp:16,45	
+0x00340411	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002E92C0.cpp:17,46	
+0x00340412	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002E92C0.cpp:18,47	
+0x00340418	recover_state_or_data_owner		volatile uint8_t[6]			nonmatching/func_002E92C0.cpp:19,42,43	
+0x00340420	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002EA3A0.cpp:3,13,28 nonmatching/func_002EA6A0.cpp:5,14	
+0x003404D8	recover_state_or_data_owner		volatile uint32_t[]			nonmatching/func_002EA6F0.cpp:2,3	
+0x00340600	recover_state_or_data_owner		volatile int32_t	include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:18	src/func_001001F0.cpp:3,7	include/ee_leaf_types.hpp:17
+0x00340608	recover_state_or_data_owner		volatile uint32_t	include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:16	src/func_001001E0.cpp:3,7	include/ee_leaf_types.hpp:15
+0x003408E0	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:40		include/ee_leaf_types.hpp:39 nonmatching/func_001FD540.cpp:4
+0x003408E4	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:44		include/ee_leaf_types.hpp:43 nonmatching/func_0020EB20.cpp:4
+0x003408E8	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:42		include/ee_leaf_types.hpp:41 nonmatching/func_0020EB10.cpp:4
 0x003408EC	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_0020EB50.cpp:5,9,15	
 0x003408F0	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_0020EB50.cpp:6,15	
-0x00340904	recover_state_or_data_owner		GameContextWide* volatile	include/ee_leaf_types.hpp		nonmatching/func_002377C0.cpp:72	
+0x00340904	recover_state_or_data_owner		GameContextWide* volatile	include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:38	include/ee_leaf_types.hpp:9,30 nonmatching/func_002377C0.cpp:72	include/ee_leaf_types.hpp:29 nonmatching/func_00234B60.cpp:5 src/func_00234AE0.cpp:5,9 src/func_00234E30.cpp:5 src/func_00234E50.cpp:5 src/func_00234E70.cpp:5 src/func_00234E90.cpp:5
 0x00340908	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002377C0.cpp:15,33	
 0x0034090C	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002377C0.cpp:16,41	
-0x00340910	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002377C0.cpp:19,47	
+0x00340910	recover_state_or_data_owner		volatile uint32_t	include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:48	nonmatching/func_002377C0.cpp:19,47	include/ee_leaf_types.hpp:47 nonmatching/func_00234020.cpp:4
 0x00340914	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002377C0.cpp:17,34	
 0x00340918	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002377C0.cpp:18,35	
-0x00340924	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		src/func_0023A5B0.cpp:3,13 src/func_0023BEB0.cpp:3 src/func_0023BEC0.cpp:3 src/func_00244F20.cpp:3 src/func_00246300.cpp:3 src/func_00246310.cpp:3 src/func_002478D0.cpp:3 src/func_002478E0.cpp:3 src/func_002478F0.cpp:3 src/func_00247900.cpp:3 src/func_00247910.cpp:3 src/func_00247920.cpp:3 src/func_00247930.cpp:3 src/func_00247940.cpp:3 src/func_00247950.cpp:3 src/func_00247960.cpp:3 src/func_00248000.cpp:3	
-0x00340928	recover_state_or_data_owner		GameContextState* volatile	include/ee_leaf_types.hpp		nonmatching/func_0023BED0.cpp:4 nonmatching/func_0023BF10.cpp:4 nonmatching/func_0023BF70.cpp:4 nonmatching/func_0023C0C0.cpp:4 nonmatching/func_0023E7A0.cpp:71 nonmatching/func_00244E60.cpp:4 nonmatching/func_00244EB0.cpp:4 nonmatching/func_00245040.cpp:5 nonmatching/func_00245070.cpp:5 nonmatching/func_002450A0.cpp:5 nonmatching/func_00245150.cpp:5 nonmatching/func_00245190.cpp:5 nonmatching/func_002451F0.cpp:5 nonmatching/func_00245220.cpp:5 nonmatching/func_00245250.cpp:5 nonmatching/func_00245280.cpp:5 nonmatching/func_002452B0.cpp:5 nonmatching/func_002452E0.cpp:5 nonmatching/func_00245310.cpp:5 nonmatching/func_00245340.cpp:5 nonmatching/func_002453A0.cpp:5 nonmatching/func_002453C0.cpp:5 nonmatching/func_002453E0.cpp:5 nonmatching/func_00245430.cpp:5 nonmatching/func_00245450.cpp:4 nonmatching/func_00245490.cpp:4 nonmatching/func_002454B0.cpp:4 nonmatching/func_00245600.cpp:4 nonmatching/func_00245640.cpp:4 nonmatching/func_00245680.cpp:4 nonmatching/func_002456C0.cpp:4 nonmatching/func_00245830.cpp:4 nonmatching/func_00245860.cpp:4 nonmatching/func_00245890.cpp:4 nonmatching/func_00245A10.cpp:4 nonmatching/func_00245A80.cpp:4 nonmatching/func_00245AD0.cpp:4 nonmatching/func_00245B20.cpp:4 nonmatching/func_00245EF0.cpp:5 nonmatching/func_00245FD0.cpp:6 nonmatching/func_00246040.cpp:5 nonmatching/func_00246070.cpp:5 nonmatching/func_002461C0.cpp:6 nonmatching/func_00246200.cpp:6 nonmatching/func_00246240.cpp:6 nonmatching/func_00246280.cpp:6 src/func_00245020.cpp:5 src/func_002451D0.cpp:5 src/func_00245370.cpp:5 src/func_00246010.cpp:5 src/func_002460A0.cpp:5 src/func_002460D0.cpp:5 src/func_00246100.cpp:5 src/func_00246130.cpp:5 src/func_00246160.cpp:5 src/func_002461A0.cpp:5	
-0x0034092C	recover_state_or_data_owner		volatile uint8_t	include/ee_leaf_types.hpp		nonmatching/func_0023C0C0.cpp:4	
+0x00340920	identify_literal_use_and_layout			include/ee_leaf_types.hpp	include/ee_leaf_types.hpp:36		include/ee_leaf_types.hpp:35 nonmatching/func_00238320.cpp:4 nonmatching/func_00238400.cpp:4 nonmatching/func_00238600.cpp:4
+0x00340924	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		include/game_state_globals.hpp:9 src/func_0023A5B0.cpp:3,13 src/func_0023BEB0.cpp:3 src/func_0023BEC0.cpp:3 src/func_00244F20.cpp:3 src/func_00246300.cpp:3 src/func_00246310.cpp:3 src/func_002478D0.cpp:3 src/func_002478E0.cpp:3 src/func_002478F0.cpp:3 src/func_00247900.cpp:3 src/func_00247910.cpp:3 src/func_00247920.cpp:3 src/func_00247930.cpp:3 src/func_00247940.cpp:3 src/func_00247950.cpp:3 src/func_00247960.cpp:3 src/func_00248000.cpp:3	
+0x00340928	recover_state_or_data_owner		GameContextState* volatile	include/ee_leaf_types.hpp		include/ee_leaf_types.hpp:10,32 nonmatching/func_0023BED0.cpp:4 nonmatching/func_0023BF10.cpp:4 nonmatching/func_0023BF70.cpp:4 nonmatching/func_0023C0C0.cpp:4 nonmatching/func_0023E7A0.cpp:71 nonmatching/func_00244E60.cpp:4 nonmatching/func_00244EB0.cpp:4 nonmatching/func_00245040.cpp:5 nonmatching/func_00245070.cpp:5 nonmatching/func_002450A0.cpp:5 nonmatching/func_00245150.cpp:5 nonmatching/func_00245190.cpp:5 nonmatching/func_002451F0.cpp:5 nonmatching/func_00245220.cpp:5 nonmatching/func_00245250.cpp:5 nonmatching/func_00245280.cpp:5 nonmatching/func_002452B0.cpp:5 nonmatching/func_002452E0.cpp:5 nonmatching/func_00245310.cpp:5 nonmatching/func_00245340.cpp:5 nonmatching/func_002453A0.cpp:5 nonmatching/func_002453C0.cpp:5 nonmatching/func_002453E0.cpp:5 nonmatching/func_00245430.cpp:5 nonmatching/func_00245450.cpp:4 nonmatching/func_00245490.cpp:4 nonmatching/func_002454B0.cpp:4 nonmatching/func_00245600.cpp:4 nonmatching/func_00245640.cpp:4 nonmatching/func_00245680.cpp:4 nonmatching/func_002456C0.cpp:4 nonmatching/func_00245830.cpp:4 nonmatching/func_00245860.cpp:4 nonmatching/func_00245890.cpp:4 nonmatching/func_00245A10.cpp:4 nonmatching/func_00245A80.cpp:4 nonmatching/func_00245AD0.cpp:4 nonmatching/func_00245B20.cpp:4 nonmatching/func_00245EF0.cpp:5 nonmatching/func_00245FD0.cpp:6 nonmatching/func_00246040.cpp:5 nonmatching/func_00246070.cpp:5 nonmatching/func_002461C0.cpp:6 nonmatching/func_00246200.cpp:6 nonmatching/func_00246240.cpp:6 nonmatching/func_00246280.cpp:6 src/func_00245020.cpp:5 src/func_002451D0.cpp:5 src/func_00245370.cpp:5 src/func_00246010.cpp:5 src/func_002460A0.cpp:5 src/func_002460D0.cpp:5 src/func_00246100.cpp:5 src/func_00246130.cpp:5 src/func_00246160.cpp:5 src/func_002461A0.cpp:5	include/ee_leaf_types.hpp:31 nonmatching/func_0023C1C0.cpp:5 nonmatching/func_0023C200.cpp:5 src/func_0023C100.cpp:5 src/func_0023C120.cpp:5 src/func_0023C140.cpp:5 src/func_0023C180.cpp:5 src/func_00244F00.cpp:5 src/func_00244F30.cpp:5 src/func_00244F50.cpp:5 src/func_00244F70.cpp:5 src/func_00244F90.cpp:5 src/func_002450F0.cpp:7 src/func_00245120.cpp:7
+0x0034092C	recover_state_or_data_owner		volatile uint8_t	include/ee_leaf_types.hpp		include/ee_leaf_types.hpp:11,34 nonmatching/func_0023C0C0.cpp:4	include/ee_leaf_types.hpp:33 nonmatching/func_0023C1C0.cpp:9 nonmatching/func_0023C200.cpp:9 src/func_0023C100.cpp:6 src/func_0023C120.cpp:6 src/func_0023C140.cpp:9 src/func_0023C180.cpp:9
 0x00340934	reconcile_declarations		volatile uint16_t | volatile uint32_t			nonmatching/func_00247F70.cpp:4 nonmatching/func_00247F90.cpp:4 nonmatching/func_00247FF0.cpp:4 src/func_0023A5B0.cpp:6 src/func_0023BEB0.cpp:6 src/func_0023BEC0.cpp:6 src/func_00244F20.cpp:6,13 src/func_00246300.cpp:6 src/func_00246310.cpp:6 src/func_002478D0.cpp:6 src/func_002478E0.cpp:6 src/func_002478F0.cpp:6 src/func_00247900.cpp:6 src/func_00247910.cpp:6 src/func_00247920.cpp:6 src/func_00247930.cpp:6 src/func_00247940.cpp:6 src/func_00247950.cpp:6 src/func_00247960.cpp:6 src/func_00248000.cpp:6	
-0x00340938	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		src/func_0023A5B0.cpp:4 src/func_0023BEB0.cpp:4,13 src/func_0023BEC0.cpp:4,13 src/func_00244F20.cpp:4 src/func_00246300.cpp:4 src/func_00246310.cpp:4 src/func_002478D0.cpp:4 src/func_002478E0.cpp:4 src/func_002478F0.cpp:4 src/func_00247900.cpp:4 src/func_00247910.cpp:4 src/func_00247920.cpp:4 src/func_00247930.cpp:4 src/func_00247940.cpp:4 src/func_00247950.cpp:4 src/func_00247960.cpp:4 src/func_00248000.cpp:4	
-0x0034093C	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		nonmatching/func_00246320.cpp:3,7 src/func_0023A5B0.cpp:5 src/func_0023BEB0.cpp:5 src/func_0023BEC0.cpp:5 src/func_00244F20.cpp:5 src/func_00246300.cpp:5,13 src/func_00246310.cpp:5,13 src/func_002478D0.cpp:5 src/func_002478E0.cpp:5 src/func_002478F0.cpp:5 src/func_00247900.cpp:5 src/func_00247910.cpp:5 src/func_00247920.cpp:5 src/func_00247930.cpp:5 src/func_00247940.cpp:5 src/func_00247950.cpp:5 src/func_00247960.cpp:5 src/func_00248000.cpp:5	
-0x00340940	reconcile_declarations		volatile int16_t | volatile uint16_t			nonmatching/func_00247F70.cpp:5 nonmatching/func_00247F90.cpp:5 nonmatching/func_00247FF0.cpp:5,7 nonmatching/func_002482A0.cpp:3,8 nonmatching/func_002482F0.cpp:4,7 nonmatching/func_00248320.cpp:4,7 nonmatching/func_00248350.cpp:4,7 nonmatching/func_00248380.cpp:4,7 nonmatching/func_002483B0.cpp:4,7 nonmatching/func_002483E0.cpp:4,7 nonmatching/func_00248410.cpp:4,7 nonmatching/func_00248470.cpp:4,7 src/func_0023A5B0.cpp:7 src/func_0023BEB0.cpp:7 src/func_0023BEC0.cpp:7 src/func_00244F20.cpp:7 src/func_00246300.cpp:7 src/func_00246310.cpp:7 src/func_002478D0.cpp:7 src/func_002478E0.cpp:7 src/func_002478F0.cpp:7 src/func_00247900.cpp:7 src/func_00247910.cpp:7 src/func_00247920.cpp:7 src/func_00247930.cpp:7 src/func_00247940.cpp:7 src/func_00247950.cpp:7 src/func_00247960.cpp:7 src/func_00248000.cpp:7,13 src/func_002481E0.cpp:4,10 src/func_002482D0.cpp:4,10	
-0x00340944	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		nonmatching/func_00247F90.cpp:7 src/func_0023A5B0.cpp:8 src/func_0023BEB0.cpp:8 src/func_0023BEC0.cpp:8 src/func_00244F20.cpp:8 src/func_00246300.cpp:8 src/func_00246310.cpp:8 src/func_002478D0.cpp:8 src/func_002478E0.cpp:8 src/func_002478F0.cpp:8 src/func_00247900.cpp:8 src/func_00247910.cpp:8 src/func_00247920.cpp:8 src/func_00247930.cpp:8 src/func_00247940.cpp:8 src/func_00247950.cpp:8 src/func_00247960.cpp:8 src/func_00248000.cpp:8	
-0x00340948	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		nonmatching/func_00247F70.cpp:7 src/func_0023A5B0.cpp:9 src/func_0023BEB0.cpp:9 src/func_0023BEC0.cpp:9 src/func_00244F20.cpp:9 src/func_00246300.cpp:9 src/func_00246310.cpp:9 src/func_002478D0.cpp:9 src/func_002478E0.cpp:9 src/func_002478F0.cpp:9 src/func_00247900.cpp:9 src/func_00247910.cpp:9 src/func_00247920.cpp:9 src/func_00247930.cpp:9 src/func_00247940.cpp:9 src/func_00247950.cpp:9 src/func_00247960.cpp:9 src/func_00248000.cpp:9	
+0x00340938	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		include/game_state_globals.hpp:10 src/func_0023A5B0.cpp:4 src/func_0023BEB0.cpp:4,13 src/func_0023BEC0.cpp:4,13 src/func_00244F20.cpp:4 src/func_00246300.cpp:4 src/func_00246310.cpp:4 src/func_002478D0.cpp:4 src/func_002478E0.cpp:4 src/func_002478F0.cpp:4 src/func_00247900.cpp:4 src/func_00247910.cpp:4 src/func_00247920.cpp:4 src/func_00247930.cpp:4 src/func_00247940.cpp:4 src/func_00247950.cpp:4 src/func_00247960.cpp:4 src/func_00248000.cpp:4	
+0x0034093C	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		include/game_state_globals.hpp:11 nonmatching/func_00246320.cpp:3,7 src/func_0023A5B0.cpp:5 src/func_0023BEB0.cpp:5 src/func_0023BEC0.cpp:5 src/func_00244F20.cpp:5 src/func_00246300.cpp:5,13 src/func_00246310.cpp:5,13 src/func_002478D0.cpp:5 src/func_002478E0.cpp:5 src/func_002478F0.cpp:5 src/func_00247900.cpp:5 src/func_00247910.cpp:5 src/func_00247920.cpp:5 src/func_00247930.cpp:5 src/func_00247940.cpp:5 src/func_00247950.cpp:5 src/func_00247960.cpp:5 src/func_00248000.cpp:5	
+0x00340940	reconcile_declarations		volatile int16_t | volatile uint16_t			nonmatching/func_00247F70.cpp:5 nonmatching/func_00247F90.cpp:5 nonmatching/func_00247FB0.cpp:4,15 nonmatching/func_00247FF0.cpp:5,7 nonmatching/func_00248200.cpp:3,9 nonmatching/func_002482A0.cpp:3,8 nonmatching/func_002482F0.cpp:4,7 nonmatching/func_00248320.cpp:4,7 nonmatching/func_00248350.cpp:4,7 nonmatching/func_00248380.cpp:4,7 nonmatching/func_002483B0.cpp:4,7 nonmatching/func_002483E0.cpp:4,7 nonmatching/func_00248410.cpp:4,7 nonmatching/func_00248470.cpp:4,7 nonmatching/func_002484E0.cpp:3,9 src/func_0023A5B0.cpp:7 src/func_0023BEB0.cpp:7 src/func_0023BEC0.cpp:7 src/func_00244F20.cpp:7 src/func_00246300.cpp:7 src/func_00246310.cpp:7 src/func_002478D0.cpp:7 src/func_002478E0.cpp:7 src/func_002478F0.cpp:7 src/func_00247900.cpp:7 src/func_00247910.cpp:7 src/func_00247920.cpp:7 src/func_00247930.cpp:7 src/func_00247940.cpp:7 src/func_00247950.cpp:7 src/func_00247960.cpp:7 src/func_00248000.cpp:7,13 src/func_002481E0.cpp:4,10 src/func_002482D0.cpp:4,10	
+0x00340944	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		include/game_state_globals.hpp:12 nonmatching/func_00247F90.cpp:7 src/func_0023A5B0.cpp:8 src/func_0023BEB0.cpp:8 src/func_0023BEC0.cpp:8 src/func_00244F20.cpp:8 src/func_00246300.cpp:8 src/func_00246310.cpp:8 src/func_002478D0.cpp:8 src/func_002478E0.cpp:8 src/func_002478F0.cpp:8 src/func_00247900.cpp:8 src/func_00247910.cpp:8 src/func_00247920.cpp:8 src/func_00247930.cpp:8 src/func_00247940.cpp:8 src/func_00247950.cpp:8 src/func_00247960.cpp:8 src/func_00248000.cpp:8	
+0x00340948	recover_state_or_data_owner		volatile uint32_t	include/game_state_globals.hpp		include/game_state_globals.hpp:13 nonmatching/func_00247F70.cpp:7 src/func_0023A5B0.cpp:9 src/func_0023BEB0.cpp:9 src/func_0023BEC0.cpp:9 src/func_00244F20.cpp:9 src/func_00246300.cpp:9 src/func_00246310.cpp:9 src/func_002478D0.cpp:9 src/func_002478E0.cpp:9 src/func_002478F0.cpp:9 src/func_00247900.cpp:9 src/func_00247910.cpp:9 src/func_00247920.cpp:9 src/func_00247930.cpp:9 src/func_00247940.cpp:9 src/func_00247950.cpp:9 src/func_00247960.cpp:9 src/func_00248000.cpp:9	
 0x0034094C	identify_global_type_and_owner					src/func_002481D0.cpp:3,7	
 0x00340950	identify_global_type_and_owner					src/func_002481C0.cpp:3,7	
 0x00340954	identify_global_type_and_owner					src/func_002481B0.cpp:3,7	
-0x00340958	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		src/func_0023A5B0.cpp:10 src/func_0023BEB0.cpp:10 src/func_0023BEC0.cpp:10 src/func_00244F20.cpp:10 src/func_00246300.cpp:10 src/func_00246310.cpp:10 src/func_002478D0.cpp:10 src/func_002478E0.cpp:10 src/func_002478F0.cpp:10 src/func_00247900.cpp:10 src/func_00247910.cpp:10 src/func_00247920.cpp:10 src/func_00247930.cpp:10 src/func_00247940.cpp:10 src/func_00247950.cpp:10,13 src/func_00247960.cpp:10,13 src/func_00248000.cpp:10	
-0x0034095C	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		src/func_0023A5B0.cpp:11 src/func_0023BEB0.cpp:11 src/func_0023BEC0.cpp:11 src/func_00244F20.cpp:11 src/func_00246300.cpp:11 src/func_00246310.cpp:11 src/func_002478D0.cpp:11 src/func_002478E0.cpp:11 src/func_002478F0.cpp:11 src/func_00247900.cpp:11 src/func_00247910.cpp:11 src/func_00247920.cpp:11 src/func_00247930.cpp:11 src/func_00247940.cpp:11,13 src/func_00247950.cpp:11 src/func_00247960.cpp:11 src/func_00248000.cpp:11	
+0x00340958	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		include/game_state_globals.hpp:14 src/func_0023A5B0.cpp:10 src/func_0023BEB0.cpp:10 src/func_0023BEC0.cpp:10 src/func_00244F20.cpp:10 src/func_00246300.cpp:10 src/func_00246310.cpp:10 src/func_002478D0.cpp:10 src/func_002478E0.cpp:10 src/func_002478F0.cpp:10 src/func_00247900.cpp:10 src/func_00247910.cpp:10 src/func_00247920.cpp:10 src/func_00247930.cpp:10 src/func_00247940.cpp:10 src/func_00247950.cpp:10,13 src/func_00247960.cpp:10,13 src/func_00248000.cpp:10	
+0x0034095C	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		include/game_state_globals.hpp:15 src/func_0023A5B0.cpp:11 src/func_0023BEB0.cpp:11 src/func_0023BEC0.cpp:11 src/func_00244F20.cpp:11 src/func_00246300.cpp:11 src/func_00246310.cpp:11 src/func_002478D0.cpp:11 src/func_002478E0.cpp:11 src/func_002478F0.cpp:11 src/func_00247900.cpp:11 src/func_00247910.cpp:11 src/func_00247920.cpp:11 src/func_00247930.cpp:11 src/func_00247940.cpp:11,13 src/func_00247950.cpp:11 src/func_00247960.cpp:11 src/func_00248000.cpp:11	
 0x00340960	identify_global_type_and_owner					src/func_002494E0.cpp:3,7 src/func_002494F0.cpp:3,7 src/func_00249500.cpp:3,7	
 0x00340964	identify_global_type_and_owner					nonmatching/func_0022C4A0.cpp:3,8 src/func_002494B0.cpp:3,7	
 0x00340968	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_0022CA10.cpp:5,16,18 src/func_002494C0.cpp:3,7 src/func_002494D0.cpp:3,7	
 0x0034096C	identify_global_type_and_owner					src/func_00249460.cpp:3,7 src/func_00249470.cpp:3,7 src/func_00249480.cpp:3,7	
 0x00340970	identify_global_type_and_owner					src/func_00249120.cpp:3,7 src/func_00249130.cpp:3,8	
 0x00340974	identify_global_type_and_owner					src/func_00249490.cpp:3,7 src/func_002494A0.cpp:3,7	
-0x00340978	recover_state_or_data_owner		volatile uint32_t	include/game_record_40978.hpp		nonmatching/func_00249880.cpp:4,7 nonmatching/func_002499A0.cpp:4,7 nonmatching/func_002499C0.cpp:4,7 nonmatching/func_00249A30.cpp:4,7 nonmatching/func_00249D00.cpp:4,7 nonmatching/func_00249D50.cpp:4,7 nonmatching/func_00249EE0.cpp:4,7 nonmatching/func_00249F10.cpp:4,7 nonmatching/func_0024A0E0.cpp:3,6 nonmatching/func_0024A140.cpp:3,6 nonmatching/func_0024A1A0.cpp:3,6 nonmatching/func_0024A200.cpp:3,6 nonmatching/func_0024A240.cpp:3,6 nonmatching/func_0024A390.cpp:3,6 nonmatching/func_0024A3D0.cpp:3,6 nonmatching/func_0024A420.cpp:3,6 nonmatching/func_0024A460.cpp:3,6 nonmatching/func_0024A490.cpp:3,6 nonmatching/func_0024A500.cpp:3,6 nonmatching/func_0024B790.cpp:3,6 nonmatching/func_0024B7B0.cpp:3,6 nonmatching/func_0024B7F0.cpp:3,6 nonmatching/func_0024B820.cpp:3,6 nonmatching/func_0024B8B0.cpp:3,6 nonmatching/func_0024B910.cpp:3,6 nonmatching/func_0024B980.cpp:3,6 nonmatching/func_0024B9D0.cpp:3,6 nonmatching/func_0024BA40.cpp:3,6 nonmatching/func_0024BA90.cpp:3,6 nonmatching/func_0024BAC0.cpp:3,6 nonmatching/func_0024BB00.cpp:3,6 nonmatching/func_0024BB30.cpp:3,6 nonmatching/func_0024BB80.cpp:3,6 nonmatching/func_0024BBB0.cpp:3,6 nonmatching/func_0024BC50.cpp:5 nonmatching/func_0024BCE0.cpp:5 nonmatching/func_0024BD40.cpp:5 nonmatching/func_0024BDA0.cpp:5 nonmatching/func_0024BE10.cpp:5 src/func_00249F40.cpp:3,7 src/func_0024A020.cpp:3,7 src/func_0024B850.cpp:3,6 src/func_0024B940.cpp:3,6 src/func_0024B960.cpp:3,6 src/func_0024BC20.cpp:5 src/func_0024BCB0.cpp:5 src/func_0024BD80.cpp:5 src/func_0024BDF0.cpp:5	
+0x00340978	reconcile_declarations		uint32_t | volatile uint32_t	include/game_record_40978.hpp		include/game_record_40978.hpp:44 nonmatching/func_00249880.cpp:4,7 nonmatching/func_002499A0.cpp:4,7 nonmatching/func_002499C0.cpp:4,7 nonmatching/func_002499E0.cpp:8 nonmatching/func_00249A30.cpp:4,7 nonmatching/func_00249D00.cpp:4,7 nonmatching/func_00249D50.cpp:4,7 nonmatching/func_00249EE0.cpp:4,7 nonmatching/func_00249F10.cpp:4,7 nonmatching/func_0024A040.cpp:8,15 nonmatching/func_0024A0E0.cpp:3,6 nonmatching/func_0024A140.cpp:3,6 nonmatching/func_0024A1A0.cpp:3,6 nonmatching/func_0024A200.cpp:3,6 nonmatching/func_0024A240.cpp:3,6 nonmatching/func_0024A390.cpp:3,6 nonmatching/func_0024A3D0.cpp:3,6 nonmatching/func_0024A420.cpp:3,6 nonmatching/func_0024A460.cpp:3,6 nonmatching/func_0024A490.cpp:3,6 nonmatching/func_0024A500.cpp:3,6 nonmatching/func_0024B790.cpp:3,6 nonmatching/func_0024B7B0.cpp:3,6 nonmatching/func_0024B7F0.cpp:3,6 nonmatching/func_0024B820.cpp:3,6 nonmatching/func_0024B8B0.cpp:3,6 nonmatching/func_0024B910.cpp:3,6 nonmatching/func_0024B980.cpp:3,6 nonmatching/func_0024B9D0.cpp:3,6 nonmatching/func_0024BA40.cpp:3,6 nonmatching/func_0024BA90.cpp:3,6 nonmatching/func_0024BAC0.cpp:3,6 nonmatching/func_0024BB00.cpp:3,6 nonmatching/func_0024BB30.cpp:3,6 nonmatching/func_0024BB80.cpp:3,6 nonmatching/func_0024BBB0.cpp:3,6 nonmatching/func_0024BC50.cpp:5 nonmatching/func_0024BCE0.cpp:5 nonmatching/func_0024BD40.cpp:5 nonmatching/func_0024BDA0.cpp:5 nonmatching/func_0024BE10.cpp:5 nonmatching/func_0024BED0.cpp:2 nonmatching/func_0024BFF0.cpp:5 nonmatching/func_0024C110.cpp:5 nonmatching/func_0024C150.cpp:5 nonmatching/func_0024C170.cpp:6 nonmatching/func_0024C1C0.cpp:5 nonmatching/func_0024C1E0.cpp:5 nonmatching/func_0024C210.cpp:5 nonmatching/func_0024C230.cpp:5 nonmatching/func_0024C2A0.cpp:8 nonmatching/func_0024C2D0.cpp:5 nonmatching/func_0024C2F0.cpp:5 nonmatching/func_0024C310.cpp:5 nonmatching/func_0024C330.cpp:5 nonmatching/func_0024C350.cpp:5 nonmatching/func_0024C370.cpp:6 nonmatching/func_0024C3A0.cpp:5,6 nonmatching/func_0024C3E0.cpp:5 nonmatching/func_0024C420.cpp:9 nonmatching/func_0024C450.cpp:8 nonmatching/func_0024C4A0.cpp:7 nonmatching/func_0024C550.cpp:5 src/func_00249F40.cpp:3,7 src/func_0024A020.cpp:3,7 src/func_0024B850.cpp:3,6 src/func_0024B940.cpp:3,6 src/func_0024B960.cpp:3,6 src/func_0024BC20.cpp:5 src/func_0024BCB0.cpp:5 src/func_0024BD80.cpp:5 src/func_0024BDF0.cpp:5 src/func_0024BFD0.cpp:5 src/func_0024C400.cpp:5 src/func_0024C570.cpp:5 src/func_0024C590.cpp:5,9 src/func_0024C5B0.cpp:5,9 src/func_0024C5D0.cpp:14 src/func_0024C610.cpp:5	
+0x0034097C	recover_state_or_data_owner		volatile uint8_t			src/func_002620C0.cpp:3,7 src/func_002620D0.cpp:3,7	
+0x00340980	recover_state_or_data_owner		volatile uint8_t	include/game_state_globals.hpp		include/game_state_globals.hpp:16 nonmatching/func_002620A0.cpp:6 src/func_00262090.cpp:3,7	
+0x00340984	reconcile_declarations		Func0026AC40Node* volatile | volatile uint32_t			nonmatching/func_0026AC40.cpp:10,18,24 nonmatching/func_0026BCF0.cpp:3,10	
+0x00340988	reconcile_declarations		Func0026AC40Node* volatile | volatile uint32_t			nonmatching/func_0026AC40.cpp:11,15,20,27 nonmatching/func_0026BCF0.cpp:4,11	
+0x0034098C	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_0026C7F0.cpp:5,11 src/func_0026C9A0.cpp:3,7	
+0x00340990	recover_state_or_data_owner		volatile uint32_t			src/func_0026C990.cpp:3,7	
+0x00340994	recover_state_or_data_owner		volatile uint32_t			src/func_0026C980.cpp:3,7	
+0x003409A0	reconcile_declarations		GameLeafListNode90500* | volatile uint32_t			src/func_00290500.cpp:5,9,10 src/func_002911E0.cpp:11,15	
+0x003409A4	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_00291AF0.cpp:4,8 src/func_00291B20.cpp:3,7	
+0x003409C8	recover_state_or_data_owner		void* volatile			src/func_002CBDE0.cpp:1,5 src/func_002CBDF0.cpp:3,8	
+0x003409CC	recover_state_or_data_owner		volatile uint8_t			src/func_002CC510.cpp:5,9	
+0x003409D0	recover_state_or_data_owner		volatile uint8_t			src/func_002CC500.cpp:5,9	
+0x003409D4	recover_state_or_data_owner		volatile uint8_t			src/func_002CC4E0.cpp:3,7	
+0x003409D8	recover_state_or_data_owner		volatile uint32_t			nonmatching/func_002DA640.cpp:3,10,14	
+0x003409E0	reconcile_declarations		uint32_t[] | void*[]			nonmatching/func_002DB7A0.cpp:4,12 nonmatching/func_002DBBD0.cpp:4,8 nonmatching/func_002DBBF0.cpp:4,8	
+0x003409E8	reconcile_declarations		uint32_t | volatile uint32_t			nonmatching/func_002DB7A0.cpp:3,12 nonmatching/func_002DBBD0.cpp:3,8 nonmatching/func_002DBBF0.cpp:3,8	
+0x003409FC	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002DE860.cpp:5,9	
+0x00340A0C	identify_global_type_and_owner				nonmatching/func_002E63D0.cpp:3	nonmatching/func_002E63D0.cpp:3,58	
+0x00340A10	identify_global_type_and_owner				nonmatching/func_002E63D0.cpp:4	nonmatching/func_002E63D0.cpp:4,59	
+0x00340A14	identify_global_type_and_owner				nonmatching/func_002E63D0.cpp:5	nonmatching/func_002E63D0.cpp:5,61,62	
+0x00340A18	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002EA3A0.cpp:6,36,37,41,43 nonmatching/func_002EA610.cpp:3,8 nonmatching/func_002EA6A0.cpp:4,13	
+0x00340A1C	recover_state_or_data_owner		volatile uint8_t			nonmatching/func_002EA3A0.cpp:7,15,35 nonmatching/func_002EA6A0.cpp:6,15	
+0x00340A20	reconcile_declarations		volatile uint16_t | volatile uint32_t			nonmatching/func_002EA360.cpp:3,8 nonmatching/func_002EA3A0.cpp:4,14,19,26,29,39,46,47 nonmatching/func_002EA6A0.cpp:3,12	
+0x00340A24	recover_state_or_data_owner		volatile uint16_t			nonmatching/func_002EA360.cpp:4,9 nonmatching/func_002EA3A0.cpp:5,16,17,21,23,30,31,32,48 nonmatching/func_002EA610.cpp:4,8 nonmatching/func_002EA6A0.cpp:8,18	
+0x00340A28	reconcile_declarations		volatile int16_t | volatile uint16_t			nonmatching/func_002EA3A0.cpp:8,30 nonmatching/func_002EA6A0.cpp:7,16	
+0x00340A2C	recover_state_or_data_owner		volatile uint32_t			src/func_002EABC0.cpp:2,3	
+0x00340A30	reconcile_declarations		volatile int32_t | volatile uint32_t			nonmatching/func_002EAAF0.cpp:3,9,11 nonmatching/func_002EAC00.cpp:4,11	
+0x00340A40	recover_state_or_data_owner		volatile uint32_t			src/func_003043F0.cpp:4,11	
+0x00340A48	recover_state_or_data_owner		GameLeafListNode30D290* volatile	include/game_leaf_wave_layouts.hpp		include/game_leaf_wave_layouts.hpp:29 src/func_0030D290.cpp:2	
+0x00340A50	recover_state_or_data_owner		uint32_t*			nonmatching/func_0030E420.cpp:3,13,14	
+0x00340A54	recover_state_or_data_owner		uint32_t*			nonmatching/func_0030E420.cpp:4,17,18	
+0x00340A58	recover_state_or_data_owner		volatile uint32_t	include/game_leaf_wave_layouts.hpp		include/game_leaf_wave_layouts.hpp:43 src/func_0030E8C0.cpp:7	
+0x00340A5C	recover_state_or_data_owner		volatile uint32_t			src/func_0030E8B0.cpp:5,9,10	
+0x00340A60	reconcile_declarations		Func00310410Node* volatile | volatile uint32_t			nonmatching/func_00310410.cpp:9,14,15 src/func_00310460.cpp:3,8	
+0x00340A64	reconcile_declarations		Func00310410Node* volatile | volatile uint32_t			nonmatching/func_00310410.cpp:10,16,18,20 src/func_00310460.cpp:4,9	
+0x00340A68	recover_state_or_data_owner		volatile uint32_t	include/game_leaf_wave_layouts.hpp		include/game_leaf_wave_layouts.hpp:44 src/func_00313780.cpp:7	
+0x00340A6C	recover_state_or_data_owner		volatile uint32_t			src/func_00313770.cpp:3,7	
+0x00340A94	recover_state_or_data_owner		volatile uint32_t			src/func_00317A70.cpp:3,7	
+0x00380003	identify_literal_use_and_layout				src/func_00248270.cpp:8		
 0x00388F50	identify_global_type_and_owner					nonmatching/func_0022C4A0.cpp:3,8	
 0x00388F60	recover_state_or_data_owner		uint32_t[]			nonmatching/func_0022CA10.cpp:6,17	
 0x00389050	recover_state_or_data_owner		uint32_t[]			nonmatching/func_00232290.cpp:5,19,20,21,22,26	
@@ -365,9 +541,22 @@ ee_address	pending_work	inventory_entry	declared_types	shared_headers	literal_lo
 0x00389C1C	identify_literal_use_and_layout				nonmatching/func_00246240.cpp:9		
 0x00389C20	identify_literal_use_and_layout				nonmatching/func_002461C0.cpp:9		
 0x00389C22	identify_literal_use_and_layout				nonmatching/func_00246200.cpp:9		
-0x00389C40	identify_literal_use_and_layout				src/func_00249510.cpp:5		
-0x00389C50	identify_literal_use_and_layout			include/ee_game_addresses.hpp			nonmatching/func_002493B0.cpp:7 nonmatching/func_002493F0.cpp:7
+0x00389C40	recover_state_or_data_owner		uint32_t[]		src/func_00249510.cpp:5	src/func_00248790.cpp:4,9	
+0x00389C50	identify_literal_use_and_layout			include/ee_game_addresses.hpp	include/ee_game_addresses.hpp:11		include/ee_game_addresses.hpp:11 nonmatching/func_002493B0.cpp:7 nonmatching/func_002493F0.cpp:7
 0x00389C60	identify_literal_use_and_layout				nonmatching/func_002493F0.cpp:7		
 0x00389C64	identify_literal_use_and_layout				nonmatching/func_002493F0.cpp:7		
 0x00389C68	identify_literal_use_and_layout				nonmatching/func_002493F0.cpp:7		
-0x00389C90	recover_state_or_data_owner		volatile uint8_t[]			nonmatching/func_00283140.cpp:6,24	
+0x00389C90	reconcile_declarations		uint8_t[] | volatile uint8_t[]			nonmatching/func_00283140.cpp:6,24 nonmatching/func_00285DB0.cpp:3,9	
+0x00389D70	recover_state_or_data_owner		volatile uint32_t[]	include/game_state_389d70.hpp	nonmatching/func_002C6D20.cpp:5	include/game_state_389d70.hpp:10 nonmatching/func_002C7D40.cpp:8 nonmatching/func_002C7D70.cpp:8 nonmatching/func_002C7DA0.cpp:8 nonmatching/func_002C7DD0.cpp:8 nonmatching/func_002C7E00.cpp:8 nonmatching/func_002C7F70.cpp:5,8 nonmatching/func_002C8030.cpp:6 nonmatching/func_002C8050.cpp:7 nonmatching/func_002C8090.cpp:7 src/func_002C7D20.cpp:5 src/func_002C7E30.cpp:5 src/func_002C7E50.cpp:5 src/func_002C7E70.cpp:5 src/func_002C7E90.cpp:5 src/func_002C7EB0.cpp:5 src/func_002C7ED0.cpp:5 src/func_002C7EF0.cpp:5 src/func_002C7F10.cpp:5 src/func_002C7F30.cpp:5 src/func_002C7F50.cpp:5 src/func_002C8010.cpp:5 src/func_002C8210.cpp:5	
+0x00389D8C	recover_state_or_data_owner		volatile int16_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:11 nonmatching/func_002C8050.cpp:6 nonmatching/func_002C8090.cpp:6	
+0x00389D90	recover_state_or_data_owner		volatile uint16_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:12 nonmatching/func_002C8030.cpp:5	
+0x00389D93	recover_state_or_data_owner		volatile uint8_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:13 nonmatching/func_002C7DA0.cpp:7	
+0x00389D94	recover_state_or_data_owner		volatile uint8_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:14 nonmatching/func_002C7D70.cpp:7	
+0x00389D95	recover_state_or_data_owner		volatile uint8_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:15 nonmatching/func_002C7D40.cpp:7	
+0x00389D96	recover_state_or_data_owner		volatile uint8_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:16 nonmatching/func_002C7DD0.cpp:7	
+0x00389D98	recover_state_or_data_owner		volatile uint16_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:17 nonmatching/func_002C7E00.cpp:7	
+0x00389D9A	recover_state_or_data_owner		volatile uint16_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:18 nonmatching/func_002C7F70.cpp:7	
+0x00389D9C	recover_state_or_data_owner		volatile uint16_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:19 nonmatching/func_002C7F70.cpp:6	
+0x00389EA3	recover_state_or_data_owner		volatile uint8_t[]			src/func_002C7C40.cpp:3,7	
+0x00389EA4	recover_state_or_data_owner		volatile uint8_t[]	include/game_state_389d70.hpp		include/game_state_389d70.hpp:20 nonmatching/func_002C7C50.cpp:7	
+0x00390003	identify_literal_use_and_layout				src/func_00248240.cpp:8		

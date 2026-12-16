@@ -37,7 +37,8 @@ def main() -> None:
                     break
         pending = inventory.with_suffix(".tmp")
         with pending.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
+            writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t",
+                                    lineterminator="\n", extrasaction="ignore")
             writer.writeheader()
             writer.writerows(entries)
         pending.replace(inventory)

@@ -29,7 +29,7 @@ extern "C" int32_t func_00246280(...);
 extern "C" char func_0024A040(...);
 extern "C" int32_t func_0028C700(...);
 extern "C" int32_t func_0028C830(...);
-extern "C" int32_t func_002A21E0(...);
+extern "C" int32_t func_002A21E0(float, float, float, uint64_t, int32_t, int32_t);
 extern "C" int32_t func_002CB350(...);
 extern "C" uint32_t func_00310220(...);
 
@@ -47,8 +47,8 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
   int iVar8;
   float fVar9;
   float fVar10;
-  undefined4 uVar11;
-  undefined4 uVar12;
+  float offsetY;
+  float offsetZ;
   DecompilerVector auVar13;
   undefined1 auStack_20 [4];
   undefined4 uStack_1c;
@@ -81,20 +81,20 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
         }
         func_00310220(iVar8 + 0x8c0,lVar5,0,iVar8 + 0xf0);
         func_00123EF0(iVar8 + 0x880,iVar8 + 0x8c0,iVar8 + 0xf0);
-        uVar11 = 0xc1a00000;
+        offsetY = -20.0f;
         *(undefined4 *)(iVar8 + 0x884) = 0;
-        uVar12 = 0x41a00000;
+        offsetZ = 20.0f;
         if ((*(byte *)(iVar8 + 0x48c) & 1) != 0) {
-          uVar11 = 0x3f800000;
-          uVar12 = 0xbf800000;
+          offsetY = 1.0f;
+          offsetZ = -1.0f;
         }
-        fVar10 = 5.0;
+        fVar10 = 5.0f;
         if (((*(char *)(iVar8 + 0x8b0) == '\0') &&
             (lVar5 = func_002CB350(*(undefined4 *)(iVar8 + 0x8b4)), lVar5 != 0)) &&
            ((*(short *)((int)lVar5 + 0xc) == 0x1200 && (*(int *)((int)lVar5 + 0x498) != 0)))) {
-          fVar10 = fVar10 + 100.0;
+          fVar10 = fVar10 + 100.0f;
         }
-        lVar5 = func_002A21E0(*(float *)(iVar2 + 4) + fVar10,uVar11,uVar12,param_2,iVar8 + 0x8c0,
+        lVar5 = func_002A21E0(*(float *)(iVar2 + 4) + fVar10,offsetY,offsetZ,param_2,iVar8 + 0x8c0,
                              uVar7);
         if (lVar5 != 0) {
           bVar3 = false;
@@ -106,17 +106,17 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
           fVar9 = (float)func_00123128(&uStack_10,iVar8 + 0xf0);
           if (fVar9 <= *(float *)(iVar2 + 4) + fVar10) {
             fVar10 = *(float *)(iVar8 + 0x8c4) - *(float *)(iVar8 + 0xf4);
-            if (fVar10 < 0.0) {
+            if (fVar10 < 0.0f) {
               fVar10 = -fVar10;
             }
-            if ((20.0 <= fVar10) && (uVar6 = func_001319B0(), (uVar6 & 3) == 0)) {
+            if ((20.0f <= fVar10) && (uVar6 = func_001319B0(), (uVar6 & 3) == 0)) {
               bVar3 = true;
             }
           }
           func_00123EF0(auStack_20,iVar8 + 0x8c0,iVar8 + 0xf0);
           uStack_1c = 0;
           fVar10 = (float)func_00122B70(auStack_20);
-          if (20.0 < fVar10) {
+          if (20.0f < fVar10) {
             *(byte *)(iVar8 + 0xa0b) = *(byte *)(iVar8 + 0xa0b) & 0xfe | 1;
             auVar13 = _lqc2(*(DecompilerVector*)(iVar8 + 0x870));
             auVar13 = _sqc2(auVar13);

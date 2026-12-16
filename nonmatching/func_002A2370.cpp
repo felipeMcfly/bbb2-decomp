@@ -27,7 +27,7 @@ extern "C" uint32_t func_00124C48(...);
 extern "C" uint32_t func_001319B0(...);
 extern "C" int32_t func_0014A230(...);
 extern "C" int32_t func_0028CA90(...);
-extern "C" int32_t func_002A3350(...);
+extern "C" int32_t func_002A3350(float, float, float, int32_t, int32_t, int32_t, int32_t);
 extern "C" uint32_t func_0030C070(...);
 extern "C" uint32_t func_0030C0D0(...);
 extern "C" uint16_t func_0030C230(...);
@@ -56,7 +56,7 @@ func_002A2370(float param_1,float param_2,float param_3,undefined8 param_4,undef
   
   iVar6 = (int)param_4;
   if ((*(char *)(iVar6 + 0x943) != '\0') &&
-     (lVar3 = func_002A3350(param_1 * 0.25,param_2 * 0.25,param_3 * 0.8,iVar6 + 0xf0,iVar6 + 0x8a0,
+     (lVar3 = func_002A3350(param_1 * 0.25f,param_2 * 0.25f,param_3 * 0.8f,iVar6 + 0xf0,iVar6 + 0x8a0,
                            iVar6 + 0x950,1), lVar3 != 4)) {
     *(undefined1 *)(iVar6 + 0x942) = 0;
     *(undefined1 *)(iVar6 + 0x943) = 0;
@@ -98,7 +98,7 @@ func_002A2370(float param_1,float param_2,float param_3,undefined8 param_4,undef
         fStack_3c = auVar9._4_4_;
         uStack_38 = auVar9._8_8_;
         uStack_40 = auVar9._0_4_;
-        fStack_3c = fStack_3c - 5.0;
+        fStack_3c = fStack_3c - 5.0f;
         lVar3 = func_0014A230(auStack_30,&uStack_40,auStack_50,0x880,1);
         if (lVar3 == 0) {
           *(undefined2 *)(iVar6 + 0x86c) = param_6;
@@ -109,10 +109,10 @@ func_002A2370(float param_1,float param_2,float param_3,undefined8 param_4,undef
         }
         if ((long)((ulong)*(byte *)(iVar6 + 0x48c) << 0x3e) < 0) {
           fVar7 = *(float *)(iVar6 + 0x954) - *(float *)(iVar6 + 0xf4);
-          if (fVar7 < 0.0) {
+          if (fVar7 < 0.0f) {
             fVar7 = -fVar7;
           }
-          if (20.0 < fVar7) {
+          if (20.0f < fVar7) {
             *(undefined2 *)(iVar6 + 0x94c) = 1;
           }
         }

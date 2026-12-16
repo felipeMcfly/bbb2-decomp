@@ -24,16 +24,16 @@ extern "C" uint32_t func_00123408(...);
 extern "C" uint32_t func_001236E8(...);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
-extern "C" uint32_t func_00124C48(...);
+extern "C" void func_00124C48(float, float, float, void*);
 extern "C" int32_t func_00149BF0(...);
 extern "C" uint32_t func_002FB640(...);
 extern "C" uint32_t func_0030C0D0(...);
 
 extern "C"
 undefined4
-func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,undefined4 *param_4,
+func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,float *param_4,
             undefined8 param_5,long param_6)
 
 {
@@ -68,7 +68,7 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,undefined4 *para
     func_00124100(pfVar4 + 4,pfVar4 + 4,auStack_60);
     iVar3 = func_00149BF0(param_1,0,param_5);
     func_00123F20(pfVar4 + 0x10,pfVar4 + 4,iVar3 + 0x30);
-    func_00124C48(0,0,0x3f800000,&fStack_10);
+    func_00124C48(0.0f,0.0f,1.0f,&fStack_10);
     func_001236E8(auStack_60,*(undefined2 *)(param_4 + 6),*(undefined2 *)((int)param_4 + 0x1a),
                  *(undefined2 *)(param_4 + 7));
     func_00124100(&fStack_10,&fStack_10,auStack_60);
@@ -78,7 +78,7 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,undefined4 *para
     func_00123FF0(param_4[8],&fStack_10,&fStack_10);
     cVar1 = *(char *)((int)pfVar4 + 0x57);
     if (((cVar1 == '\x05') || (cVar1 == '\a')) || (cVar1 == '\v')) {
-      func_00124C48(0,0x3f800000,0,&fStack_20);
+      func_00124C48(0.0f,1.0f,0.0f,&fStack_20);
       sVar2 = *(short *)(pfVar4 + 0x14);
     }
     else {
@@ -88,14 +88,14 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,undefined4 *para
     fVar9 = (float)(int)sVar2 / (float)*(ushort *)(param_4 + 10);
     fVar10 = fVar9 * fVar9;
     fVar8 = fVar10 * fVar9;
-    fVar6 = (fVar8 * 2.0 - fVar10 * 3.0) + 1.0;
-    fVar7 = fVar8 * -2.0 + fVar10 * 3.0 + 0.0;
-    fVar9 = fVar9 + ((fVar8 + 0.0) - fVar10 * 2.0);
+    fVar6 = (fVar8 * 2.0f - fVar10 * 3.0f) + 1.0f;
+    fVar7 = fVar8 * -2.0f + fVar10 * 3.0f + 0.0f;
+    fVar9 = fVar9 + ((fVar8 + 0.0f) - fVar10 * 2.0f);
     fVar8 = fVar8 - fVar10;
     *pfVar4 = fVar8 * fStack_20 + fVar9 * fStack_10 + fVar6 * pfVar4[0xc] + fVar7 * pfVar4[0x10];
     pfVar4[1] = fVar8 * fStack_1c + fVar9 * fStack_c + fVar6 * pfVar4[0xd] + fVar7 * pfVar4[0x11];
     pfVar4[2] = fVar8 * fStack_18 + fVar9 * fStack_8 + fVar6 * pfVar4[0xe] + fVar7 * pfVar4[0x12];
-    pfVar4[3] = 1.0;
+    pfVar4[3] = 1.0f;
     func_002FB640((int)param_1 + (int)param_5 * 0xd0 + 0x20,param_3,param_6 != 0);
     uVar5 = 0;
   }

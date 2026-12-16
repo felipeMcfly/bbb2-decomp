@@ -65,11 +65,11 @@ long func_00268D20(undefined8 param_1)
     *(DecompilerVector*)(iVar4 + 0x3f0) = auVar7;
     func_00124C48(*(undefined4 *)(iVar4 + 0x3f0),0,*(undefined4 *)(iVar4 + 0x3f8),&uStack_10);
     fVar5 = (float)func_00124200(&uStack_10,&uStack_10);
-    if (fVar5 <= 0.0) {
+    if (fVar5 <= 0.0f) {
       uStack_8 = 0x3f800000;
     }
     fVar5 = (float)func_00122C80(iVar4 + 0x110,&uStack_10);
-    if (fVar5 < 0.0) {
+    if (fVar5 < 0.0f) {
       func_0025EE30(param_1,0x801a);
       func_00123FF0(0xbf800000,iVar4 + 0x110,&uStack_10);
     }
@@ -129,7 +129,7 @@ long func_00268D20(undefined8 param_1)
   *(char *)(iVar4 + 0x27e) = *(char *)(iVar4 + 0x27e) + '\x01';
   fVar5 = *(float *)(iVar4 + 0x134);
 LAB_00269054:
-  if (fVar5 < 0.0) {
+  if (fVar5 < 0.0f) {
     *(byte *)(iVar4 + 0x4b9) = *(byte *)(iVar4 + 0x4b9) & 0xfb | 4;
   }
   lVar3 = func_002690D0(param_1,2,0x27b,0x27c,0x27e,0x27d,1,1);

@@ -1,0 +1,14 @@
+#include "game_leaf_records_299b.hpp"
+
+extern "C" void func_0012A8F0(uint32_t);
+
+extern "C" uint32_t func_002856D0(GameLeafRecord29BCursor* cursor)
+{
+    GameLeafRecord29BCommand* const command = cursor->command;
+    const uint8_t* const command_bytes = reinterpret_cast<const uint8_t*>(command);
+    func_0012A8F0(*reinterpret_cast<const uint32_t*>(command_bytes + 4));
+    cursor->command = reinterpret_cast<GameLeafRecord29BCommand*>(
+        reinterpret_cast<uint8_t*>(command) +
+        static_cast<uint32_t>(command->word_count_02) * 4u);
+    return 1;
+}

@@ -24,7 +24,7 @@ extern "C" uint32_t func_00122C80(...);
 extern "C" uint32_t func_00123128(...);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, int32_t);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
 extern "C" int32_t func_0025EE20(...);
@@ -76,7 +76,7 @@ long func_00270370(undefined8 param_1)
               func_00123EF0(iVar5 + 0x110,(int)lVar3 + 0xf0,iVar5 + 0xf0);
               func_00124200(iVar5 + 0x110,iVar5 + 0x110);
               fVar7 = (float)func_00122C80(iVar5 + 0x110,auStack_10);
-              if (fVar7 < 0.67) {
+              if (fVar7 < 0.67f) {
                 auVar8 = _lqc2(auStack_10);
                 auVar8 = _sqc2(auVar8);
                 *(DecompilerVector*)(iVar5 + 0x110) = auVar8;
@@ -107,7 +107,7 @@ long func_00270370(undefined8 param_1)
       *(undefined4 *)(iVar5 + 0xa48) = 0;
       *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
     }
-    func_00123FF0((*(float *)(iVar5 + 0x41c) * 2.0 - *(float *)(iVar5 + 0xa60)) / 5.0,auStack_30,
+    func_00123FF0((*(float *)(iVar5 + 0x41c) * 2.0f - *(float *)(iVar5 + 0xa60)) / 5.0f,&auStack_30,
                  iVar5 + 0x110);
     func_00123F20(iVar5 + 0xf0,iVar5 + 0xf0,auStack_30);
     if (*(int *)(iVar5 + 0xa48) == 3) {
@@ -127,7 +127,7 @@ long func_00270370(undefined8 param_1)
       func_00123EF0(iVar5 + 0x110,(int)lVar3 + 0xf0,iVar5 + 0xf0);
       *(undefined4 *)(iVar5 + 0x114) = 0;
       fVar7 = (float)func_00124200(iVar5 + 0x110,iVar5 + 0x110);
-      if (fVar7 <= 0.0) {
+      if (fVar7 <= 0.0f) {
         func_00124C48(0,0,0x3f800000,iVar5 + 0x110);
       }
     }

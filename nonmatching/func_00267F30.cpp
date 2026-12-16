@@ -70,11 +70,11 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
     *(undefined4 *)(iVar4 + 0xa4c) = 100;
     func_00124C48(*(undefined4 *)(iVar4 + 0x3f0),0,*(undefined4 *)(iVar4 + 0x3f8),&uStack_10);
     fVar5 = (float)func_00124200(&uStack_10,&uStack_10);
-    if (fVar5 <= 0.0) {
+    if (fVar5 <= 0.0f) {
       uStack_8 = 0x3f800000;
     }
     fVar5 = (float)func_00122C80(iVar4 + 0x110,&uStack_10);
-    if (fVar5 < 0.0) {
+    if (fVar5 < 0.0f) {
       if (param_14 == '\0') {
         func_00123FF0(0xbf800000,iVar4 + 0x110,&uStack_10);
       }
@@ -112,7 +112,7 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
     uVar6 = func_00256670(*(undefined4 *)(iVar4 + 0x2dc),param_10,0);
     *(undefined4 *)(iVar4 + 0x134) = uVar6;
     if ((long)((ulong)*(byte *)(iVar4 + 0x4bd) << 0x38) < 0) {
-      *(float *)(iVar4 + 0x134) = *(float *)(iVar4 + 0x134) * 1.2;
+      *(float *)(iVar4 + 0x134) = *(float *)(iVar4 + 0x134) * 1.2f;
     }
     if (param_13 != '\0') {
       *(byte *)(iVar4 + 0x48e) = *(byte *)(iVar4 + 0x48e) & 0xdf;

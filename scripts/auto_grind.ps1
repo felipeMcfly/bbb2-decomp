@@ -21,6 +21,9 @@ if (-not $ExecutorLunaLocal -or
 }
 $ExecutorLunaLocal = (Resolve-Path -LiteralPath $ExecutorLunaLocal).Path
 $TamanhoLote = 8
+$MinInstrucoes = 2
+$MaxInstrucoes = 600
+$Recorte = Join-Path $Repo "work\current_wave_slice.tsv"
 
 $LogDir = Join-Path $Repo "work\grind_logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -52,34 +55,68 @@ for ($i = 1; $i -le $Rodadas; $i++) {
         $StopAfterScan = $true
         $Erros += "Arquivo work\STOP encontrado antes de iniciar o Luna."
     } else {
-        $Queue = Join-Path $Repo "work\uncovered_leaves.tsv"
+        $Linhas = [IO.File]::ReadAllLines((Join-Path $Repo "work\uncovered_leaves.tsv"))
         $Elegiveis = @(
-            foreach ($Row in (Select-String -LiteralPath $Queue -Pattern '^FUNCTION\t0x[0-9A-Fa-f]{8}\t')) {
-                $Campos = $Row.Line.Split([char]9)
-                $Instrucoes = [int]$Campos[4]
-                if ($Instrucoes -lt 150 -or $Instrucoes -gt 400) { continue }
-                $Nome = "func_$($Campos[1].Substring(2).ToUpperInvariant()).cpp"
-                if ($Nome -notin $AntesSrc -and $Nome -notin $AntesNon) {
-                    [pscustomobject]@{ Endereco = $Campos[1]; Instrucoes = $Instrucoes; Nome = $Nome }
+            $Candidato = $null
+            for ($Linha = 0; $Linha -lt $Linhas.Length; $Linha++) {
+                if ($Linhas[$Linha].StartsWith("FUNCTION`t")) {
+                    $Candidato = $null
+                    $Campos = $Linhas[$Linha].Split([char]9)
+                    if ($Campos.Count -lt 8 -or $Campos[1] -notmatch '^0x[0-9A-Fa-f]{8}$') { continue }
+                    $Instrucoes = [int]$Campos[4]
+                    if ($Instrucoes -lt $MinInstrucoes -or $Instrucoes -gt $MaxInstrucoes) { continue }
+                    $Nome = "func_$($Campos[1].Substring(2).ToUpperInvariant()).cpp"
+                    if ($Nome -in $AntesSrc -or $Nome -in $AntesNon) { continue }
+                    $Candidato = [pscustomobject]@{
+                        Endereco = $Campos[1]; Instrucoes = $Instrucoes; Nome = $Nome; Inicio = $Linha; Fim = $null
+                    }
+                } elseif ($Candidato -and $Linhas[$Linha] -ceq 'C_END') {
+                    $Candidato.Fim = $Linha
+                    $Candidato
+                    $Candidato = $null
                 }
             }
         )
         $Elegiveis = @($Elegiveis | Sort-Object Instrucoes, Endereco)
-        $Selecionadas = @($Elegiveis | Select-Object -First $TamanhoLote)
-        if ($Selecionadas.Count -gt 0) {
+        $TotalEsperado = [Math]::Min($TamanhoLote, $Elegiveis.Count)
+        $Enviadas = @()
+        $Criadas = 0
+        while ($Criadas -lt $TotalEsperado -and $Enviadas.Count -lt $Elegiveis.Count) {
+            if (Test-Path (Join-Path $Repo "work\STOP")) {
+                $StopAfterScan = $true
+                $Erros += "Arquivo work\STOP encontrado antes de enviar o recorte ao Luna."
+                break
+            }
+            $Selecionadas = @($Elegiveis | Select-Object -Skip $Enviadas.Count -First ($TotalEsperado - $Criadas))
+            $Blocos = foreach ($Selecionada in $Selecionadas) {
+                $Linhas[$Selecionada.Inicio..$Selecionada.Fim]
+            }
+            try {
+                [IO.File]::WriteAllLines($Recorte, [string[]]$Blocos)
+            } catch {
+                $Erros += "Falha ao gravar work/current_wave_slice.tsv. $($_.Exception.Message)"
+                break
+            }
+            $Enviadas += $Selecionadas.Nome
             $Enderecos = $Selecionadas.Endereco -join ", "
+            "Candidatos em work/current_wave_slice.tsv: $Enderecos" >> $LogTecnico
             $Prompt = @"
-Continue o projeto lendo AGENTS.md, README.md, docs/FUNCTION_INVENTORY.md, work/uncovered_leaves.tsv e os headers pertinentes em include/.
-1. Comece por estes $($Selecionadas.Count) candidatos: $Enderecos. Use o pseudo-C entre C_BEGIN e C_END em work/uncovered_leaves.tsv como base. Confira a logica pelas instrucoes INS e use as structs e os tipos dos headers de include/ nas assinaturas e nos acessos a campos. Se uma funcao candidata tiver retorno undefined8 ambiguo ou complexidade excessiva que impeca fechar o lote, pule-a imediatamente e selecione a proxima elegivel de work/uncovered_leaves.tsv na ordem de contagem de instrucoes e endereco. Ignore enderecos que ja tenham fonte ou que ja tenham sido pulados nesta rodada. Continue ate completar $($Selecionadas.Count) funcoes sem abortar a rodada por causa de um candidato, ou ate esgotar a fila. Escreva uma funcao C++98 com extern "C" em cada arquivo nonmatching/func_XXXXXXXX.cpp, com X em hexadecimal maiusculo.
-2. Preserve o piloto src/func_001B3040.cpp e todos os outros fontes existentes. Nunca execute o mwccps2.exe original. Trabalhe inteiramente offline, usando as ferramentas locais e a exportacao ja disponivel. Use prototipos explicitos nos destinos de chamadas e simbolos func_XXXXXXXX e global_XXXXXXXX para os enderecos originais.
+Continue o projeto lendo AGENTS.md, README.md, docs/FUNCTION_INVENTORY.md, work/current_wave_slice.tsv e os headers pertinentes em include/.
+1. Trabalhe apenas nos $($Selecionadas.Count) candidatos deste recorte: $Enderecos. Use o pseudo-C entre C_BEGIN e C_END e confira a logica pelas instrucoes INS do recorte. Use as structs e os tipos dos headers de include/ nas assinaturas e nos acessos a campos. Use include/ee_vu0_types.hpp para sceVu0FVECTOR, sceVu0FMATRIX, uint64_t e int64_t. Para undefined8, confira o registrador de retorno e o uso pelos chamadores antes de escolher entre um inteiro de 64 bits, um ponteiro ou outro tipo. Se um candidato continuar ambiguo, prossiga para os demais do recorte e informe os enderecos pulados. O script pai seleciona os substitutos. Escreva uma funcao C++98 com extern "C" em cada arquivo nonmatching/func_XXXXXXXX.cpp, com X em hexadecimal maiusculo.
+2. Preserve o piloto src/func_001B3040.cpp e todos os outros fontes existentes. Nunca execute o mwccps2.exe original. Trabalhe inteiramente offline, usando as ferramentas locais e a exportacao ja disponivel. Grave os fontes em UTF-8 sem BOM. Use prototipos explicitos nos destinos de chamadas e simbolos func_XXXXXXXX e global_XXXXXXXX para os enderecos originais.
 3. Registre cada limite inclusivo em config/leaf_drafts.json usando a ultima coluna da linha FUNCTION e conferindo que coincide com o endereco da ultima instrucao mais tres, incluindo o delay slot. Atualize work/function_inventory.tsv com o caminho de fonte e a evidencia da listagem. Preserve as linhas, classificacoes e revisoes do inventario, mantenha os limites apenas exportados como provisorios e evite reformatar os arquivos por inteiro.
-4. Confira que criou o total pedido ($($Selecionadas.Count)) e que registrou os enderecos efetivamente implementados. Se precisar checar sintaxe, use o g++ local do PS2DEV com -std=c++98 -fsyntax-only -Iinclude. O script pai executa o build, as promocoes e function_progress.py no pos-loop. Nao rode esses comandos nesta sessao nem edite os scripts, docs ou o Ghidra.
+4. Confira que registrou os enderecos efetivamente implementados. Se precisar checar sintaxe, use o g++ local do PS2DEV com -std=c++98 -fsyntax-only -Iinclude. O script pai executa o build, as promocoes e function_progress.py no pos-loop. Nao rode esses comandos nesta sessao nem edite os scripts, docs ou o Ghidra.
 "@
             $LASTEXITCODE = 0
             & $ExecutorLunaLocal -Modelo $Modelo -Prompt $Prompt *>> $LogTecnico
             $ExecucaoOk = $?
             $ExitCode = $LASTEXITCODE
             if (-not $ExecucaoOk -and $ExitCode -eq 0) { $ExitCode = 1 }
+            if ($ExitCode -ne 0) { break }
+            $Criadas += @($Selecionadas | Where-Object {
+                (Test-Path -LiteralPath (Join-Path $Repo "nonmatching\$($_.Nome)")) -or
+                (Test-Path -LiteralPath (Join-Path $Repo "src\$($_.Nome)"))
+            }).Count
         }
     }
 
@@ -96,9 +133,9 @@ Continue o projeto lendo AGENTS.md, README.md, docs/FUNCTION_INVENTORY.md, work/
     $Fim = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     if ($null -ne $ExitCode) {
         if ($ExitCode -ne 0) { $Erros += "Executor local do Luna saiu com codigo $ExitCode." }
-        $Extras = @($NovasFuncoes | Where-Object { $_ -notin $Elegiveis.Nome })
-        if ($TotalNovos -ne $Selecionadas.Count -or $Extras.Count -gt 0) {
-            $Erros += "Esperadas $($Selecionadas.Count) funcoes da fila. Criadas: $TotalNovos. Fora da fila: $($Extras.Count)."
+        $Extras = @($NovasFuncoes | Where-Object { $_ -notin $Enviadas })
+        if (-not $StopAfterScan -and ($TotalNovos -ne $TotalEsperado -or $Extras.Count -gt 0)) {
+            $Erros += "Esperadas $TotalEsperado funcoes da fila. Criadas: $TotalNovos. Fora dos recortes: $($Extras.Count)."
         }
     }
     $RoundFailed = $Erros.Count -gt 0 -and -not $StopAfterScan

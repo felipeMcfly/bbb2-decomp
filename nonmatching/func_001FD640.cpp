@@ -24,7 +24,7 @@ extern "C" uint64_t func_00137D70(...);
 extern "C" uint64_t func_00139850(...);
 extern "C" uint64_t func_001517F0(...);
 extern "C" uint32_t func_001537C0(...);
-extern "C" uint32_t func_00154120(...);
+extern "C" uint32_t func_00154120(float, float, uint64_t);
 extern "C" uint64_t func_001558B0(...);
 extern "C" int32_t func_001564F0(...);
 extern "C" uint32_t func_00156AB0(...);

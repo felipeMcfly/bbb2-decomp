@@ -81,14 +81,14 @@ void func_00259200(int *param_1)
       }
     }
     else {
-      fVar5 = 1.0;
-      fVar4 = (float)(int)(short)param_1[0x24] / 6.0;
-      if (fVar4 <= 1.0) {
+      fVar5 = 1.0f;
+      fVar4 = (float)(int)(short)param_1[0x24] / 6.0f;
+      if (fVar4 <= 1.0f) {
         fVar5 = fVar4;
       }
-      uVar3 = func_0030C130((int)(fVar5 * -13.309906));
+      uVar3 = func_0030C130((int)(fVar5 * -13.309906f));
       func_00123538(uVar3,param_1 + 4);
-      uVar3 = func_0030C130((int)(fVar5 * 17.2444));
+      uVar3 = func_0030C130((int)(fVar5 * 17.2444f));
       func_00123538(uVar3,param_1 + 0x14);
       func_001484A0(*param_1,1,0);
       func_00148480(*param_1,1,0);

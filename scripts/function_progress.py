@@ -291,6 +291,12 @@ def render(
     modules = Counter(row["module"] for row in rows)
     game_modules = ("battle", "character", "ui", "sound", "system")
     source_mapped = sum(bool(row["source_file"].strip()) for row in rows)
+    promoted = {f"src/{path.name}" for path in (ROOT / "src").glob("func_*.cpp")}
+    promoted_rows = [row for row in rows if row["source_file"] in promoted]
+    promoted_module_counts = Counter(row["module"] for row in promoted_rows)
+    categorized_promoted = sum(promoted_module_counts[module] for module in game_modules)
+    excluded_promoted = sum(row["module"].startswith(("sdk/", "runtime/")) for row in promoted_rows)
+    unresolved_promoted = len(promoted_rows) - categorized_promoted - excluded_promoted
     candidate_count = sum(row["status"] == "candidate" for row in rows)
     complete_count = 0  # The linked-game comparison is still pending.
     supplement_states = Counter(row["review_state"] for row in supplement_rows)
@@ -337,9 +343,13 @@ def render(
         "",
         "## Bleach modules",
         "",
-        "| Module | Entries assigned |",
-        "| --- | ---: |",
-        *(f"| `{module}` | {modules[module]:,} / {len(rows):,} |" for module in game_modules),
+        "| Module | Entries assigned | In `src/` |",
+        "| --- | ---: | ---: |",
+        *(f"| `{module}` | {modules[module]:,} / {len(rows):,} | {promoted_module_counts[module]:,} |"
+          for module in game_modules),
+        "",
+        f"Of {len(promoted_rows):,} promoted sources, {categorized_promoted:,} have a game module, "
+        f"{unresolved_promoted:,} await ownership evidence, and {excluded_promoted:,} belong to SDK or runtime.",
         "",
         "See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.",
         "",

@@ -2242,5 +2242,332 @@
   {"entry": "0x00228310", "end_inclusive": "0x00228743"},
   {"entry": "0x00283140", "end_inclusive": "0x00283627"},
   {"entry": "0x00255F10", "end_inclusive": "0x0025642F"},
-  {"entry": "0x001EB3F0", "end_inclusive": "0x001EB927"}
-]
+  {"entry": "0x001EB3F0", "end_inclusive": "0x001EB927"},
+  {"entry": "0x002CAFF0", "end_inclusive": "0x002CB03F"},
+  {"entry": "0x002CC520", "end_inclusive": "0x002CC56F"},
+  {"entry": "0x002CC5B0", "end_inclusive": "0x002CC5FF"},
+  {"entry": "0x002E1570", "end_inclusive": "0x002E15BF"},
+  {"entry": "0x002E4D70", "end_inclusive": "0x002E4DBF"},
+  {"entry": "0x002E52C0", "end_inclusive": "0x002E530F"},
+  {"entry": "0x002EAAA0", "end_inclusive": "0x002EAAEF"},
+  {"entry": "0x002F4300", "end_inclusive": "0x002F434F"},
+  {"entry": "0x002F8C50", "end_inclusive": "0x002F8C9F"},
+  {"entry": "0x00304CA0", "end_inclusive": "0x00304CEF"},
+  {"entry": "0x0030AAF0", "end_inclusive": "0x0030AB3F"},
+  {"entry": "0x0030E5E0", "end_inclusive": "0x0030E62F"},
+  {"entry": "0x0030E630", "end_inclusive": "0x0030E67F"},
+  {"entry": "0x00315320", "end_inclusive": "0x0031536F"},
+  {"entry": "0x00214760", "end_inclusive": "0x002147B3"},
+  {"entry": "0x0022DED0", "end_inclusive": "0x0022DF23"},
+  {"entry": "0x003108A0", "end_inclusive": "0x003108EF"},
+  {"entry": "0x00232940", "end_inclusive": "0x00232993"},
+  {"entry": "0x00232AE0", "end_inclusive": "0x00232B33"},
+  {"entry": "0x00237A40", "end_inclusive": "0x00237A93"},
+  {"entry": "0x00239DC0", "end_inclusive": "0x00239E13"},
+  {"entry": "0x0023A630", "end_inclusive": "0x0023A683"},
+  {"entry": "0x0023AA00", "end_inclusive": "0x0023AA53"},
+  {"entry": "0x002487D0", "end_inclusive": "0x00248823"},
+  {"entry": "0x0024A080", "end_inclusive": "0x0024A0D3"},
+  {"entry": "0x00257E10", "end_inclusive": "0x00257E63"},
+  {"entry": "0x00257E70", "end_inclusive": "0x00257EC3"},
+  {"entry": "0x00257ED0", "end_inclusive": "0x00257F23"},
+  {"entry": "0x00259640", "end_inclusive": "0x00259693"},
+  {"entry": "0x002597F0", "end_inclusive": "0x00259843"},
+  {"entry": "0x00259850", "end_inclusive": "0x002598A3"},
+  {"entry": "0x002598B0", "end_inclusive": "0x00259903"},
+  {"entry": "0x0025A1F0", "end_inclusive": "0x0025A243"},
+  {"entry": "0x0025A4A0", "end_inclusive": "0x0025A4F3"},
+  {"entry": "0x0025B0D0", "end_inclusive": "0x0025B123"},
+  {"entry": "0x00265D10", "end_inclusive": "0x00265D63"},
+  {"entry": "0x0027C990", "end_inclusive": "0x0027C9E3"},
+  {"entry": "0x00284510", "end_inclusive": "0x00284563"},
+  {"entry": "0x002847E0", "end_inclusive": "0x00284833"},
+  {"entry": "0x00285610", "end_inclusive": "0x00285663"},
+  {
+    "entry": "0x00285D50",
+    "end_inclusive": "0x00285DA3"
+  },
+  {
+    "entry": "0x0028CA30",
+    "end_inclusive": "0x0028CA83"
+  },
+  {
+    "entry": "0x002992F0",
+    "end_inclusive": "0x00299343"
+  },
+  {
+    "entry": "0x00299600",
+    "end_inclusive": "0x00299653"
+  },
+  {
+    "entry": "0x00299C50",
+    "end_inclusive": "0x00299CA3"
+  },
+  {
+    "entry": "0x0029AB20",
+    "end_inclusive": "0x0029AB73"
+  },
+  {
+    "entry": "0x0029B200",
+    "end_inclusive": "0x0029B253"
+  },
+  {
+    "entry": "0x002A12D0",
+    "end_inclusive": "0x002A1323"
+  },
+  {
+    "entry": "0x002AC5E0",
+    "end_inclusive": "0x002AC633"
+  },
+  {
+    "entry": "0x002AC770",
+    "end_inclusive": "0x002AC7C3"
+  },
+  {
+    "entry": "0x002B1A30",
+    "end_inclusive": "0x002B1A83"
+  },
+  {
+    "entry": "0x002BB950",
+    "end_inclusive": "0x002BB9A3"
+  },
+  {
+    "entry": "0x002C6340",
+    "end_inclusive": "0x002C6393"
+  },
+  {
+    "entry": "0x002C63A0",
+    "end_inclusive": "0x002C63F3"
+  },
+  {
+    "entry": "0x002C65B0",
+    "end_inclusive": "0x002C6603"
+  },
+  {
+    "entry": "0x002C66B0",
+    "end_inclusive": "0x002C6703"
+  },
+  {
+    "entry": "0x002C80D0",
+    "end_inclusive": "0x002C8123"
+  },
+  {
+    "entry": "0x002D4990",
+    "end_inclusive": "0x002D49E3"
+  },
+  {
+    "entry": "0x002DA2A0",
+    "end_inclusive": "0x002DA2F3"
+  },
+  {
+    "entry": "0x002DDAA0",
+    "end_inclusive": "0x002DDAF3"
+  },
+  {
+    "entry": "0x002E15C0",
+    "end_inclusive": "0x002E1613"
+  },
+  {
+    "entry": "0x002E1620",
+    "end_inclusive": "0x002E1673"
+  },
+  {
+    "entry": "0x002E1680",
+    "end_inclusive": "0x002E16D3"
+  },
+  {
+    "entry": "0x002E1AC0",
+    "end_inclusive": "0x002E1B13"
+  },
+  {"entry": "0x002E1B20", "end_inclusive": "0x002E1B73"},
+  {"entry": "0x002E4D10", "end_inclusive": "0x002E4D63"},
+  {"entry": "0x002E5040", "end_inclusive": "0x002E5093"},
+  {"entry": "0x002E50A0", "end_inclusive": "0x002E50F3"},
+  {"entry": "0x002E8710", "end_inclusive": "0x002E8763"},
+  {"entry": "0x002F8BF0", "end_inclusive": "0x002F8C43"},
+  {"entry": "0x002FA710", "end_inclusive": "0x002FA763"},
+  {"entry": "0x002FA7E0", "end_inclusive": "0x002FA833"},
+  {"entry": "0x002D48C0", "end_inclusive": "0x002D4913"},
+  {"entry": "0x002FB110", "end_inclusive": "0x002FB163"},
+  {"entry": "0x002FFE60", "end_inclusive": "0x002FFEB3"},
+  {"entry": "0x003019D0", "end_inclusive": "0x00301A23"},
+  {"entry": "0x0030ACA0", "end_inclusive": "0x0030ACF3"},
+  {"entry": "0x00310340", "end_inclusive": "0x00310393"},
+  {"entry": "0x001EB000", "end_inclusive": "0x001EB057"},
+  {"entry": "0x00234B00", "end_inclusive": "0x00234B57"},
+  {
+    "entry": "0x00239070",
+    "end_inclusive": "0x002390C7"
+  },
+  {
+    "entry": "0x002465B0",
+    "end_inclusive": "0x00246607"
+  },
+  {
+    "entry": "0x0025AD80",
+    "end_inclusive": "0x0025ADD7"
+  },
+  {
+    "entry": "0x0025AF60",
+    "end_inclusive": "0x0025AFB7"
+  },
+  {
+    "entry": "0x0026ABE0",
+    "end_inclusive": "0x0026AC37"
+  },
+  {
+    "entry": "0x0027DB90",
+    "end_inclusive": "0x0027DBE7"
+  },
+  {
+    "entry": "0x00285670",
+    "end_inclusive": "0x002856C7"
+  },
+  {
+    "entry": "0x00285A40",
+    "end_inclusive": "0x00285A97"
+  },
+  {"entry": "0x00288920", "end_inclusive": "0x00288977"},
+  {"entry": "0x00289A50", "end_inclusive": "0x00289AA7"},
+  {"entry": "0x00289AB0", "end_inclusive": "0x00289B07"},
+  {"entry": "0x0029AD50", "end_inclusive": "0x0029ADA7"},
+  {"entry": "0x0029DE20", "end_inclusive": "0x0029DE77"},
+  {"entry": "0x002AC900", "end_inclusive": "0x002AC957"},
+  {"entry": "0x002AC960", "end_inclusive": "0x002AC9B7"},
+  {"entry": "0x002B3D90", "end_inclusive": "0x002B3DE7"},
+  {
+    "entry": "0x0029D4F0",
+    "end_inclusive": "0x0029D547"
+  },
+  {
+    "entry": "0x002B3E70",
+    "end_inclusive": "0x002B3EC7"
+  },
+  {
+    "entry": "0x002B5390",
+    "end_inclusive": "0x002B53E7"
+  },
+  {
+    "entry": "0x002C8130",
+    "end_inclusive": "0x002C8187"
+  },
+  {
+    "entry": "0x002D3E60",
+    "end_inclusive": "0x002D3EB7"
+  },
+  {
+    "entry": "0x002D51D0",
+    "end_inclusive": "0x002D5227"
+  },
+  {
+    "entry": "0x002D5230",
+    "end_inclusive": "0x002D5287"
+  },
+  {
+    "entry": "0x002D5390",
+    "end_inclusive": "0x002D53E7"
+  },
+  {
+    "entry": "0x002D53F0",
+    "end_inclusive": "0x002D5447"
+  },
+  {
+    "entry": "0x002D7D10",
+    "end_inclusive": "0x002D7D67"
+  },
+  {
+    "entry": "0x002DBCB0",
+    "end_inclusive": "0x002DBD07"
+  },
+  {
+    "entry": "0x002E1B80",
+    "end_inclusive": "0x002E1BD7"
+  },
+  {
+    "entry": "0x002E1E80",
+    "end_inclusive": "0x002E1ED7"
+  },
+  {
+    "entry": "0x002E2310",
+    "end_inclusive": "0x002E2367"
+  },
+  {
+    "entry": "0x002E2DA0",
+    "end_inclusive": "0x002E2DF7"
+  },
+  {
+    "entry": "0x002E3250",
+    "end_inclusive": "0x002E32A7"
+  },
+  {
+    "entry": "0x002E48D0",
+    "end_inclusive": "0x002E4927"
+  },
+  {
+    "entry": "0x002E4A90",
+    "end_inclusive": "0x002E4AE7"
+  },
+  {
+    "entry": "0x002E4BE0",
+    "end_inclusive": "0x002E4C37"
+  },
+  {
+    "entry": "0x002E6EB0",
+    "end_inclusive": "0x002E6F07"
+  },
+  {
+    "entry": "0x002F1550",
+    "end_inclusive": "0x002F15A7"
+  },
+  {
+    "entry": "0x002F42A0",
+    "end_inclusive": "0x002F42F7"
+  },
+  {"entry": "0x002F7A50", "end_inclusive": "0x002F7AA7"},
+  {"entry": "0x002F8B40", "end_inclusive": "0x002F8B97"},
+  {"entry": "0x002F8CA0", "end_inclusive": "0x002F8CF7"},
+  {"entry": "0x002FD720", "end_inclusive": "0x002FD777"},
+  {"entry": "0x00302EB0", "end_inclusive": "0x00302F07"},
+  {"entry": "0x003078F0", "end_inclusive": "0x00307947"},
+  {"entry": "0x0030C2B0", "end_inclusive": "0x0030C307"},
+  {"entry": "0x002199B0", "end_inclusive": "0x00219A0B"},
+  {
+    "entry": "0x00226DB0",
+    "end_inclusive": "0x00226E0B"
+  },
+  {
+    "entry": "0x002281D0",
+    "end_inclusive": "0x0022822B"
+  },
+  {
+    "entry": "0x002E6210",
+    "end_inclusive": "0x002E6267"
+  },
+  {
+    "entry": "0x002E6DB0",
+    "end_inclusive": "0x002E6E07"
+  },
+  {
+    "entry": "0x0022C5C0",
+    "end_inclusive": "0x0022C61B"
+  },
+  {
+    "entry": "0x0022E840",
+    "end_inclusive": "0x0022E89B"
+  },
+  {
+    "entry": "0x002329A0",
+    "end_inclusive": "0x002329FB"
+  },
+  {
+    "entry": "0x00232B40",
+    "end_inclusive": "0x00232B9B"
+  },
+  {
+    "entry": "0x002337B0",
+    "end_inclusive": "0x0023380B"
+  },
+  {
+    "entry": "0x00239B00",
+    "end_inclusive": "0x00239B5B"
+  }]

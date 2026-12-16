@@ -131,7 +131,7 @@ undefined4 func_00288DD0(int param_1,undefined8 param_2)
           func_00123EF0(auStack_10,iVar5 + 0x8c0,iVar5 + 0xf0);
           uStack_c = 0;
           fVar6 = (float)func_00122B70(auStack_10);
-          if (20.0 < fVar6) {
+          if (20.0f < fVar6) {
             *(byte *)(iVar5 + 0xa0b) = *(byte *)(iVar5 + 0xa0b) & 0xfe | 1;
             auVar7 = _lqc2(*(DecompilerVector*)(iVar5 + 0x870));
             auVar7 = _sqc2(auVar7);

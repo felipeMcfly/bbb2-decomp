@@ -1,0 +1,8 @@
+#include "ee_integer_types.hpp"
+
+extern "C" uint8_t func_0024BA90(void);
+
+extern "C" bool func_0023BAE0(void)
+{
+    return (func_0024BA90() & 0x04u) != 0;
+}

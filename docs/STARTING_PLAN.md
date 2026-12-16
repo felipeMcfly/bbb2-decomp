@@ -33,7 +33,7 @@ Use [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md) to keep source, drafts, configu
 
 ## Local automation
 
-1. Run the read-only Ghidra script `work/ScanUncoveredLeaves.java` through the scanner-only command to refresh `work/uncovered_leaves.tsv`. The queue covers unseen game functions with 150–400 instructions and excludes the evidence-backed SDK and runtime entries.
+1. Run the read-only Ghidra script `work/ScanUncoveredLeaves.java` through the scanner-only command to refresh `work/uncovered_leaves.tsv`. The queue holds up to 650 unseen game candidates with 2–600 instructions and excludes the evidence-backed SDK and runtime entries.
 2. Run `scripts/auto_grind.ps1` with a local Luna executor. The `scripts/run_codex_luna.ps1` adapter can be used when its Codex backend has been configured for local inference. Round outputs are C++98 drafts, provisional comparison ranges, inventory source mappings, and logs.
 3. Run `scripts/build_leaf_drafts.py --sdatathreshold 8` with the local WSL compiler and validate isolated links against the canonical ELF. The loop runs this build and `function_progress.py --write` automatically at the end.
 4. Feed remaining comparison gaps to local `decomp-permuter` in WSL. Review candidate source changes and run the normal build and inventory update again to verify any improvement.

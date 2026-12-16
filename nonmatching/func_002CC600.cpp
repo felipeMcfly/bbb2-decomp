@@ -22,13 +22,14 @@ struct DecompilerVector {
 #define _lqc2(x) (x)
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
-extern "C" float global_003331D4;
-extern "C" uint32_t func_00123FF0(...);
+// Unknown extent keeps the original absolute load at 0x002CC75C.
+extern "C" const float global_003331D4[];
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_001241C8(...);
 extern "C" uint32_t func_00124C38(...);
 extern "C" uint64_t func_0013F470(...);
 extern "C" uint32_t func_0013F530(...);
-extern "C" uint32_t func_0026DCF0(...);
+extern "C" float func_0026DCF0(float, float, float);
 extern "C" int32_t func_0027C1A0(...);
 extern "C" uint32_t func_0027DAE0(...);
 extern "C" uint32_t func_0027DC60(...);
@@ -66,7 +67,7 @@ undefined4 func_002CC600(undefined8 param_1)
     func_0013F530();
     return 0;
   }
-  fVar8 = 1.0;
+  fVar8 = 1.0f;
   pauVar7[0x30][2] = pauVar7[0x30][2] & 0xfb;
   cVar1 = pauVar7[7][6];
   if (cVar1 != '\x04') {
@@ -79,10 +80,10 @@ undefined4 func_002CC600(undefined8 param_1)
             pauVar7[7][6] = 2;
             return 1;
           }
-          fVar8 = (float)func_0026DCF0(0,0x3f866666,(float)*(ushort *)(pauVar7[7] + 4) / 6.0);
+          fVar8 = func_0026DCF0(0.0f,1.05f,(float)*(ushort *)(pauVar7[7] + 4) / 6.0f);
           if (2 < *(ushort *)(pauVar7[7] + 4)) {
             pauVar7[0x30][2] = pauVar7[0x30][2] & 0xfb | 4;
-            *(float *)(*(int *)(pauVar7[0x1a] + 8) + 0x14) = global_003331D4 * fVar8;
+            *(float *)(*(int *)(pauVar7[0x1a] + 8) + 0x14) = global_003331D4[0] * fVar8;
           }
           uVar2 = *(ushort *)(pauVar7[7] + 4);
           *(ushort *)(pauVar7[7] + 4) = uVar2 + 1;
@@ -99,7 +100,7 @@ undefined4 func_002CC600(undefined8 param_1)
         uVar2 = *(ushort *)(pauVar7[7] + 4);
         uVar3 = *(ushort *)(pauVar7[7] + 4);
         *(ushort *)(pauVar7[7] + 4) = uVar3 + 1;
-        fVar8 = (1.0 - (float)uVar2 / 2.0) * 0.049999952 + 1.0;
+        fVar8 = (1.0f - (float)uVar2 / 2.0f) * 0.049999952f + 1.0f;
         if (uVar3 < 2) goto LAB_002cc938;
         *(undefined2 *)(pauVar7[7] + 4) = 0;
         pauVar7[7][6] = pauVar7[7][6] + '\x01';
@@ -114,7 +115,7 @@ undefined4 func_002CC600(undefined8 param_1)
     uVar2 = *(ushort *)(pauVar7[7] + 4);
     uVar3 = *(ushort *)(pauVar7[7] + 4);
     *(ushort *)(pauVar7[7] + 4) = uVar3 + 1;
-    fVar8 = 1.0 - (float)uVar2 / 6.0;
+    fVar8 = 1.0f - (float)uVar2 / 6.0f;
     if (uVar3 < 6) goto LAB_002cc938;
     pauVar7[0x30][2] = pauVar7[0x30][2] & 0xf7 | 8;
     pauVar7[7][6] = pauVar7[7][6] + '\x01';

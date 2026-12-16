@@ -27,13 +27,19 @@ def isolated_symbols(nm: str, candidate: Path) -> str:
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
     assignments = []
+    unresolved = []
     for line in result.stdout.splitlines():
         if not line.strip():
             continue
-        name = line.split()[0]
+        name, kind, *_ = line.split()
         match = ADDRESS_SYMBOL.fullmatch(name)
         if match:
             assignments.append(f"PROVIDE({name} = 0x{int(match[1], 16):08X});\n")
+        elif kind == "U" and name != "_gp":
+            unresolved.append(name)
+    if unresolved:
+        names = ", ".join(sorted(unresolved))
+        raise ValueError(f"undefined symbols without canonical addresses: {names}")
     return "".join(sorted(assignments))
 
 

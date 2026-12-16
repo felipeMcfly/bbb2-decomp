@@ -27,7 +27,7 @@ extern "C" uint32_t func_0013F5A0(...);
 extern "C" uint64_t func_00151820(...);
 extern "C" uint32_t func_00152180(...);
 extern "C" uint32_t func_00152A60(...);
-extern "C" uint32_t func_001540A0(...);
+extern "C" uint32_t func_001540A0(float, float, uint64_t);
 extern "C" uint32_t func_001542C0(...);
 extern "C" uint32_t func_00154570(...);
 extern "C" uint32_t func_001545C0(...);
@@ -103,7 +103,7 @@ undefined4 func_001EE2F0(undefined8 param_1)
     func_00305A00(puVar5[3],0xfffffffffffffef0,0x80);
   }
   puVar5[2] = 0;
-  puVar5[4] = 4096.0 / (float)*(int *)(puVar5[1] + 0x1c);
+  puVar5[4] = 4096.0f / (float)*(int *)(puVar5[1] + 0x1c);
   puVar5[6] = 0;
   func_0013F5A0(0x1eda90);
   func_0013F590(0x1ed8e0);
