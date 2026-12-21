@@ -1,7 +1,7 @@
 #ifndef BLEACH_GAME_LEAF_TASK_RECORD_HPP
 #define BLEACH_GAME_LEAF_TASK_RECORD_HPP
 #include "ee_vu0_types.hpp"
-// Partial task record from the 0x0025B3xx-0x00260Bxx instruction listings.
+// Partial task record from the 0x0025B3xx-0x00260Cxx instruction listings.
 // Meanings are provisional; field offsets and widths follow the exported INS.
 struct GameLeafTaskRecord
 {
@@ -9,36 +9,76 @@ struct GameLeafTaskRecord
     GameLeafTaskRecord* next_004;
     uint32_t value_008;
     uint16_t value_00C;
-    uint8_t unknown_00E_011[4];
+    int16_t value_00E;
+    uint8_t unknown_010_011[2];
     uint8_t id_012;
     uint8_t value_013;
-    uint8_t unknown_014_03C[0x29];
+    uint8_t unknown_014_019[6];
+    int16_t value_01A;
+    uint8_t unknown_01C_03C[0x21];
     uint8_t flags_03D;
-    uint8_t unknown_03E_16F[0x132];
+    uint8_t unknown_03E_082[0x45];
+    uint8_t flags_083;
+    uint8_t unknown_084_0AF[0x2C];
+    int32_t value_0B0;
+    uint8_t unknown_0B4_0E1[0x2E];
+    int16_t value_0E2;
+    uint8_t unknown_0E4_12F[0x4C];
+    sceVu0FVECTOR vector_130; // copied by function 0x00278900
+    uint8_t unknown_140_16F[0x30];
     sceVu0FVECTOR vector_170;
     sceVu0FVECTOR vector_180;
     float value_190;
     float value_194;
-    uint8_t unknown_198_243[0xAC];
+    uint8_t unknown_198_236[0x9F];
+    uint8_t value_237;
+    uint8_t unknown_238_243[0x0C];
     uint16_t flags_244;
-    uint8_t unknown_246_2DF[0x19A];
+    uint8_t unknown_246_273[0x2E];
+    uint16_t value_274; // compared with 0xF001 by function 0x002CA690
+    uint8_t unknown_276_27F[0x0A];
+    uint8_t state_280;
+    uint8_t unknown_281_28B[0x0B];
+    uint32_t value_28C;
+    int32_t value_290;
+    uint8_t unknown_294_2DB[0x48];
+    void* resource_2DC;
     uint32_t value_2E0;
-    uint8_t unknown_2E4_484[0x1A1];
+    uint8_t unknown_2E4_483[0x1A0];
+    uint8_t flags_484;
     uint8_t flags_485;
-    uint8_t unknown_486_491[0x0C];
+    uint8_t unknown_486_48B[6];
+    uint8_t flags_48C; // updated by function 0x00278900
+    uint8_t flags_48D;
+    uint8_t unknown_48E;
+    uint8_t flags_48F;
+    uint8_t unknown_490_491[2];
     uint8_t flags_492;
     uint8_t unknown_493_494[2];
     uint8_t flags_495;
     uint8_t flags_496;
     uint8_t unknown_497;
     uint32_t value_498;
-    uint8_t unknown_49C_4B9[0x1E];
+    uint8_t flags_49C;
+    uint8_t unknown_49D_4B8[0x1C];
+    uint8_t flags_4B9;
     uint8_t flags_4BA;
     uint8_t unknown_4BB;
     uint8_t flags_4BC;
-    uint8_t unknown_4BD_4BE[2];
+    uint8_t unknown_4BD;
+    uint8_t flags_4BE;
     uint8_t flags_4BF;
+    uint8_t unknown_4C0_4C2[3];
+    uint8_t flags_4C3;
+    // State bytes read and updated by function 0x00260C00.
+    uint8_t flags_4C4;
+    uint8_t unknown_4C5_8ED[0x429];
+    uint8_t flags_8EE;
+    uint8_t unknown_8EF_A75[0x187];
+    uint8_t value_A76;
+    uint8_t value_A77;
+    uint8_t value_A78;
 };
 
-extern GameLeafTaskRecord* volatile global_003409C8;
+extern "C" GameLeafTaskRecord* volatile global_003409C8;
 #endif

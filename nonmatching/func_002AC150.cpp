@@ -1,0 +1,44 @@
+#include "ee_integer_types.hpp"
+
+extern "C" uint32_t func_002AC150(uint16_t key)
+{
+    switch (key) {
+    case 0x3000: return 0x23;
+    case 0x2F00: return 0x22;
+    case 0x2E00: return 0x21;
+    case 0x2D00: return 0x20;
+    case 0x2C00: return 0x1F;
+    case 0x2B00: return 0x1E;
+    case 0x2A00: return 0x1D;
+    case 0x2900: return 0x1C;
+    case 0x2800: return 0x1B;
+    case 0x2700: return 0x1A;
+    case 0x2600: return 0x19;
+    case 0x2500: return 0x18;
+    case 0x2400: return 0x17;
+    case 0x1600: return 0x16;
+    case 0x1500: return 0x15;
+    case 0x1400: return 0x14;
+    case 0x1300: return 0x13;
+    case 0x1200: return 0x12;
+    case 0x1100: return 0x11;
+    case 0x1000: return 0x10;
+    case 0x0F00: return 0x0F;
+    case 0x0E00: return 0x0E;
+    case 0x0D00: return 0x0D;
+    case 0x0C00: return 0x0C;
+    case 0x0B00: return 0x0B;
+    case 0x0A00: return 0x0A;
+    case 0x0900: return 9;
+    case 0x0800: return 8;
+    case 0x0700: return 7;
+    case 0x0600: return 6;
+    case 0x0500: return 5;
+    case 0x0400: return 4;
+    case 0x0300: return 3;
+    case 0x0200: return 2;
+    case 0x0100: return 1;
+    case 0x0000: return 0;
+    default: return 0;
+    }
+}

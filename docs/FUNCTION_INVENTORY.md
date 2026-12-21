@@ -11,9 +11,9 @@ Every row has status `candidate` for source matching. See [PROGRESS.md](PROGRESS
 - `body_bytes`: number of addresses in Ghidra's function body (not necessarily a verified byte length).
 - `thunk`: whether Ghidra marked the function as a thunk.
 - `status`: source/matching state; currently `candidate` for every row.
-- `review_state` records whether an entry is unreviewed, triaged or boundary-validated. Reviewed entries carry an evidence note.
+- `review_state` accepts `unreviewed`, `triaged_candidate`, and `boundary_validated`. The progress reader normalizes legacy `triaged` to `triaged_candidate`. Reviewed entries carry an evidence note.
 - `validated_end_inclusive` records the last byte for validated contiguous bodies. Their start is the original entry address.
-- `module` records the functional module supported by the inspected calls or data. SDK and runtime exclusions use their own prefixes.
+- `module` records the functional module supported by the inspected calls or data. SDK, runtime, and middleware exclusions use their own prefixes.
 - `source_file` records the project-relative path when a source mapping is recorded.
 - `review_note`: brief evidence and open questions for manually inspected entries.
 

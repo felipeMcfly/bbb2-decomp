@@ -2,8 +2,9 @@
 """Annotate the local inventories with evidence-backed EE library exclusions."""
 
 import csv
-from pathlib import Path
+import sys
 
+from function_progress import read_inventory_tsv
 from setup_elf import ROOT
 
 
@@ -18,10 +19,8 @@ def main() -> None:
         inventory = ROOT / "work" / name
         if not inventory.is_file() and name == "provisional_function_entries.tsv":
             continue
-        with inventory.open(encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\t")
-            entries = list(reader)
-            fields = list(reader.fieldnames or ())
+        fields, entries = read_inventory_tsv(inventory)
+        changed = "module" not in fields or "library_evidence" not in fields
         if "module" not in fields:
             fields.append("module")
         if "library_evidence" not in fields:
@@ -31,10 +30,15 @@ def main() -> None:
             address = int(entry["entry"], 16)
             for start, end, module, evidence in rules:
                 if start <= address <= end:
-                    entry["module"] = module
-                    entry["library_evidence"] = evidence
+                    if entry.get("module") != module or entry.get("library_evidence") != evidence:
+                        entry["module"] = module
+                        entry["library_evidence"] = evidence
+                        changed = True
                     count += 1
                     break
+        if not changed:
+            print(f"{name}: {count} SDK, runtime or middleware entries already tagged")
+            continue
         pending = inventory.with_suffix(".tmp")
         with pending.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t",
@@ -42,9 +46,13 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(entries)
         pending.replace(inventory)
-        print(f"{name}: {count} SDK or runtime entries tagged")
+        print(f"{name}: {count} SDK, runtime or middleware entries tagged")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError, csv.Error) as error:
+        print(f"mark_ee_libraries: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
 

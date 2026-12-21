@@ -13,5 +13,5 @@ extern "C" uint8_t func_0024A040(void)
     }
 
     GameRecord40978* record = reinterpret_cast<GameRecord40978*>(global_00340978);
-    return record->unknown_2F6_353[0x5C];
+    return record->value_352;
 }

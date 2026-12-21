@@ -10,7 +10,7 @@ $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 
 if ($SomenteScanner) {
-    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd")
+    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") 326
     exit $LASTEXITCODE
 }
 
@@ -20,9 +20,8 @@ if (-not $ExecutorLunaLocal -or
     throw 'Informe -ExecutorLunaLocal com o caminho de um script PowerShell que execute o Luna offline, ou use -SomenteScanner.'
 }
 $ExecutorLunaLocal = (Resolve-Path -LiteralPath $ExecutorLunaLocal).Path
-$TamanhoLote = 8
+$TamanhoLote = 1
 $MinInstrucoes = 2
-$MaxInstrucoes = 600
 $Recorte = Join-Path $Repo "work\current_wave_slice.tsv"
 
 $LogDir = Join-Path $Repo "work\grind_logs"
@@ -63,8 +62,9 @@ for ($i = 1; $i -le $Rodadas; $i++) {
                     $Candidato = $null
                     $Campos = $Linhas[$Linha].Split([char]9)
                     if ($Campos.Count -lt 8 -or $Campos[1] -notmatch '^0x[0-9A-Fa-f]{8}$') { continue }
+                    if ($Campos[5] -notin @('leaf', 'direct_calls')) { continue }
                     $Instrucoes = [int]$Campos[4]
-                    if ($Instrucoes -lt $MinInstrucoes -or $Instrucoes -gt $MaxInstrucoes) { continue }
+                    if ($Instrucoes -lt $MinInstrucoes) { continue }
                     $Nome = "func_$($Campos[1].Substring(2).ToUpperInvariant()).cpp"
                     if ($Nome -in $AntesSrc -or $Nome -in $AntesNon) { continue }
                     $Candidato = [pscustomobject]@{
@@ -104,7 +104,7 @@ for ($i = 1; $i -le $Rodadas; $i++) {
 Continue o projeto lendo AGENTS.md, README.md, docs/FUNCTION_INVENTORY.md, work/current_wave_slice.tsv e os headers pertinentes em include/.
 1. Trabalhe apenas nos $($Selecionadas.Count) candidatos deste recorte: $Enderecos. Use o pseudo-C entre C_BEGIN e C_END e confira a logica pelas instrucoes INS do recorte. Use as structs e os tipos dos headers de include/ nas assinaturas e nos acessos a campos. Use include/ee_vu0_types.hpp para sceVu0FVECTOR, sceVu0FMATRIX, uint64_t e int64_t. Para undefined8, confira o registrador de retorno e o uso pelos chamadores antes de escolher entre um inteiro de 64 bits, um ponteiro ou outro tipo. Se um candidato continuar ambiguo, prossiga para os demais do recorte e informe os enderecos pulados. O script pai seleciona os substitutos. Escreva uma funcao C++98 com extern "C" em cada arquivo nonmatching/func_XXXXXXXX.cpp, com X em hexadecimal maiusculo.
 2. Preserve o piloto src/func_001B3040.cpp e todos os outros fontes existentes. Nunca execute o mwccps2.exe original. Trabalhe inteiramente offline, usando as ferramentas locais e a exportacao ja disponivel. Grave os fontes em UTF-8 sem BOM. Use prototipos explicitos nos destinos de chamadas e simbolos func_XXXXXXXX e global_XXXXXXXX para os enderecos originais.
-3. Registre cada limite inclusivo em config/leaf_drafts.json usando a ultima coluna da linha FUNCTION e conferindo que coincide com o endereco da ultima instrucao mais tres, incluindo o delay slot. Atualize work/function_inventory.tsv com o caminho de fonte e a evidencia da listagem. Preserve as linhas, classificacoes e revisoes do inventario, mantenha os limites apenas exportados como provisorios e evite reformatar os arquivos por inteiro.
+3. Registre cada limite inclusivo em config/leaf_drafts.json uma unica vez por endereco, atualizando a entrada se ela ja existir. Use a ultima coluna da linha FUNCTION e confira se coincide com o endereco da ultima instrucao mais tres, incluindo o delay slot. Atualize work/function_inventory.tsv com o caminho de fonte e a evidencia da listagem. Leia com UTF-8 explicito (utf-8-sig para aceitar BOM) e grave UTF-8 sem BOM, de preferencia com csv do Python local. Confira que cada linha tem o mesmo numero de campos do cabecalho e que validated_end_inclusive fica vazio em triaged_candidate. Preserve as linhas, classificacoes e revisoes do inventario, use triaged_candidate quando registrar triagem, deixe limites provisorios na nota de evidencia e evite reformatar os arquivos por inteiro.
 4. Confira que registrou os enderecos efetivamente implementados. Se precisar checar sintaxe, use o g++ local do PS2DEV com -std=c++98 -fsyntax-only -Iinclude. O script pai executa o build, as promocoes e function_progress.py no pos-loop. Nao rode esses comandos nesta sessao nem edite os scripts, docs ou o Ghidra.
 "@
             $LASTEXITCODE = 0

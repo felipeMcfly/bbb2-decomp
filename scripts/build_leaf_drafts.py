@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from compare_mwcc_objects import update_inventory
+from function_progress import DEFAULT_INVENTORY, load_inventory
 from setup_elf import ROOT, TARGET_CONFIG, WORK_ELF, read_elf_header
 from verify_linked_function import linked_code, relocatable_code
 
@@ -57,6 +58,30 @@ def comparison_object(prefix: Path, path: Path, symbol: str, code: bytes) -> Non
     extracted, _ = relocatable_code(path, symbol, len(code))
     if extracted != code:
         raise ValueError(f"comparison object changed the instruction bytes for {symbol}")
+
+
+def link_leaf(linker: str, script: Path, linked: Path, candidate: Path, symbol: str,
+              start: int, extern_symbols: str) -> None:
+    section_start = start
+    # CodeWarrior can emit an out-of-line helper in a preceding .text section.
+    for _ in range(2):
+        script.write_text(
+            f"ENTRY({symbol})\n_gp = 0x{GP_VALUE:08X};\n{extern_symbols}"
+            f"PHDRS {{ code PT_LOAD FLAGS(5); }}\n"
+            f"SECTIONS {{ .text 0x{section_start:08X} : SUBALIGN(4) "
+            f"{{ *(.text .text.*) }} :code }}\n",
+            encoding="ascii",
+        )
+        subprocess.run([linker, "-EL", "-m", "elf32lr5900",
+                        "-T", str(script), "-o", str(linked), str(candidate)],
+                       check=True, cwd=ROOT)
+        entry = read_elf_header(linked)["entry"]
+        if entry == start:
+            return
+        section_start -= entry - start
+        if not 0 <= section_start <= start or section_start % 4:
+            break
+    raise ValueError(f"isolated link could not place {symbol} at 0x{start:08X}")
 
 
 def wsl_path(path: Path) -> str:
@@ -106,6 +131,7 @@ def main() -> int:
             missing = {source.stem for source in (ROOT / "nonmatching").glob("func_*.cpp")} - draft_symbols
             if missing:
                 raise ValueError(f"register draft extents in config/leaf_drafts.json: {', '.join(sorted(missing))}")
+        load_inventory(DEFAULT_INVENTORY)
         target = WORK_ELF / config["filename"]
         ee_bin = ROOT / "tools/ps2dev/ee/bin"
         prefix = ee_bin / "mips64r5900el-ps2-elf-"
@@ -161,18 +187,9 @@ def main() -> int:
 
                 script, linked = output / "link.ld", linked_dir / f"{symbol}.elf"
                 extern_symbols = isolated_symbols(f"{prefix}nm.exe", candidate)
-                script.write_text(
-                    f"ENTRY({symbol})\n_gp = 0x{GP_VALUE:08X};\n{extern_symbols}"
-                    f"PHDRS {{ code PT_LOAD FLAGS(5); }}\n"
-                    f"SECTIONS {{ .text 0x{start:08X} : SUBALIGN(4) {{ *(.text .text.*) }} :code }}\n"
-                    f'ASSERT({symbol} == 0x{start:08X}, "wrong function address")\n',
-                    encoding="ascii"
-                )
-                subprocess.run([f"{prefix}ld.exe", "-EL", "-m", "elf32lr5900",
-                                "-T", str(script), "-o", str(linked), str(candidate)],
-                               check=True, cwd=ROOT)
+                link_leaf(f"{prefix}ld.exe", script, linked, candidate, symbol, start, extern_symbols)
                 linked_bytes, linked_digest = linked_code(linked, start, len(generated))
-                if read_elf_header(linked)["entry"] != start or len(linked_bytes) != len(generated):
+                if len(linked_bytes) != len(generated):
                     raise ValueError(f"isolated link changed the entry or code extent for {symbol}")
 
                 diff = output / "objdiff.json"
@@ -232,7 +249,11 @@ def main() -> int:
                         if destination.exists():
                             raise FileExistsError(f"refusing to overwrite promoted source: {destination}")
                         source.replace(destination)
-                        update_inventory({entry["entry"].lower()})
+                        try:
+                            update_inventory({entry["entry"].lower()})
+                        except (OSError, ValueError, KeyError):
+                            destination.rename(source)
+                            raise
                         print(f"Promoted exact match to {destination.relative_to(ROOT).as_posix()}")
                     else:
                         print("Exact match already resides in src/.")

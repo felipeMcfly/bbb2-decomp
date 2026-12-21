@@ -27,17 +27,33 @@ SUPPLEMENT_COLUMNS = {
     "entry", "proposed_end_inclusive", "proposed_bytes", "status", "review_state", "evidence",
 }
 REVIEW_STATES = {"unreviewed", "triaged_candidate", "boundary_validated"}
+REVIEW_STATE_ALIASES = {"triaged": "triaged_candidate"}
 ADDRESS_RE = re.compile(r"^0x[0-9A-Fa-f]{8}$")
+LIBRARY_PREFIXES = ("sdk/", "runtime/", "middleware/")
+
+
+def read_inventory_tsv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with path.open(newline="", encoding="utf-8-sig") as stream:
+        reader = csv.DictReader(stream, delimiter="\t", strict=True)
+        try:
+            fields = reader.fieldnames or []
+            if not fields or len(fields) != len(set(fields)) or "" in fields:
+                raise ValueError(f"{path}: missing or duplicate TSV column name")
+            rows = []
+            for row in reader:
+                if None in row or None in row.values():
+                    raise ValueError(f"{path}:{reader.line_num}: expected {len(fields)} TSV fields")
+                rows.append(row)
+        except csv.Error as error:
+            raise ValueError(f"{path}:{reader.line_num}: invalid TSV: {error}") from error
+    return fields, rows
 
 
 def load_inventory(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="", encoding="utf-8-sig") as stream:
-        reader = csv.DictReader(stream, delimiter="\t")
-        columns = set(reader.fieldnames or [])
-        if not REQUIRED_COLUMNS.issubset(columns):
-            missing = ", ".join(sorted(REQUIRED_COLUMNS - columns))
-            raise ValueError(f"inventory is missing required columns: {missing}")
-        rows = list(reader)
+    fields, rows = read_inventory_tsv(path)
+    missing = REQUIRED_COLUMNS.difference(fields)
+    if missing:
+        raise ValueError(f"inventory is missing required columns: {', '.join(sorted(missing))}")
     if not rows:
         raise ValueError("inventory has no function rows")
 
@@ -55,6 +71,8 @@ def load_inventory(path: Path) -> list[dict[str, str]]:
                 "status must remain 'candidate' until the match-report importer is implemented "
                 f"(line {line_number}: {entry} has {row['status']!r})"
             )
+        state = row["review_state"]
+        row["review_state"] = REVIEW_STATE_ALIASES.get(state, state)
         if row["review_state"] not in REVIEW_STATES:
             raise ValueError(
                 f"unknown review_state on TSV line {line_number}: {row['review_state']!r}"
@@ -82,13 +100,10 @@ def load_inventory(path: Path) -> list[dict[str, str]]:
 def load_supplement(path: Path, inventory_entries: set[str]) -> list[dict[str, str]]:
     if not path.exists():
         return []
-    with path.open(newline="", encoding="utf-8-sig") as stream:
-        reader = csv.DictReader(stream, delimiter="\t")
-        columns = set(reader.fieldnames or [])
-        if not SUPPLEMENT_COLUMNS.issubset(columns):
-            missing = ", ".join(sorted(SUPPLEMENT_COLUMNS - columns))
-            raise ValueError(f"supplement is missing required columns: {missing}")
-        rows = list(reader)
+    fields, rows = read_inventory_tsv(path)
+    missing = SUPPLEMENT_COLUMNS.difference(fields)
+    if missing:
+        raise ValueError(f"supplement is missing required columns: {', '.join(sorted(missing))}")
 
     seen: set[str] = set()
     for line_number, row in enumerate(rows, start=2):
@@ -103,6 +118,8 @@ def load_supplement(path: Path, inventory_entries: set[str]) -> list[dict[str, s
         seen.add(key)
         if row["status"] != "candidate":
             raise ValueError(f"supplement status must remain 'candidate': {entry}")
+        state = row["review_state"]
+        row["review_state"] = REVIEW_STATE_ALIASES.get(state, state)
         if row["review_state"] not in REVIEW_STATES:
             raise ValueError(f"invalid supplement review_state: {entry}")
         if not row["evidence"].strip():
@@ -281,13 +298,15 @@ def count_local_mwcc_object_matches(rows: list[dict[str, str]]) -> set[str]:
 
 def render(
     rows: list[dict[str, str]], supplement_rows: list[dict[str, str]],
-    reported_matches: int, verified_objects: int, verified_isolated_links: int,
+    reported_matches: int, verified_objects: set[str], verified_isolated_links: int,
     mwcc_object_matches: int,
 ) -> str:
     review_states = Counter(row["review_state"] for row in rows)
-    library_count = sum(row["module"].startswith(("sdk/", "runtime/")) for row in rows)
-    module_mapped = sum(row["module"].strip() not in ("", "unassigned") and
-                        not row["module"].startswith(("sdk/", "runtime/")) for row in rows)
+    library_rows = [row for row in rows if row["module"].strip().startswith(LIBRARY_PREFIXES)]
+    game_rows = [row for row in rows if not row["module"].strip().startswith(LIBRARY_PREFIXES)]
+    game_function_rows = [row for row in game_rows if row["thunk"].lower() != "true"]
+    validated_game_rows = [row for row in game_function_rows if row["review_state"] == "boundary_validated"]
+    module_mapped = sum(row["module"].strip() not in ("", "unassigned") for row in game_rows)
     modules = Counter(row["module"] for row in rows)
     game_modules = ("battle", "character", "ui", "sound", "system")
     source_mapped = sum(bool(row["source_file"].strip()) for row in rows)
@@ -295,7 +314,7 @@ def render(
     promoted_rows = [row for row in rows if row["source_file"] in promoted]
     promoted_module_counts = Counter(row["module"] for row in promoted_rows)
     categorized_promoted = sum(promoted_module_counts[module] for module in game_modules)
-    excluded_promoted = sum(row["module"].startswith(("sdk/", "runtime/")) for row in promoted_rows)
+    excluded_promoted = sum(row["module"].strip().startswith(LIBRARY_PREFIXES) for row in promoted_rows)
     unresolved_promoted = len(promoted_rows) - categorized_promoted - excluded_promoted
     candidate_count = sum(row["status"] == "candidate" for row in rows)
     complete_count = 0  # The linked-game comparison is still pending.
@@ -305,6 +324,16 @@ def render(
         (ROOT / "work" / "objdiff" / "leaf-drafts" / source.stem / "verification.json").is_file()
         for source in draft_sources
     )
+
+    def coverage_row(label: str, cohort: list[dict[str, str]]) -> str:
+        total = len(cohort)
+        sourced = sum(bool(row["source_file"].strip()) and (ROOT / row["source_file"]).is_file()
+                      for row in cohort)
+        matches = sum(row["entry"].strip().lower() in verified_objects for row in cohort)
+        source_share = f"{sourced / total:.2%}" if total else "—"
+        match_share = f"{matches / total:.2%}" if total else "—"
+        return (f"| {label} | {total:,} | {sourced:,} ({source_share}) | {total - sourced:,} | "
+                f"{matches:,} ({match_share}) |")
 
     lines = [
         "# Function mapping and completion",
@@ -320,14 +349,15 @@ def render(
         f"| Entries inventoried | {len(rows):,} / {len(rows):,} |",
         f"| Ghidra register candidates triaged (boundaries still provisional) | {review_states['triaged_candidate']:,} / {len(rows):,} |",
         f"| Boundaries validated | {review_states['boundary_validated']:,} / {len(rows):,} |",
-        f"| Excluded from game scanning as SDK or runtime | {library_count:,} / {len(rows):,} |",
+        f"| Excluded from game scanning as SDK, runtime or middleware | {len(library_rows):,} / {len(rows):,} |",
         f"| Assigned to a Bleach module | {module_mapped:,} / {len(rows):,} |",
         f"| Assigned to a source file | {source_mapped:,} / {len(rows):,} |",
         f"| decomp.me 100% results reported by contributors | {reported_matches:,} / {len(rows):,} |",
-        f"| Byte matches verified in compiled objects | {verified_objects:,} / {len(rows):,} |",
+        f"| Byte matches verified in compiled objects | {len(verified_objects):,} / {len(rows):,} |",
         f"| Exact local CodeWarrior-compatible object matches | {mwcc_object_matches:,} / {len(json.loads((ROOT / 'config' / 'leaf_drafts.json').read_text(encoding='utf-8')))+1:,} |",
         f"| Byte matches verified in isolated linked ELF pilots | {verified_isolated_links:,} / {len(rows):,} |",
         f"| Byte matches verified in the linked game build | {complete_count:,} / {len(rows):,} |",
+        f"| Function source files in `src/` and `nonmatching/` | {len(promoted) + len(draft_sources):,} |",
         f"| Readable C++ drafts in `nonmatching/` (not a match count) | {len(draft_sources):,} |",
         f"| Drafts with local PS2DEV/objdiff verification reports | {draft_comparisons:,} / {len(draft_sources):,} |",
         f"| Supplementary entry leads outside original export | {len(supplement_rows):,} (not in denominator) |",
@@ -341,6 +371,21 @@ def render(
         "",
         "Run `python3 scripts/function_progress.py --write` from the repository root to validate the local register and regenerate this summary. The raw per-address register stays under ignored `work/`; the summary contains aggregate counts only.",
         "",
+        "## Game and library coverage",
+        "",
+        "| Inventory group | Entries | With source | Without source | Verified exact matches |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        coverage_row("Game candidates after library exclusions", game_rows),
+        coverage_row("Game candidates without Ghidra thunks", game_function_rows),
+        coverage_row("Boundary-validated game functions without Ghidra thunks", validated_game_rows),
+        coverage_row("Sony SDK", [row for row in library_rows if row["module"].strip().startswith("sdk/")]),
+        coverage_row("Runtime", [row for row in library_rows if row["module"].strip().startswith("runtime/")]),
+        coverage_row("Middleware", [row for row in library_rows if row["module"].strip().startswith("middleware/")]),
+        "",
+        "The game rows use the original inventory after removing entries tagged SDK, runtime, or middleware. The boundary-validated row counts entries whose function boundaries have been reviewed. Unassigned entries still await ownership evidence. Supplementary leads remain outside the original inventory.",
+        "",
+        "Source coverage requires a mapped file on disk. Exact percentages use verified object matches divided by the entries in each group. A source draft contributes only to source coverage.",
+        "",
         "## Bleach modules",
         "",
         "| Module | Entries assigned | In `src/` |",
@@ -349,7 +394,7 @@ def render(
           for module in game_modules),
         "",
         f"Of {len(promoted_rows):,} promoted sources, {categorized_promoted:,} have a game module, "
-        f"{unresolved_promoted:,} await ownership evidence, and {excluded_promoted:,} belong to SDK or runtime.",
+        f"{unresolved_promoted:,} await ownership evidence, and {excluded_promoted:,} belong to SDK, runtime, or middleware.",
         "",
         "See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.",
         "",
@@ -413,7 +458,7 @@ def main() -> int:
         mwcc_objects = count_local_mwcc_object_matches(rows)
         report = render(
             rows, supplement_rows, reported,
-            len(decompme_objects | local_exact_drafts | mwcc_objects),
+            decompme_objects | local_exact_drafts | mwcc_objects,
             len(decompme_links | local_exact_drafts),
             len(mwcc_objects | local_exact_drafts),
         )

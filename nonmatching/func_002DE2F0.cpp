@@ -1,0 +1,4 @@
+#include "ee_integer_types.hpp"
+#include "game_leaf_wave_slice_drafts.hpp"
+extern "C" volatile int16_t global_003409F0[4];extern "C" GameLeafConfig333A40 global_00333A40;extern "C" const GameLeafConfigEntry333A60 global_00333A60[1];
+extern "C" void func_002DE2F0(int32_t v,int32_t n){if(v>=2||n>=4)return;if(n==-1)for(uint32_t i=0;i<4;i++)global_003409F0[i]=static_cast<int16_t>(v);else global_003409F0[n]=static_cast<int16_t>(v);for(int32_t i=3;i>=0;i--){int16_t x=global_003409F0[i];if(x!=-1){const GameLeafConfigEntry333A60&e=global_00333A60[static_cast<uint32_t>(x)];global_00333A40.value_00=e.value_00;global_00333A40.value_04=e.value_04;global_00333A40.flags_08=e.value_08;global_00333A40.value_0C=e.value_0C;for(uint32_t j=0;j<8;j++)global_00333A40.bytes_10[j]=e.bytes_10[j];global_00333A40.value_18=e.value_18;return;}}global_00333A40.flags_08&=~1u;}

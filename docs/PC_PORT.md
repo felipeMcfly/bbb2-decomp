@@ -1,13 +1,14 @@
 # Native PC port address map
 
-The catalog covers 1,444 C++ sources under `src/` and `nonmatching/` and their shared headers in `include/`. It records 561 unique EE addresses, with 317 literal occurrences, 1,112 occurrences of address-named globals, and 70 occurrences of named address constants or macros. The 640 functions recorded in the 2026-12-16 drafting logs reference 141 distinct cataloged addresses. Repeated uses of one address on a line share a location. [Address catalog](PC_PORT_ADDRESSES.tsv)
+The catalog covers 3,475 C++ sources under `src/` and `nonmatching/` and their shared headers in `include/`. It records 3,805 unique EE addresses, including 2,420 addresses referenced in the source scan. The 262 drafts added after the round 25 stop have entry mappings and reference 308 distinct cataloged addresses. The latest reconciliation adds entry mappings for 17 existing drafts whose inventory paths were empty. Those drafts reference 10 distinct address candidates. The `function_source` column records 2,031 repository-relative source paths. Repeated uses of one address on a line share a location. [Address catalog](PC_PORT_ADDRESSES.tsv)
 
-The scan includes zero-padded and unpadded address literals in the range `0x00100000`–`0x003FFFFF` and symbols named `global_00XXXXXX`. It excludes comments, string literals and ordinary direct calls already written as `func_XXXXXXXX(...)`. A literal in this range is a candidate address. A matching inventory entry helps locate possible code and still needs the usual boundary and signature evidence. Each location is relative to the repository root.
+The scan includes zero-padded and unpadded address literals in the range `0x00100000`–`0x003FFFFF` and symbols named `global_XXXXXXXX`. The scan also records literal references within the hardware and relocated kernel prefixes observed in this batch. It excludes comments, string literals and ordinary direct calls already written as `func_XXXXXXXX(...)`. A literal in this range is a candidate address. A matching inventory entry helps locate possible code and still needs the usual boundary and signature evidence. Each location is relative to the repository root. The `function_pointer_locations` column records address-taken functions and functions passed as callbacks.
 
 ## Porting work
 
 | Catalog value in `pending_work` | Evidence to gather and PC change |
 | --- | --- |
+| `map_function_entry_to_native_symbol` | Map the EE entry point to its native function symbol when wiring callers or callbacks. |
 | `verify_and_type_code_reference` | Check the target's boundary and signature against its callers. Replace task entry addresses and registrations with typed function pointers or named functions. Review the task creation calls to `func_0013F9F0` and registration calls in the `func_0013F5xx` family first. |
 | `reconcile_declarations` | Check read and write widths, signedness, and neighbors. `global_00340934` has 16- and 32-bit declarations. `global_00340940` has both signed and unsigned 16-bit declarations. |
 | `recover_state_or_data_owner` | Trace initialization and lifetime before choosing ownership. For `global_00340978`, connect the existing partial record layout to its owner and replace address arithmetic with member access as the remaining offsets are verified. |
@@ -19,3 +20,186 @@ The scan includes zero-padded and unpadded address literals in the range `0x0010
 [ee_vu0_types.hpp](../include/ee_vu0_types.hpp) provides 16-byte-aligned float arrays for `sceVu0FVECTOR` and `sceVu0FMATRIX`. It also exposes `int64_t` and `uint64_t` through the shared integer header. For Ghidra `undefined8` returns, use the EE return registers and the caller's use of the value to recover the type and signedness.
 
 The `declared_types` column records observed declarations, including the signedness and access qualifiers present in source. `shared_headers` locates a declaration or a named EE address constant. Those columns describe the current C++98 reconstruction. An empty declaration or inventory cell means the corresponding source declaration or inventory entry was absent during this scan. References in shared headers also carry their source locations. The partial layouts for recurring byte and halfword fields are in [game_leaf_flag_layouts.hpp](../include/game_leaf_flag_layouts.hpp). Additional accessors now use the existing [fighter counter layouts](../include/game_leaf_counters_b.hpp) and [0x002CCFxx counter layout](../include/game_leaf_layouts_2d.hpp).
+
+The resource lookup table and setup constructors share the recovered field widths and offsets in [game_leaf_resource_layouts.hpp](../include/game_leaf_resource_layouts.hpp). The lookup entry stride is 0x14 bytes. The setup object stores a halfword at +0x3C and a resource key at +0x40.
+
+The overnight drafts share the effect handle at +0x04 via [game_effect_layouts.hpp](../include/game_effect_layouts.hpp) and the command owner pointer at +0x3C via [game_leaf_records_2e7.hpp](../include/game_leaf_records_2e7.hpp).
+
+The two round-16 callback views share the opaque 0x80-byte render work region at +0x90 defined in [game_leaf_wave_slice_drafts.hpp](../include/game_leaf_wave_slice_drafts.hpp).
+
+The state handlers at `0x001EC240` and `0x0020C770` share the fields through `+0xA4C` in [game_leaf_wave_slice_followup.hpp](../include/game_leaf_wave_slice_followup.hpp). Their final state words remain at the observed offsets `+0xA88` and `+0xA70`. The animation key readers at `0x002EC1E0` and `0x002F46F0` now use the existing linked-list node and key at `+0x04` in [game_leaf_layouts_2d.hpp](../include/game_leaf_layouts_2d.hpp).
+
+The three keyframe interpolation drafts at `0x002EB2C0`, `0x002EDE90`, and `0x002F3210` use the same node type and lookup declaration as `0x002DBCB0`. The signed key is at `+0x04` in the EE layout. [Shared layout](../include/game_leaf_layouts_2d.hpp)
+
+## ELF load ranges
+
+The staged `SCPS_151.19` matches the SHA-256 in [target.json](../config/target.json). Local `readelf -W -h -l -S` shows eight section headers. The only nonempty allocated section is unnamed `PROGBITS` with writable, allocated, and executable flags. The table uses inclusive endpoints.
+
+| Region | EE virtual range | ELF file range | Size |
+| --- | --- | --- | ---: |
+| File-backed portion of the first `PT_LOAD` | `0x00100000–0x003405FF` | `0x000080–0x24067F` | `0x240600` |
+| Zero-fill portion of the first `PT_LOAD` | `0x00340600–0x0038B0FF` | None | `0x4AB00` |
+
+The second `PT_LOAD` is empty at `0x0038B100`. The section headers provide no named `.data`, `.rodata`, or `.bss` intervals. The exact zero-fill interval follows from `p_filesz` and `p_memsz` and is the identifiable BSS-like region. The first segment's shared permissions leave the boundaries of initialized writable and read-only data unresolved. [Executable map](EXECUTABLE_MAP.md)
+
+## Native memory library
+
+The root CMake project builds the C++20 static library `bleach_pc_runtime`. With Visual Studio and the C++ toolset installed, configure and build for Windows x64 locally.
+
+```powershell
+cmake -S . -B build/pc-msvc -A x64
+cmake --build build/pc-msvc --config Release
+```
+
+For ClangCL with the Visual Studio generator, add `-T ClangCL` at configure time and use a separate build directory. An x64 LLVM-MinGW toolchain can use Ninja with `-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++`.
+
+CMake embeds the sorted address column of [PC_PORT_ADDRESSES.tsv](PC_PORT_ADDRESSES.tsv) in the library. `catalog_addresses()` lists the 3,805 entries, `find_symbol()` resolves a cataloged entry to its byte storage, and `map_bytes()` maps a range within a single buffer. The first ELF segment uses one contiguous buffer, including its entire zero-fill tail. Addresses outside the segment use zero-initialized sparse pages. A loader can seed the file-backed prefix by copying the `PT_LOAD` payload into `map_bytes(image_start, file_backed_size)`. The storage provides byte access. Native callbacks and device behavior require their own bindings.
+
+## Unsourced candidates over 326 instruction words
+
+The original Ghidra inventory contains 146 entries above 326 words with no C++ source on disk. Four have SDK, runtime, or middleware exclusions, leaving 142 candidates with unassigned ownership. The table uses the strict cutoff and sorts by decreasing `body_bytes`. R5900 word counts are estimates from Ghidra body sizes. Ownership, function boundaries, and link relevance depend on the evidence for each entry. The local scanner-only export reproduced all 142 table addresses and included Ghidra listings and pseudo-C for every entry. Six candidates exceed 1,500 words.
+
+| Entry | Ghidra body bytes | R5900 words |
+| --- | ---: | ---: |
+| `0x00251540` | 14440 | 3610 |
+| `0x00214AE0` | 11552 | 2888 |
+| `0x00234F30` | 9628 | 2407 |
+| `0x00127C50` | 9244 | 2311 |
+| `0x0024CB60` | 8364 | 2091 |
+| `0x002C41B0` | 6408 | 1602 |
+| `0x002182A0` | 5892 | 1473 |
+| `0x0012FE20` | 5660 | 1415 |
+| `0x001FEE40` | 5572 | 1393 |
+| `0x001F8BC0` | 5420 | 1355 |
+| `0x00286B20` | 4792 | 1198 |
+| `0x0024F580` | 4788 | 1197 |
+| `0x00119068` | 4632 | 1158 |
+| `0x001A8E80` | 4468 | 1117 |
+| `0x0013C7A0` | 4440 | 1110 |
+| `0x00146260` | 4024 | 1006 |
+| `0x00147260` | 4024 | 1006 |
+| `0x002BCD70` | 4020 | 1005 |
+| `0x001FC590` | 3988 | 997 |
+| `0x001ABD10` | 3952 | 988 |
+| `0x0026AC80` | 3904 | 976 |
+| `0x00181C90` | 3744 | 936 |
+| `0x00305B80` | 3656 | 914 |
+| `0x00203010` | 3608 | 902 |
+| `0x001FDE20` | 3468 | 867 |
+| `0x00242B60` | 3372 | 843 |
+| `0x00143FA0` | 3336 | 834 |
+| `0x00311770` | 3252 | 813 |
+| `0x001A4B70` | 3120 | 780 |
+| `0x0022A5D0` | 3076 | 769 |
+| `0x0029EF20` | 3056 | 764 |
+| `0x0021A5C0` | 3040 | 760 |
+| `0x0024A770` | 3040 | 760 |
+| `0x0012CA80` | 3020 | 755 |
+| `0x002950F0` | 3020 | 755 |
+| `0x0023FD80` | 3012 | 753 |
+| `0x00204AB0` | 2992 | 748 |
+| `0x002C6E30` | 2968 | 742 |
+| `0x003146D0` | 2948 | 737 |
+| `0x00312470` | 2880 | 720 |
+| `0x0015AF30` | 2788 | 697 |
+| `0x001BD560` | 2756 | 689 |
+| `0x00138D10` | 2752 | 688 |
+| `0x0012ABD0` | 2672 | 668 |
+| `0x0021BFC0` | 2664 | 666 |
+| `0x00240C00` | 2652 | 663 |
+| `0x001FA130` | 2628 | 657 |
+| `0x00159830` | 2608 | 652 |
+| `0x00306E40` | 2548 | 637 |
+| `0x00177A90` | 2536 | 634 |
+| `0x00132D00` | 2408 | 602 |
+| `0x00229BA0` | 2392 | 598 |
+| `0x00255570` | 2372 | 593 |
+| `0x001FB430` | 2360 | 590 |
+| `0x00227010` | 2360 | 590 |
+| `0x00219CA0` | 2328 | 582 |
+| `0x0014DA20` | 2260 | 565 |
+| `0x001DB760` | 2260 | 565 |
+| `0x001FAB80` | 2208 | 552 |
+| `0x0017D430` | 2196 | 549 |
+| `0x00117BE0` | 2176 | 544 |
+| `0x00227950` | 2172 | 543 |
+| `0x0013B6B0` | 2164 | 541 |
+| `0x001EDA90` | 2132 | 533 |
+| `0x002EFE50` | 2060 | 515 |
+| `0x0023D710` | 2032 | 508 |
+| `0x002F1900` | 2032 | 508 |
+| `0x0017ACF0` | 2024 | 506 |
+| `0x00126F10` | 2020 | 505 |
+| `0x001F83A0` | 2020 | 505 |
+| `0x0018EDD0` | 1968 | 492 |
+| `0x0027B1B0` | 1960 | 490 |
+| `0x00316420` | 1960 | 490 |
+| `0x00226610` | 1948 | 487 |
+| `0x002EF5F0` | 1940 | 485 |
+| `0x00140820` | 1924 | 481 |
+| `0x001B8610` | 1916 | 479 |
+| `0x0019CC60` | 1900 | 475 |
+| `0x00167B00` | 1852 | 463 |
+| `0x002FC010` | 1836 | 459 |
+| `0x002FF550` | 1832 | 458 |
+| `0x002AEB90` | 1828 | 457 |
+| `0x0017EDD0` | 1808 | 452 |
+| `0x0011B620` | 1788 | 447 |
+| `0x0019DBD0` | 1788 | 447 |
+| `0x001AA7E0` | 1780 | 445 |
+| `0x001B9CF0` | 1776 | 444 |
+| `0x002D9250` | 1772 | 443 |
+| `0x00141380` | 1768 | 442 |
+| `0x0025D200` | 1768 | 442 |
+| `0x001488B0` | 1764 | 441 |
+| `0x0029DEE0` | 1744 | 436 |
+| `0x0030D4F0` | 1732 | 433 |
+| `0x00160220` | 1708 | 427 |
+| `0x0011FBB8` | 1664 | 416 |
+| `0x00120250` | 1664 | 416 |
+| `0x0025D8F0` | 1664 | 416 |
+| `0x00188B70` | 1652 | 413 |
+| `0x0023E130` | 1644 | 411 |
+| `0x00186130` | 1636 | 409 |
+| `0x00316E90` | 1612 | 403 |
+| `0x002FA840` | 1608 | 402 |
+| `0x001C73B0` | 1596 | 399 |
+| `0x00199970` | 1592 | 398 |
+| `0x00228750` | 1588 | 397 |
+| `0x0030CB40` | 1588 | 397 |
+| `0x002B6600` | 1584 | 396 |
+| `0x001508C0` | 1572 | 393 |
+| `0x00169730` | 1568 | 392 |
+| `0x0013B080` | 1552 | 388 |
+| `0x00193C60` | 1552 | 388 |
+| `0x00315950` | 1532 | 383 |
+| `0x0017A6F0` | 1520 | 380 |
+| `0x00220BB0` | 1504 | 376 |
+| `0x0013AA80` | 1496 | 374 |
+| `0x002F06B0` | 1496 | 374 |
+| `0x002FD780` | 1488 | 372 |
+| `0x00145330` | 1480 | 370 |
+| `0x001339A0` | 1464 | 366 |
+| `0x001D13F0` | 1464 | 366 |
+| `0x00243B40` | 1456 | 364 |
+| `0x0017B4E0` | 1444 | 361 |
+| `0x001E0BD0` | 1428 | 357 |
+| `0x00242560` | 1424 | 356 |
+| `0x001B8080` | 1420 | 355 |
+| `0x00225650` | 1412 | 353 |
+| `0x00196C90` | 1404 | 351 |
+| `0x0013FFC0` | 1396 | 349 |
+| `0x001208E0` | 1388 | 347 |
+| `0x001C9E80` | 1372 | 343 |
+| `0x00120E60` | 1368 | 342 |
+| `0x0016B490` | 1364 | 341 |
+| `0x001A39E0` | 1360 | 340 |
+| `0x001FBD70` | 1360 | 340 |
+| `0x002A1C90` | 1352 | 338 |
+| `0x00241A40` | 1348 | 337 |
+| `0x0030B4E0` | 1336 | 334 |
+| `0x0015F060` | 1332 | 333 |
+| `0x00188320` | 1324 | 331 |
+| `0x001B72A0` | 1316 | 329 |
+| `0x0018D370` | 1308 | 327 |
+| `0x00217AE0` | 1308 | 327 |

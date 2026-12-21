@@ -4,7 +4,7 @@ extern "C" uint16_t func_00247FF0(void);
 
 extern "C" uint32_t func_002597F0(GameLeafTaskRecord* record)
 {
-    if ((record->unknown_4BD_4BE[1] & 0x40u) == 0) {
+    if ((record->flags_4BE & 0x40u) == 0) {
         return 0x0E;
     }
 

@@ -1,0 +1,50 @@
+#include "ee_integer_types.hpp"
+
+extern "C" uint32_t func_001AD700(void);
+extern "C" void* func_00137D70(uint32_t);
+extern "C" void func_00156050(void*);
+extern "C" void func_00156FA0(uint32_t, uint32_t);
+extern "C" void func_00156E90(uint32_t, uint32_t, uint32_t);
+extern "C" void* func_00151820(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_001542C0(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_00154130(void*, uint32_t);
+extern "C" void func_00153840(void*, uint32_t);
+extern "C" void func_00153830(float, void*);
+extern "C" void func_00153820(float, void*);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
+extern "C" const uint8_t global_002317E0[];
+extern "C" const uint8_t global_00231770[];
+extern "C" const uint8_t global_00231360[];
+extern "C" const uint8_t global_00231350[];
+
+struct GameLeafObject231BB0
+{
+    uint32_t resource_00;
+    uint8_t unknown_04_07[4];
+    uint32_t value_08;
+    uint8_t unknown_0C_13[8];
+    int32_t state_14;
+};
+
+extern "C" uint32_t func_00231BB0(GameLeafObject231BB0* object)
+{
+    void* resource = func_00137D70(func_001AD700());
+    func_00156050(object);
+    func_00156FA0(object->resource_00, 0);
+    func_00156E90(object->resource_00, 0, 0);
+    void* handle = func_00151820(object->resource_00, 0, 0, 1, 0, 0);
+    func_001542C0(handle, resource, 0x4E, 0, 0xC7E, 0xF);
+    func_00154130(handle, object->value_08);
+    func_00153840(handle, 1);
+    func_00153830(128.0f, handle);
+    func_00153820(128.0f, handle);
+    object->state_14 = -1;
+    func_0013F5A0(reinterpret_cast<uint32_t>(global_002317E0));
+    func_0013F5B0(reinterpret_cast<uint32_t>(global_00231770), 0xB01);
+    func_0013F590(reinterpret_cast<uint32_t>(global_00231360));
+    func_0013F570(reinterpret_cast<uint32_t>(global_00231350));
+    return 1;
+}

@@ -6,8 +6,10 @@
 // External small-data objects are resolved by the isolated linker's $gp.
 struct GameContextWide;
 struct GameContextState;
+struct ContextList;
 extern GameContextWide* volatile global_00340904;
 extern GameContextState* volatile global_00340928;
+extern ContextList* volatile global_00340920;
 extern volatile uint8_t global_0034092C;
 extern const unsigned char global_0031B910[];
 
@@ -33,7 +35,7 @@ extern const unsigned char global_0031B910[];
 #define BLEACH_GAME_MODE_0034092C \
     (global_0034092C) // mode byte at 0x0034092C, addressed through $gp
 #define BLEACH_CONTEXT_LIST_00340920 \
-    (*reinterpret_cast<ContextList* volatile*>(0x00340920u)) // context list pointer; functions 0x00238320-0x00238600
+    (global_00340920) // context list pointer; functions 0x00238320-0x00238600
 #define BLEACH_GAME_CONTEXT_00340904_RAW \
     (*reinterpret_cast<GameContextWide* volatile*>(0x00340904u)) // queue and mode context; functions 0x00234B90-0x00234DE0
 #define BLEACH_GAME_GLOBAL_003408E0 \
@@ -103,8 +105,15 @@ struct ContextListNode
     uint32_t unknown_00_03;
     ContextListNode* next; // offset 0x04
     uint32_t key; // offset 0x08
-    unsigned char unknown_0C_9E[0x93];
-    uint8_t flags_9F; // offset 0x9F; functions 0x00238320 and 0x00238400
+    uint16_t type_0C; // offset 0x0C; function 0x002386E0
+    unsigned char unknown_0E_13[6];
+    uint32_t value_14; // offset 0x14; function 0x002386E0
+    unsigned char unknown_18_27[0x10];
+    uint32_t value_28; // offset 0x28; function 0x002386E0
+    unsigned char unknown_2C_97[0x6C];
+    float value_98; // offset 0x98; function 0x00238470
+    unsigned char unknown_9C_9E[3];
+    uint8_t flags_9F; // offset 0x9F; functions 0x00238320, 0x00238390, 0x00238400 and 0x002386E0
 };
 
 struct ContextList
@@ -157,7 +166,9 @@ struct GameContextState
     GameContextFlagBits bits_131;      // readers 0x00245370 and 0x002460A0
     unsigned char unknown_132_201[0xD0];
     uint16_t value_202;       // offset 0x202, functions 0x00244F30 and 0x00244F50
-    unsigned char unknown_204_2CB[0xC8];
+    unsigned char unknown_204_263[0x60];
+    uint32_t value_264;       // offset 0x264, function 0x0023C7C0
+    unsigned char unknown_268_2CB[0x64];
     uint32_t value_2CC;       // offset 0x2CC, function 0x00244F00
 };
 
@@ -203,4 +214,12 @@ struct CoordinateState
     int32_t scaled_y;   // offset 0x10, function 0x001083D0
 };
 
+
+// Three EE words used by the release loop at function 0x00200BF0.
+struct GameLeafOwner200BF0
+{
+    uint32_t allocation_00;
+    int32_t count_04;
+    uint32_t allocation_08;
+};
 #endif

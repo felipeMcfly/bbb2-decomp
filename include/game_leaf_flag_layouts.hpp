@@ -26,6 +26,14 @@ struct GameLeafFlags26A9
     uint8_t flags_21;
 };
 
+// The setter at 0x0026A8B0 updates the low two bits at offset 0x20 while
+// preserving the upper state bits.
+struct GameLeafFlags26A8
+{
+    uint8_t unknown_00_1F[0x20];
+    uint8_t flags_20;
+};
+
 // The flag accessors at 0x0026D820-0x0026D920 use the byte at 0x1C.
 struct GameLeafFlags26D8
 {

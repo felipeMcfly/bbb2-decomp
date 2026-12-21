@@ -9,18 +9,19 @@ Current project-level progress:
 | Measure | Count |
 | --- | ---: |
 | Entries inventoried | 7,126 / 7,126 |
-| Ghidra register candidates triaged (boundaries still provisional) | 220 / 7,126 |
+| Ghidra register candidates triaged (boundaries still provisional) | 1,225 / 7,126 |
 | Boundaries validated | 928 / 7,126 |
-| Excluded from game scanning as SDK or runtime | 141 / 7,126 |
-| Assigned to a Bleach module | 291 / 7,126 |
-| Assigned to a source file | 1,444 / 7,126 |
+| Excluded from game scanning as SDK, runtime or middleware | 320 / 7,126 |
+| Assigned to a Bleach module | 292 / 7,126 |
+| Assigned to a source file | 3,475 / 7,126 |
 | decomp.me 100% results reported by contributors | 1 / 7,126 |
-| Byte matches verified in compiled objects | 619 / 7,126 |
-| Exact local CodeWarrior-compatible object matches | 619 / 1,444 |
-| Byte matches verified in isolated linked ELF pilots | 619 / 7,126 |
+| Byte matches verified in compiled objects | 796 / 7,126 |
+| Exact local CodeWarrior-compatible object matches | 796 / 2,868 |
+| Byte matches verified in isolated linked ELF pilots | 796 / 7,126 |
 | Byte matches verified in the linked game build | 0 / 7,126 |
-| Readable C++ drafts in `nonmatching/` (not a match count) | 825 |
-| Drafts with local PS2DEV/objdiff verification reports | 825 / 825 |
+| Function source files in `src/` and `nonmatching/` | 3,475 |
+| Readable C++ drafts in `nonmatching/` (not a match count) | 2,679 |
+| Drafts with local PS2DEV/objdiff verification reports | 2,679 / 2,679 |
 | Supplementary entry leads outside original export | 395 (not in denominator) |
 | Supplementary leads triaged / boundary-validated / awaiting review | 298 / 97 / 0 |
 
@@ -32,17 +33,32 @@ The supplementary leads are a local review queue for instruction runs outside th
 
 Run `python3 scripts/function_progress.py --write` from the repository root to validate the local register and regenerate this summary. The raw per-address register stays under ignored `work/`; the summary contains aggregate counts only.
 
+## Game and library coverage
+
+| Inventory group | Entries | With source | Without source | Verified exact matches |
+| --- | ---: | ---: | ---: | ---: |
+| Game candidates after library exclusions | 6,806 | 3,468 (50.96%) | 3,338 | 795 (11.68%) |
+| Game candidates without Ghidra thunks | 6,774 | 3,468 (51.20%) | 3,306 | 795 (11.74%) |
+| Boundary-validated game functions without Ghidra thunks | 842 | 829 (98.46%) | 13 | 618 (73.40%) |
+| Sony SDK | 222 | 4 (1.80%) | 218 | 1 (0.45%) |
+| Runtime | 21 | 0 (0.00%) | 21 | 0 (0.00%) |
+| Middleware | 77 | 3 (3.90%) | 74 | 0 (0.00%) |
+
+The game rows use the original inventory after removing entries tagged SDK, runtime, or middleware. The boundary-validated row counts entries whose function boundaries have been reviewed. Unassigned entries still await ownership evidence. Supplementary leads remain outside the original inventory.
+
+Source coverage requires a mapped file on disk. Exact percentages use verified object matches divided by the entries in each group. A source draft contributes only to source coverage.
+
 ## Bleach modules
 
 | Module | Entries assigned | In `src/` |
 | --- | ---: | ---: |
 | `battle` | 99 / 7,126 | 99 |
-| `character` | 149 / 7,126 | 149 |
+| `character` | 150 / 7,126 | 149 |
 | `ui` | 39 / 7,126 | 39 |
 | `sound` | 0 / 7,126 | 0 |
 | `system` | 4 / 7,126 | 4 |
 
-Of 619 promoted sources, 291 have a game module, 327 await ownership evidence, and 1 belong to SDK or runtime.
+Of 796 promoted sources, 291 have a game module, 504 await ownership evidence, and 1 belong to SDK, runtime, or middleware.
 
 See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.
 

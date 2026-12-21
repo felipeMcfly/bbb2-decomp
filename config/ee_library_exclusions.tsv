@@ -2,23 +2,38 @@ start	end_inclusive	module	evidence
 0x00100008		runtime/ee-startup	Thread and heap syscalls 0x3C and 0x3D in startup.
 0x001001C8		runtime/ee-startup	Tail veneer to the same exit routine used by the EE entry point.
 0x00100200		runtime/iop-bootstrap	EE startup loader references the disc path for LIBSD.IRX at 0x0033A140 alongside other IOP modules.
-0x00100998		sdk/libgraph	Saved listing cross-reference to library state or diagnostic at 0x0031B910.
+0x00100808	0x001009A3	sdk/libgraph	GS privileged-register reset and interrupt setup call the accessor for data following the PsII libgraph tag.
 0x00100AB0		sdk/libkernel	Canonical four-word EE syscall veneer outside the primary block, syscall 0x80.
-0x00100AC0		sdk/libgraph	Saved listing cross-reference to library state or diagnostic at 0x0033A1E8.
-0x00100E38		sdk/libgraph	Privileged GS register programming; calls the libgraph tag accessor.
-0x00100F58		sdk/libdma	Saved listing cross-reference to library state or diagnostic at 0x0033A220.
-0x00100FC8		sdk/libdma	Saved listing cross-reference to library state or diagnostic at 0x0033A220.
-0x001010B0		sdk/libdma	Saved listing cross-reference to library state or diagnostic at 0x0031B950.
-0x001010D8		sdk/libdma	Saved listing cross-reference to library state or diagnostic at 0x0031B950.
+0x00100AC0	0x00100EF3	sdk/libgraph	sceGsDefDispEnv diagnostic at 0x0033A1E8 and privileged GS display/MMIO register writes. Both bodies call the libgraph tag accessor.
+0x00100F58	0x0010138F	sdk/libdma	DMA timeout diagnostic at 0x0033A220, channel table at 0x0031B950, scratchpad alias and byte-clear helpers used by DMA, and DMAC register programming.
+0x001013E0	0x00101787	sdk/libdma	Channel-transfer wrappers call the anchored DMA sync operations and scratchpad alias helper. Final helper reads DMAC registers.
+0x001020E0	0x00103073	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00103D68	0x00106EC7	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107008	0x001071C7	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107298	0x0010751F	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x001075C8	0x001077CF	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107800	0x001078DF	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107938	0x001079DB	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107A08	0x00107A7B	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107B58	0x00107BC3	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107BE0	0x00107C8F	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00107D18	0x001082CB	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x001083D0	0x00108B3B	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
+0x00108EA8	0x00108F0F	middleware/mpeg-decoder	MPEG picture/slice diagnostics or direct internal decoder call graph in the bounded EE IPU decoder corridor. Gaps limited to zero alignment. Vendor attribution open.
 0x00108F78		sdk/libipu	Saved listing cross-reference to library state or diagnostic at 0x0031BAD0.
 0x001091C0	0x00109A5F	sdk/libkernel	138 consecutive EE syscall veneers with load v1, syscall, jr ra and nop.
 0x00109A60		sdk/libkernel	Saved listing cross-reference to library state or diagnostic at 0x0031BB50.
 0x00109BA8		sdk/libkernel	Saved listing cross-reference to library state or diagnostic at 0x0031BB50.
 0x00109C28		sdk/libkernel	Saved listing cross-reference to library state or diagnostic at 0x0031BB50.
+0x00109E30	0x00109F53	sdk/libkernel	Exact local PS2SDK _SyncDCache instruction signature, followed by its interrupt-wrapped adapter.
+0x00109F70	0x0010A093	sdk/libkernel	Exact local PS2SDK _InvalidDCache instruction signature, followed by its interrupt-wrapped adapter.
 0x0010A2E0		sdk/libkernel	References the libkernl.a diagnostic at 0x0033A780.
 0x0010B058		runtime/ee-format	Shared formatter reached through two variadic entry points.
 0x0010B648		runtime/ee-format	Variadic argument save wrapper around 0x0010B058.
 0x0010B680		runtime/ee-format	Second variadic wrapper around 0x0010B058.
+0x0010BD78	0x0010C5D7	sdk/libsif	Exact PS2SDK sceSifWriteBackDCache signature. Adjacent SIF command/RPC routines use kernel veneers, cache/DMA helpers and state at 0x0031BB70.
+0x0010C668	0x0010CD5B	sdk/libsif	SIF RPC packet submission and response helpers call the cache write-back anchor, kernel semaphore veneers and the SIF command dispatcher.
+0x0010CD88	0x0010D213	sdk/libsif	SIF command/RPC data and semaphore helpers reference shared 0x0031BB78–0x0031BC0C state and use inferred kernel service veneers.
 0x00111A90		sdk/libkernel	Canonical four-word EE syscall veneer outside the primary block, syscall 0x5A.
 0x00111AD8		sdk/libkernel	Canonical four-word EE syscall veneer outside the primary block, syscall 0x5B.
 0x00111AE8		sdk/libkernel	Canonical four-word EE syscall veneer outside the primary block, syscall 0x74.
@@ -38,23 +53,30 @@ start	end_inclusive	module	evidence
 0x00112960		sdk/libkernel	Canonical four-word EE syscall veneer outside the primary block, syscall 0x5B.
 0x00112970		sdk/ee-system	Copies the embedded EE payload and reads the system registration table.
 0x00112BD8		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
+0x00112E10	0x0011306F	sdk/libcdvd	Direct state references within the version-tag-adjacent CD/DVD state words at 0x0031D250–0x0031D29B.
 0x00113070		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x001133A8		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
+0x00113518	0x001135AF	sdk/libcdvd	Direct state references within the version-tag-adjacent CD/DVD state words at 0x0031D250–0x0031D29B.
 0x001135B0		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x00113650		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x001136C0		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x00113830		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x00113B10		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
+0x00113D08	0x00113DCB	sdk/libcdvd	Direct state references within the version-tag-adjacent CD/DVD state words at 0x0031D250–0x0031D29B.
 0x00113DD0		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
+0x00113FB0	0x0011441F	sdk/libcdvd	Direct state references within the version-tag-adjacent CD/DVD state words at 0x0031D250–0x0031D29B.
 0x00114420		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
+0x001144D8	0x0011458F	sdk/libcdvd	Direct state references within the version-tag-adjacent CD/DVD state words at 0x0031D250–0x0031D29B.
 0x00114590		sdk/libcdvd	Saved listing cross-reference to library state or diagnostic at 0x0031D250.
 0x00114688		sdk/libpad	Saved listing cross-reference to library state or diagnostic at 0x0033ACE0.
 0x001147A0		sdk/libpad	Saved listing cross-reference to library state or diagnostic at 0x0031ECC0.
 0x00114980		sdk/libpad	Saved listing cross-reference to library state or diagnostic at 0x0031ECC0.
 0x00114A00		sdk/libpad	Saved listing cross-reference to library state or diagnostic at 0x0033AD78.
 0x00115A20		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0033AE38.
+0x00115BD8	0x00115C17	sdk/libmc	Direct accesses to the memory-card state word at 0x0031ED0C following the libmc version tag.
 0x00115C18		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
 0x00115C48		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
+0x00115D00	0x00115DC3	sdk/libmc	Direct accesses to the memory-card state word at 0x0031ED0C following the libmc version tag.
 0x00115DC8		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
 0x00115EF0		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
 0x00115F28		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
@@ -73,7 +95,16 @@ start	end_inclusive	module	evidence
 0x00116EE8		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
 0x00117040		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
 0x00117110		sdk/libmc	Saved listing cross-reference to library state or diagnostic at 0x0031ED08.
+0x0011B088	0x0011B16B	runtime/c-locale	C locale name validation against the empty string and C, locale table accessor and tail-call wrappers using shared runtime state.
+0x0011BD80	0x0011BE5F	runtime/c-memory	memchr implementation with aligned packed-byte comparison and bounded byte tail.
+0x0011BE60	0x0011C16F	runtime/c-memory	Consecutive memcmp, memcpy, overlap-aware memmove and memset bodies confirmed by argument flow and aligned/byte loops.
+0x0011D258	0x0011D2B3	runtime/c-format	Variadic argument-save wrapper dispatches directly to the vfprintf body at 0x0011E020.
+0x0011D6E8	0x0011DC3B	runtime/c-string	Adjacent null-terminated comparison, copy and bounded compare/copy routines with packed-word fast paths.
 0x0011E020		runtime/c-format	vfprintf implementation references the diagnostic at 0x0033B678; exact archive unverified.
+0x00122B50	0x00122BCB	sdk/vu0-math	Consecutive VU0 cross product, distance and square root helpers. Archive identity unverified.
+0x00123DA0	0x0012430B	sdk/vu0-math	Contiguous assembly library of VU0 transforms and vector arithmetic. Reviewed LQC2/SQC2, dot products and matrix accumulator operations. Archive identity unverified.
+0x00124310	0x0012460B	sdk/vu0-math	Consecutive VU0 arithmetic, rotation composition wrappers, vector negation and matrix transform. Exact archive attribution open.
+0x00124960	0x00124A1B	sdk/vu0-math	COP2 cross product and normalization kernel and wrapper composing it with vector negation.
 0x0030FA08		sdk/libmtap	Saved listing cross-reference to library state or diagnostic at 0x0033F8E0.
 0x0030FC88		sdk/libmtap	Saved listing cross-reference to library state or diagnostic at 0x0033F950.
 0x0030FCF8		sdk/libmtap	Saved listing cross-reference to library state or diagnostic at 0x0033F970.
@@ -81,4 +112,6 @@ start	end_inclusive	module	evidence
 0x0030FDD8		sdk/libmtap	Saved listing cross-reference to library state or diagnostic at 0x0033F9B8.
 0x0030FE48		sdk/libmtap	Saved listing cross-reference to library state or diagnostic at 0x0033F9E0.
 0x0031BDD0		sdk/ee-system	Privileged COP0 TLB writes; original archive unknown.
+0x0031C480	0x0031C53F	sdk/ee-system	Reads hardware register 0xBC0003C0 and writes relocated kernel state at 0x80074700.
+0x0031C660	0x0031C913	sdk/ee-system	EE hardware IRQ status at 0x1000F000, indexed relocated kernel dispatch via 0x800747xx slots, and low kernel jump target 0x000743C8.
 0x0031CA60	0x0031D1C7	sdk/ee-system	Embedded system payloads copied by the caller at 0x00112970.

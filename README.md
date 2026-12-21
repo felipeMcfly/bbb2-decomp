@@ -8,9 +8,9 @@ The final goal is a **native PC port** of Bleach: Blade Battlers 2nd in readable
 
 The translated-image ELF before the widescreen patch has been analyzed in Ghidra 12.1.2 with the Emotion Engine Reloaded extension. The initial Ghidra export lists 7,126 function candidates. The first verified compiled-object match is [func_001B3040](src/func_001B3040.cpp). **MWCPS2 3.0.1b210 (Built 060308)** with `-O4,p -lang=c++` produces the exact 88 bytes of this function. [Evidence record](config/decompme_results.json) · [Historical scratch](https://www.decomp.me/scratch/xsqCV)
 
-The current register contains 7,126 Ghidra candidates, 928 validated boundaries and 291 module assignments. Local verification confirms 619 exact matches. All 825 drafts in `nonmatching/` have local comparison reports. The supplementary register contains 395 entries, with 97 validated boundaries and 298 triaged. See [current progress](docs/PROGRESS.md) for the per-function and full-image counts.
+The current register contains 7,126 Ghidra candidates, 928 validated boundaries and 292 module assignments. Local verification confirms 796 exact matches. All 2,400 drafts in `nonmatching/` have local comparison reports. The supplementary register contains 395 entries, with 97 validated boundaries and 298 triaged. See [current progress](docs/PROGRESS.md) for the per-function and full-image counts.
 
-The ELF comment identifies the Metrowerks CodeWarrior PS2 compiler family and is shared by several builds. The executable map records SDK and runtime anchors and the remaining archive boundary questions. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md). The target ELF's exact retail identity also remains unverified.
+The ELF comment identifies the Metrowerks CodeWarrior PS2 compiler family and is shared by several builds. The executable map records SDK, runtime, and middleware ranges and the remaining archive boundary questions. See [docs/EXECUTABLE_MAP.md](docs/EXECUTABLE_MAP.md). The target ELF's exact retail identity also remains unverified.
 
 ## Getting started
 
@@ -51,14 +51,14 @@ The remaining short drafts build through `/home/fepel/mwccps2-test/mwccps2-nativ
 
 The workflow does not invoke the original `mwccps2.exe` from `tools/mwcps2-3.0.1b210/`. See [matching workflow](docs/MATCHING_WORKFLOW.md) for GP relocation handling and report details.
 
-The offline pipeline starts with `work/ScanUncoveredLeaves.java`, which exports up to 650 unseen game candidates of 2–600 instructions. The `auto_grind.ps1` loop sends slices of up to eight candidates to the configured local Luna runner. The `run_codex_luna.ps1` adapter requires a Codex backend that performs inference locally. After the loop, `build_leaf_drafts.py` links, compares and promotes exact matches, and `function_progress.py --write` regenerates the progress report. Use `decomp-permuter` in WSL for remaining comparison gaps, then confirm each adopted result through the same build. [Offline automation and commands](docs/MATCHING_WORKFLOW.md#offline-candidate-wave)
+The offline drafting loop uses `work/ScanUncoveredLeaves.java` to queue up to 650 unsourced candidates starting at two instructions, then sends one candidate at a time to the configured local Luna runner. `auto_grind.ps1 -SomenteScanner` exports the separate review queue starting at 326 R5900 words. The `run_codex_luna.ps1` adapter requires a Codex backend that performs inference locally. After the loop, `build_leaf_drafts.py` links, compares and promotes exact matches, and `function_progress.py --write` regenerates the progress report. Use `decomp-permuter` in WSL for remaining comparison gaps, then confirm each adopted result through the same build. [Offline automation and commands](docs/MATCHING_WORKFLOW.md#offline-candidate-wave)
 
 ## Next steps
 
 Keep this checklist current as work is completed. The detailed methodology and open questions are in [docs/STARTING_PLAN.md](docs/STARTING_PLAN.md); inventory and completion definitions are in [docs/FUNCTION_INVENTORY.md](docs/FUNCTION_INVENTORY.md) and [docs/PROGRESS.md](docs/PROGRESS.md). The role-based directory plan is in [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md).
 
 1. [ ] Run `decomp-permuter` locally in batches over `nonmatching/` to improve drafts below 100%. `decomp-permuter` and `pycparser` are installed in WSL.
-2. [x] Filter the evidence-backed Sony SDK and runtime entries from the game scan. See the [executable map](docs/EXECUTABLE_MAP.md) for unresolved archive boundaries.
+2. [x] Filter the evidence-backed Sony SDK, runtime, and middleware entries from the game scan. See the [executable map](docs/EXECUTABLE_MAP.md) for unresolved archive boundaries.
 3. [x] Consolidate the EE integer types and the recovered `0x00340978` record fields in `include/`. The executable map records the field evidence.
 4. [ ] Resolve fixed EE addresses and provisional globals into native state, typed callbacks, and owned data. [PC port address map](docs/PC_PORT.md)
 5. [ ] Extract and type static `.data`, `.rodata`, and vtables after their ranges and references are delimited.

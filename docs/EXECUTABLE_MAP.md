@@ -157,7 +157,33 @@ These type and offset descriptions are provisional and recorded in [`ee_leaf_typ
 - The EE startup body at `0x00100200` references the `LIBSD.IRX` disc path at `0x0033A140` while loading the IOP modules. This supports an IOP bootstrap exclusion. The EE executable has no identified Sony `libsd` archive extent.
 - The variadic wrappers at `0x0010B648` and `0x0010B680` call the formatter at `0x0010B058`. The `vfprintf` diagnostic at `0x0033B678` is referenced at `0x0011E7AC` by the body at `0x0011E020`. These routines have runtime exclusions. Exact MSL archive membership and C++ support boundaries still need matching archive members or equivalent signatures.
 
-The gaps between the SDK and runtime anchors remain open. The scanner limits the next wave to the existing `0x001E0000–0x0031D000` window and skips known library/runtime entries, syscall instructions, and copied system code.
+### Expanded offline library ranges
+
+The interval manifest now includes 161 additional original Ghidra entries across the families below. The review used contiguous Ghidra listings, delay slots, cross-references and canonical bytes. Archive names are used where an identifying tag, diagnostic, or matching local library symbol supports them.
+
+| Canonical range | Evidence |
+| --- | --- |
+| `0x00100808–0x001009A3`, `0x00100AC0–0x00100EF3` | GS setup and register programming call the accessor for the data following `PsIIlibgraph2500`. The display environment routine references the `sceGsDefDispEnv` diagnostic. |
+| `0x00100F58–0x0010138F`, `0x001013E0–0x00101787` | DMA sync timeout diagnostic, channel table, scratchpad alias conversion, and DMAC setup and transfer wrappers. |
+| `0x00109E30–0x00109F53`, `0x00109F70–0x0010A093` | Exact `_SyncDCache` and `_InvalidDCache` instruction signatures from the installed PS2SDK `libkernel.a`, followed by interrupt-wrapped adapters that call the matched routines. |
+| `0x0010BD78–0x0010C5D7`, `0x0010C668–0x0010CD5B`, `0x0010CD88–0x0010D213` | SIF command/RPC routines. Exact `sceSifWriteBackDCache` instruction signature, kernel semaphore veneers, DMA dispatch and shared state at `0x0031BB70–0x0031BC0C`. |
+| Seven spans in the CD/DVD and memory-card clusters | Direct references to the tag-adjacent CD/DVD words at `0x0031D250–0x0031D29B` and the memory-card state at `0x0031ED0C` establish 14 more entries. |
+| `0x0011BE60–0x0011C16F`, `0x0011D258–0x0011D2B3` | C memory runtime routines equivalent to `memcmp`, `memcpy`, `memmove`, and `memset`, plus a variadic wrapper calling the existing `vfprintf` anchor. The exact MSL archive attribution and the C++ runtime extent remain open. |
+| `0x00122B50–0x00122BCB`, `0x00123DA0–0x0012430B` | VU0 math code implementing cross product, distance, square root, vector operations and matrix transforms. The call interfaces and COP2 operations support the shared VU0 math classification. Exact Sony `libvu0` archive attribution remains open. |
+| 13 spans within `0x001020E0–0x00108F0F` | MPEG decoder diagnostics identify the picture, slice and macroblock routines. The bounded direct-call graph ties decoder helpers to that code and the IPU interface. The manifest covers 77 registered entries, with separately mapped system-buffer accessors and unexplained gaps outside these spans. |
+| `0x0031C480–0x0031C53F`, `0x0031C660–0x0031C913` | Hardware reads at `0xBC0003C0`, EE interrupt status at `0x1000F000`, and relocated kernel dispatch at `0x800747xx`. |
+
+The MPEG spans establish decoder middleware behavior. The ELF string and cross-reference review yielded no identifying Sofdec or ADX anchor. CRI ownership and any separate ADX range remain unresolved. The exclusion manifest records the current evidence and exact endpoints. The scanner applies all three module prefixes and rejects bodies overlapping any exclusion interval.
+
+### Follow-up on VU0, runtime and CRI
+
+| Additional exclusion | Evidence from `SCPS_151.19` |
+| --- | --- |
+| `0x00124310–0x0012460B`, `0x00124960–0x00124A1B` | VU0 vector arithmetic and matrix composition. Transform wrappers call the shared kernels at `0x00122CA8`, `0x00122EB8`, `0x00122FD8` and `0x00124200`. The second range uses COP2 cross-product operations and a wrapper calling the same kernel twice. |
+| `0x0011B088–0x0011B16B` | C locale validation, locale table accessor, and wrappers using the default runtime state. |
+| `0x0011BD80–0x0011BE5F`, `0x0011D6E8–0x0011DC3B` | C memory and string primitives. The first scans bounded bytes for a repeated byte value. The second uses null-terminated comparison and copy loops, with count checks in the bounded variants. |
+
+These intervals follow the observed library behavior and function extents. Comparisons against the installed PS2SDK, `libstdc++`, and `libsupc++` signatures supplied no additional archive-level matches for VU0 or C++ runtime. The case-insensitive ASCII and wide-string review found no CRI, Sofdec or ADX identifier that establishes ownership. The MPEG decoder remains excluded on its own evidence. Exact `libvu0`, MSL/C++ and CRI archive attribution remains open.
 
 ### Partial GP record at `0x00340978`
 

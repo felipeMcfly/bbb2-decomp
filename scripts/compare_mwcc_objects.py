@@ -11,6 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from function_progress import read_inventory_tsv
 from setup_elf import ROOT, TARGET_CONFIG, WORK_ELF
 from verify_linked_function import linked_code, relocatable_code
 
@@ -99,10 +100,7 @@ def objdiff_diagnostics(report: Path, symbol: str, target_size: int) -> dict[str
 
 def update_inventory(promoted: set[str]) -> None:
     path = ROOT / "work" / "function_inventory.tsv"
-    with path.open(newline="", encoding="utf-8-sig") as stream:
-        reader = csv.DictReader(stream, delimiter="\t")
-        fields = reader.fieldnames
-        rows = list(reader)
+    fields, rows = read_inventory_tsv(path)
     if not fields or "source_file" not in fields:
         raise ValueError("function inventory has no source_file field")
     found = set()

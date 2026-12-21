@@ -7,7 +7,10 @@
 // at offset 0 and records begin at 0x10 with a 0x28-byte stride.
 struct GameLeafRecord30C270
 {
-    uint8_t unknown_00_27[0x28];
+    uint8_t unknown_00_1F[0x20];
+    uint16_t value_20;
+    uint16_t value_22;
+    uint8_t unknown_24_27[4];
 };
 
 struct GameLeafTable30C270

@@ -5,7 +5,7 @@
 
 // EE small-data globals shared by the context setters and state checks.
 // Keep the observed access widths until native state ownership is recovered.
-extern volatile uint32_t global_003402E0;
+extern "C" volatile uint32_t global_003402E0;
 extern volatile uint32_t global_00340924;
 extern volatile uint32_t global_00340938;
 extern volatile uint32_t global_0034093C;
