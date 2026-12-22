@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_00125378(uint64_t);
-extern "C" uint64_t func_0012E9D0(uint64_t*, uint64_t);
+extern "C" uint64_t func_0012E9D0(uint64_t*, uint64_t, uint32_t);
 extern "C" uint64_t func_0012E970(uint64_t);
 extern "C" uint64_t func_00135DD0(uint64_t);
 extern "C" uint64_t func_00136610(uint64_t, int32_t);
@@ -20,7 +20,7 @@ extern "C" uint64_t* func_00308F00(uint64_t* output, int32_t x, int32_t y,
         return output;
     }
 
-    uint64_t image = func_00135DD0(func_0012E970(func_0012E9D0(output, texture)));
+    uint64_t image = func_00135DD0(func_0012E970(func_0012E9D0(output, texture, texture_info[0])));
     if (static_cast<int8_t>(texture_info[14]) == 2) {
         image = func_00136610(image, 0x42);
     } else if (static_cast<int8_t>(texture_info[14]) == 1) {

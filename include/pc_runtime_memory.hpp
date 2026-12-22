@@ -14,9 +14,15 @@ namespace bleach::pc {
 using EeAddress = ee_address_t;
 static_assert(sizeof(EeAddress) == 4);
 
+// Opaque host code address. Cast to the target's verified native signature
+// before calling. Lifted EE blocks use fallback::Block and its register state.
+using EeCodePointer = void (*)();
+extern "C" [[nodiscard]] EeCodePointer bleach_pc_resolve_native(EeAddress address) noexcept;
+
 inline constexpr EeAddress image_start = 0x00100000;
 inline constexpr EeAddress zero_fill_start = 0x00340600;
-inline constexpr EeAddress image_end = 0x0038B100; // Exclusive.
+inline constexpr EeAddress image_end = 0x0038B100; // Exclusive ELF image bound.
+inline constexpr EeAddress ram_end = 0x02000000; // Exclusive EE RAM bound.
 inline constexpr std::size_t file_backed_size = zero_fill_start - image_start;
 inline constexpr std::size_t zero_fill_size = image_end - zero_fill_start;
 
@@ -27,13 +33,16 @@ inline constexpr std::size_t zero_fill_size = image_end - zero_fill_start;
 [[nodiscard]] std::byte* find_symbol(EeAddress address) noexcept;
 
 // Returns an empty span for a zero size or a request outside a single buffer.
-// The image buffer includes the full zero-fill tail.
+// EE RAM is contiguous. Cataloged addresses outside RAM use sparse pages.
 [[nodiscard]] std::span<std::byte> map_bytes(EeAddress address, std::size_t size) noexcept;
 
-// Loads the portions of a little-endian MIPS ELF32 executable's PT_LOAD
-// ranges at or above 0x00300000 into the image, including their zero-fill tails.
-// Returns false for invalid input, I/O failure, or no loadable data in that
-// range, leaving the image intact. Call before other threads access the image.
+// True when mapped EE RAM can also be accessed through raw EE addresses.
+[[nodiscard]] bool has_fixed_ee_mapping() noexcept;
+
+// Loads the nonempty PT_LOAD ranges of a little-endian MIPS ELF32 executable
+// into EE RAM and clears their zero-fill tails. Returns false for invalid
+// input, I/O or mapping failure, or an ELF with no loadable segments, leaving
+// RAM intact. Call before other threads access RAM.
 [[nodiscard]] bool load_elf32_data(const std::filesystem::path& path);
 
 // Reverse map_bytes for pointers into runtime-owned storage. Null encodes as
@@ -52,6 +61,16 @@ template <typename T>
 // The EE address of a statically identified symbol is independent of the host
 // link address. The EE build still lets its linker resolve the original symbol.
 #define BLEACH_EE_SYMBOL_ADDRESS(pointer, address) (static_cast<ee_address_t>(address))
+// Native references contain an EE host pointer. Legacy declarations without
+// these macros name the fixed EE address directly in the MinGW link.
+#ifdef __MINGW32__
+#define BLEACH_PC_GLOBAL_LABEL(address) __asm__("bleach_pc_global_" #address)
+#else
+#define BLEACH_PC_GLOBAL_LABEL(address)
+#endif
+#define BLEACH_EE_GLOBAL(type, address) type& global_##address BLEACH_PC_GLOBAL_LABEL(address)
+#define BLEACH_EE_GLOBAL_ARRAY(type, address) type (&global_##address)[] BLEACH_PC_GLOBAL_LABEL(address)
+#define BLEACH_EE_GLOBAL_EXTERN extern "C"
 #else
 namespace bleach {
 namespace pc {
@@ -71,6 +90,9 @@ inline T* ee_data_pointer(ee_address_t address)
 } // namespace bleach
 
 #define BLEACH_EE_SYMBOL_ADDRESS(pointer, address) (reinterpret_cast<ee_address_t>(pointer))
+#define BLEACH_EE_GLOBAL(type, address) type global_##address
+#define BLEACH_EE_GLOBAL_ARRAY(type, address) type global_##address[]
+#define BLEACH_EE_GLOBAL_EXTERN extern
 #endif
 
 #endif

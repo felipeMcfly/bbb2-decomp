@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from function_progress import read_inventory_tsv
+from function_progress import load_supplement, read_inventory_tsv
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,7 +82,10 @@ def organize() -> None:
     if len(by_entry) != len(rows):
         raise ValueError("Duplicate EE entry in function inventory")
 
+    supplement = ROOT / "work/provisional_function_entries.tsv"
+    supplemental_rows = load_supplement(supplement, {f"0x{entry:08x}" for entry in by_entry})
     inferred = infer_modules({entry: row["module"].strip() for entry, row in by_entry.items()})
+    by_entry.update((int(row["entry"], 16), row) for row in supplemental_rows)
     blocked = {
         line for line in (ROOT / "config/pc_abi_pending.txt").read_text(encoding="utf-8").splitlines()
         if SOURCE_NAME.fullmatch(line)
@@ -91,7 +94,7 @@ def organize() -> None:
     views = {}
     exceptions = []
     seen = set()
-    for row in rows:
+    for row in by_entry.values():
         for field in PC_FIELDS:
             row[field] = ""
 
@@ -107,9 +110,9 @@ def organize() -> None:
             if row is None:
                 raise ValueError(f"{source} has no EE inventory entry")
             canonical = source.relative_to(ROOT).as_posix()
-            if row["source_file"] and row["source_file"] != canonical:
-                if (ROOT / row["source_file"]).exists():
-                    raise ValueError(f"{source} conflicts with {row['source_file']}")
+            previous_source = row.get("source_file")
+            if previous_source and previous_source != canonical and (ROOT / previous_source).exists():
+                raise ValueError(f"{source} conflicts with {previous_source}")
             owner = row["module"].strip()
             folder = module_folder(owner)
             if entry in inferred:
@@ -157,6 +160,14 @@ def organize() -> None:
     writer.writeheader()
     writer.writerows(rows)
     write_text(inventory, output.getvalue())
+    if supplement.is_file() and any(row.get("source_file") or row["pc_source"] for row in supplemental_rows):
+        supplement_fields, _ = read_inventory_tsv(supplement)
+        output = StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=list(dict.fromkeys(supplement_fields + ["source_file", *PC_FIELDS])),
+                                delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(supplemental_rows)
+        write_text(supplement, output.getvalue())
     print(f"Organized {len(views):,} sources ({len(blocked):,} pending native EE ABI changes).")
 
 

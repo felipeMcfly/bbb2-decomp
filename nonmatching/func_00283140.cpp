@@ -1,9 +1,10 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_leaf_types.hpp"
 
 extern "C" unsigned char* func_001A09C0(void);
 extern "C" int32_t func_001A0C40(void);
 extern "C" int32_t func_001A0C70(void);
-extern "C" volatile uint8_t global_00389C90[];
+extern "C" BLEACH_EE_GLOBAL_ARRAY(uint8_t, 00389C90);
 
 static inline void or_state_byte(uint32_t offset, uint8_t mask)
 {

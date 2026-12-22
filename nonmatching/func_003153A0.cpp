@@ -1,16 +1,17 @@
 #include "ee_vu0_types.hpp"
 #include "game_leaf_wave_slice_candidates.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" {
-extern uint8_t* global_00340A90;
-extern uint32_t global_00340A8C;
+extern BLEACH_EE_GLOBAL(volatile uint32_t, 00340A90);
+extern BLEACH_EE_GLOBAL(volatile uint32_t, 00340A8C);
 uint32_t func_001A14C0();
 int32_t func_001A1410(void*, uint32_t);
 }
 
 extern "C" int32_t func_003153A0()
 {
-    GameLeafChecksumBlock3153A0* block = reinterpret_cast<GameLeafChecksumBlock3153A0*>(global_00340A90);
+    auto* block = bleach::pc::ee_data_pointer<GameLeafChecksumBlock3153A0>(global_00340A90);
     const uint32_t size = global_00340A8C;
     if (block->data_size_08 != size || block->revision_0C != func_001A14C0())
         return -1;

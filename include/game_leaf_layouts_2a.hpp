@@ -3,6 +3,16 @@
 
 #include "ee_vu0_types.hpp"
 
+// Four halfwords read by function 0x0012A970. Their offsets and signed
+// widths follow its exported INS listing; meanings remain provisional.
+struct GameLeafRect2A970
+{
+    int16_t value_00;
+    int16_t value_02;
+    int16_t value_04;
+    int16_t value_06;
+};
+
 // Object initialized by function 0x002A9A60. Vector and subobject offsets
 // follow the exported INS listing; field meanings remain provisional.
 struct GameLeafObject2A9A60

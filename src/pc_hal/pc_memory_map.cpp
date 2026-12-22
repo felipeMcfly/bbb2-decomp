@@ -9,6 +9,12 @@
 #include <utility>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace bleach::pc {
 namespace {
 
@@ -23,9 +29,9 @@ constexpr EeAddress page_base(EeAddress address) noexcept
     return address & ~(page_size - 1);
 }
 
-constexpr bool in_image(EeAddress address) noexcept
+constexpr bool in_ram(EeAddress address) noexcept
 {
-    return address >= image_start && address < image_end;
+    return address >= image_start && address < ram_end;
 }
 
 // Count and index the distinct sparse pages in the sorted catalog.
@@ -34,7 +40,7 @@ constexpr auto sparse_pages() noexcept
     std::array<EeAddress, std::size(addresses)> pages{};
     std::size_t count = 0;
     for (EeAddress address : addresses) {
-        if (in_image(address)) {
+        if (in_ram(address)) {
             continue;
         }
         const auto base = page_base(address);
@@ -51,10 +57,35 @@ struct alignas(page_size) Page {
     std::array<std::byte, page_size> bytes;
 };
 
-alignas(page_size) constinit std::array<std::byte, image_end - image_start> image{};
-constinit std::array<Page, sparse_index.second> outside_image{};
+constinit std::array<Page, sparse_index.second> outside_ram{};
 
-constexpr EeAddress elf_data_start = 0x00300000;
+std::span<std::byte> ee_ram() noexcept
+{
+    constexpr auto size = ram_end - image_start;
+#ifdef _WIN32
+    // Both raw EE pointers and the translated API must see the same writes.
+    // Keep the allocation alive for the lifetime of the linked EE globals.
+    static auto* const ram = [] {
+        auto* const requested = reinterpret_cast<void*>(static_cast<uintptr_t>(image_start));
+        auto* base = VirtualAlloc(requested, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        if (base == requested) {
+            return static_cast<std::byte*>(base);
+        }
+        if (base != nullptr) {
+            VirtualFree(base, 0, MEM_RELEASE);
+        }
+        return static_cast<std::byte*>(
+            VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+    }();
+    if (ram == nullptr) {
+        return {};
+    }
+#else
+    alignas(page_size) static std::byte ram[size]{};
+#endif
+    return {ram, size};
+}
+
 constexpr std::size_t elf_header_size = 52;
 constexpr std::size_t program_header_size = 32;
 constexpr std::uint32_t pt_load = 1;
@@ -94,11 +125,12 @@ std::span<std::byte> map_bytes(EeAddress address, std::size_t size) noexcept
     if (size == 0) {
         return {};
     }
-    if (in_image(address)) {
-        if (size > image_end - address) {
+    if (in_ram(address)) {
+        const auto ram = ee_ram();
+        if (ram.empty() || size > ram_end - address) {
             return {};
         }
-        return {image.data() + (address - image_start), size};
+        return ram.subspan(address - image_start, size);
     }
 
     const auto base = page_base(address);
@@ -106,17 +138,17 @@ std::span<std::byte> map_bytes(EeAddress address, std::size_t size) noexcept
     if (size > page_size - offset) {
         return {};
     }
-    // A sparse page could share the boundary with the image. Keep the
-    // two buffers disjoint even if a future catalog introduces that page.
-    if (address < image_start && size > image_start - address) {
-        return {};
-    }
-    for (std::size_t index = 0; index < outside_image.size(); ++index) {
+    for (std::size_t index = 0; index < outside_ram.size(); ++index) {
         if (sparse_index.first[index] == base) {
-            return {outside_image[index].bytes.data() + offset, size};
+            return {outside_ram[index].bytes.data() + offset, size};
         }
     }
     return {};
+}
+
+bool has_fixed_ee_mapping() noexcept
+{
+    return reinterpret_cast<uintptr_t>(ee_ram().data()) == image_start;
 }
 
 bool load_elf32_data(const std::filesystem::path& path)
@@ -154,7 +186,7 @@ bool load_elf32_data(const std::filesystem::path& path)
     }
 
     std::vector<ElfDataSegment> segments;
-    std::uint64_t previous_end = elf_data_start;
+    std::uint64_t previous_end = image_start;
     for (std::uint32_t index = 0; index < count; ++index) {
         std::array<unsigned char, program_header_size> entry{};
         const auto entry_offset = static_cast<std::streamoff>(table_offset + index * program_header_size);
@@ -177,37 +209,40 @@ bool load_elf32_data(const std::filesystem::path& path)
                               offset % alignment != address % alignment))) {
             return false;
         }
-        if (memory_bytes == 0 || end <= elf_data_start) {
+        if (memory_bytes == 0) {
             continue;
         }
 
-        // A single PT_LOAD can include bytes on both sides of the data boundary.
-        const auto start = std::max<std::uint64_t>(address, elf_data_start);
-        if (start < previous_end || end > image_end) {
+        if (address < previous_end || end > ram_end) {
             return false;
         }
         previous_end = end;
-        auto destination = map_bytes(static_cast<EeAddress>(start), static_cast<std::size_t>(end - start));
+        auto destination = map_bytes(static_cast<EeAddress>(address),
+                                     static_cast<std::size_t>(memory_bytes));
         if (destination.empty()) {
             return false;
         }
 
-        const auto skip = start - address;
-        const auto payload_size = file_bytes - std::min(skip, file_bytes);
-        std::vector<std::byte> payload(static_cast<std::size_t>(payload_size));
-        if (!payload.empty() && !read_at(static_cast<std::streamoff>(offset + skip), std::span{payload})) {
+        std::vector<std::byte> payload(static_cast<std::size_t>(file_bytes));
+        if (!payload.empty() && !read_at(static_cast<std::streamoff>(offset), std::span{payload})) {
             return false;
         }
         segments.push_back({destination, std::move(payload)});
     }
 
+    if (segments.empty()) {
+        return false;
+    }
+
     // Commit only after all headers and payloads have been read successfully.
+    const auto zero_fill = map_bytes(zero_fill_start, zero_fill_size);
+    std::fill(zero_fill.begin(), zero_fill.end(), std::byte{});
     for (auto& segment : segments) {
         const auto tail = std::copy(segment.file_bytes.begin(), segment.file_bytes.end(),
                                     segment.destination.begin());
         std::fill(tail, segment.destination.end(), std::byte{});
     }
-    return !segments.empty();
+    return true;
 }
 
 std::optional<EeAddress> try_ee_address(const volatile void* pointer) noexcept
@@ -216,16 +251,17 @@ std::optional<EeAddress> try_ee_address(const volatile void* pointer) noexcept
         return EeAddress{0};
     }
     const auto native = reinterpret_cast<uintptr_t>(pointer);
-    const auto image_base = reinterpret_cast<uintptr_t>(image.data());
-    if (native >= image_base && native - image_base < image.size()) {
-        return image_start + static_cast<EeAddress>(native - image_base);
+    const auto ram = ee_ram();
+    const auto ram_base = reinterpret_cast<uintptr_t>(ram.data());
+    if (native >= ram_base && native - ram_base < ram.size()) {
+        return image_start + static_cast<EeAddress>(native - ram_base);
     }
 
-    for (std::size_t index = 0; index < outside_image.size(); ++index) {
-        const auto base = reinterpret_cast<uintptr_t>(outside_image[index].bytes.data());
+    for (std::size_t index = 0; index < outside_ram.size(); ++index) {
+        const auto base = reinterpret_cast<uintptr_t>(outside_ram[index].bytes.data());
         if (native >= base && native - base < page_size) {
             const auto address = sparse_index.first[index] + static_cast<EeAddress>(native - base);
-            if (!in_image(address) && address != 0) {
+            if (!in_ram(address) && address != 0) {
                 return address;
             }
         }

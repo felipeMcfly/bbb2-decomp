@@ -1,11 +1,11 @@
 #include "ee_integer_types.hpp"
 #include "ee_vu0_types.hpp"
 
-extern "C" void* func_00135DD0();
-extern "C" void* func_00136610(void* allocator, uint32_t size);
-extern "C" void* func_001365E0(void* allocator, uint32_t size);
-extern "C" const sceVu0FMATRIX* func_00125388(uint32_t first, uint32_t second);
-extern "C" void func_00135D90(void* destination);
+extern "C" int32_t func_00135DD0(int32_t);
+extern "C" uint64_t* func_00136610(uint64_t*, uint64_t);
+extern "C" uint64_t* func_001365E0(uint64_t*, uint64_t);
+extern "C" int32_t func_00125388(int32_t, int32_t);
+extern "C" uint32_t func_00135D90(uint32_t);
 
 extern "C" uint64_t* func_003069D0(void* context, int16_t x, int16_t y,
                                     int16_t width, int16_t height,
@@ -14,10 +14,13 @@ extern "C" uint64_t* func_003069D0(void* context, int16_t x, int16_t y,
                                     uint8_t color_b, uint8_t color_a,
                                     uint32_t source_a, uint32_t source_b)
 {
-    void* allocator = func_00135DD0();
+    const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(context));
+    const uint32_t cursor = func_00135DD0(static_cast<int32_t>(begin));
+    auto* allocator = reinterpret_cast<uint64_t*>(static_cast<uintptr_t>(cursor));
     allocator = func_00136610(allocator, 0x44);
     uint8_t* packet = (uint8_t*)func_001365E0(allocator, 0x317FD);
-    const sceVu0FMATRIX* matrix = func_00125388(source_a, source_b);
+    const uint32_t matrix_address = func_00125388(static_cast<int32_t>(source_a), static_cast<int32_t>(source_b));
+    const auto* matrix = reinterpret_cast<const sceVu0FMATRIX*>(static_cast<uintptr_t>(matrix_address));
     int row;
     for (row = 0; row < 4; ++row) {
         int column;
@@ -58,6 +61,6 @@ extern "C" uint64_t* func_003069D0(void* context, int16_t x, int16_t y,
     *(uint16_t*)(packet + 0x88) = (uint16_t)(x + width * 16 - 0x8000);
     *(uint16_t*)(packet + 0x8A) = (uint16_t)(y + height * 16 - 0x8000);
     *(uint32_t*)(packet + 0x8C) = 0x7FFFFFFF;
-    func_00135D90(packet + 0x90);
+    func_00135D90(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(packet + 0x90)));
     return (uint64_t*)(packet + 0x90);
 }

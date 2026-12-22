@@ -1,7 +1,8 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 
 extern "C" volatile uint16_t global_00340A20;
-extern "C" volatile uint16_t global_00340A24;
+extern "C" BLEACH_EE_GLOBAL(volatile uint16_t, 00340A24);
 
 extern "C" uint32_t func_002EA360(void)
 {

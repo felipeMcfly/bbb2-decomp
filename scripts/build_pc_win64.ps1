@@ -40,9 +40,9 @@ if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed with exit code $LASTEXITCODE."
 }
 
-& $cmake --build $buildDir --target pc_app
+& $cmake --build $buildDir --target bleach_pc_modules pc_app
 if ($LASTEXITCODE -ne 0) {
-    throw "pc_app build failed with exit code $LASTEXITCODE."
+    throw "Windows x64 build failed with exit code $LASTEXITCODE."
 }
 
 if (-not $ElfPath) {

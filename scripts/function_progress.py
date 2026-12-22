@@ -194,11 +194,12 @@ def count_decompme_matches(path: Path, rows: list[dict[str, str]]) -> tuple[int,
     return len(seen), verified_objects, verified_isolated_links
 
 
-def count_local_exact_drafts() -> set[str]:
+def count_local_exact_drafts(skip_stale: bool = False) -> tuple[set[str], list[str]]:
     """Return leaf sources whose isolated linked code equals the canonical bytes."""
     target = json.loads((ROOT / "config" / "target.json").read_text(encoding="utf-8"))
     target_sha256 = target["sha256"].lower()
     matched = set()
+    stale = []
     report_root = ROOT / "work" / "objdiff" / "leaf-drafts"
     sources = sorted((ROOT / "nonmatching").glob("func_*.cpp")) + sorted((ROOT / "src").glob("func_*.cpp"))
     for source in sources:
@@ -213,6 +214,9 @@ def count_local_exact_drafts() -> set[str]:
         if not report.get("exact_original_bytes") or report.get("objdiff_percent") != 100.0:
             continue
         if report.get("source_sha256", "").lower() != hashlib.sha256(source.read_bytes()).hexdigest():
+            if skip_stale:
+                stale.append(source.stem)
+                continue
             raise ValueError(f"leaf verification is stale for its source: {source.name}")
         address = int(report["entry"], 16)
         length = int(report["target_bytes"])
@@ -224,7 +228,7 @@ def count_local_exact_drafts() -> set[str]:
                 or hashlib.sha256(actual).hexdigest() != report.get("linked_function_sha256")):
             raise ValueError(f"exact leaf report failed isolated byte verification: {source.name}")
         matched.add(report["entry"].lower())
-    return matched
+    return matched, stale
 
 
 def count_local_mwcc_object_matches(rows: list[dict[str, str]]) -> set[str]:
@@ -299,7 +303,7 @@ def count_local_mwcc_object_matches(rows: list[dict[str, str]]) -> set[str]:
 def render(
     rows: list[dict[str, str]], supplement_rows: list[dict[str, str]],
     reported_matches: int, verified_objects: set[str], verified_isolated_links: int,
-    mwcc_object_matches: int,
+    mwcc_object_matches: int, stale_leaf_reports: int,
 ) -> str:
     review_states = Counter(row["review_state"] for row in rows)
     library_rows = [row for row in rows if row["module"].strip().startswith(LIBRARY_PREFIXES)]
@@ -325,10 +329,11 @@ def render(
         for source in draft_sources
     )
 
-    native_modules = Counter((row["pc_module"], row["pc_build_state"]) for row in rows
+    native_modules = Counter((row["pc_module"], row["pc_build_state"]) for row in (*rows, *supplement_rows)
                              if row.get("pc_module"))
     native_triage = Counter(row["pc_large_disposition"] for row in rows
                             if row.get("pc_large_disposition"))
+    sourced_triage = sum(bool(row.get("pc_large_disposition") and row["source_file"]) for row in rows)
     native_report = []
     if native_modules:
         native_report.extend([
@@ -348,7 +353,9 @@ def render(
         ])
     if native_triage:
         native_report.extend([
-            f"Large-candidate PC triage covers {sum(native_triage.values()):,} entries. {native_triage['hal_runtime']:,} are queued for runtime/HAL review and {native_triage['engine_review']:,} for engine review. See [per-entry evidence](PC_PORT.md#unsourced-candidates-over-326-instruction-words).",
+            f"The large-candidate PC triage recorded {sum(native_triage.values()):,} entries. "
+            f"It assigned {native_triage['hal_runtime']:,} to runtime/HAL review and {native_triage['engine_review']:,} to engine review. "
+            f"{sourced_triage:,} of these entries now have a source file. See [per-entry evidence](PC_PORT.md#unsourced-candidates-over-326-instruction-words).",
             "",
         ])
 
@@ -388,15 +395,20 @@ def render(
         f"| Readable C++ drafts in `nonmatching/` (not a match count) | {len(draft_sources):,} |",
         f"| Drafts with local PS2DEV/objdiff verification reports | {draft_comparisons:,} / {len(draft_sources):,} |",
         f"| Supplementary entry leads outside original export | {len(supplement_rows):,} (not in denominator) |",
+        f"| Supplementary leads with source | {sum(bool(row.get('source_file') and (ROOT / row['source_file']).is_file()) for row in supplement_rows):,} / {len(supplement_rows):,} |",
         f"| Supplementary leads triaged / boundary-validated / awaiting review | {supplement_states['triaged_candidate']:,} / {supplement_states['boundary_validated']:,} / {supplement_states['unreviewed']:,} |",
         "",
         f"The {candidate_count:,} entries remain in the original candidate register. Compiled-object and isolated-link counts require exact bytes from the canonical ELF. Game-build completion requires a comparison from the linked game executable.",
         "",
         "Compiled-object totals combine validated contributor objects, exact locally linked drafts, and exact saved CodeWarrior-compatible objects. The local object importer rechecks target/source/object/comparison-input fingerprints and, when present, the isolated linked ELF bytes. Isolated-link totals include only independently checked links; full-game verification remains a separate measure.",
         "",
-        "The supplementary leads are a local review queue for instruction runs outside the original Ghidra function-body union. They remain candidates and are excluded from the 7,126-entry baseline until an auditable reconciliation adds them.",
+        *([f"Excluded {stale_leaf_reports:,} historical exact leaf reports with stale source fingerprints.", ""]
+          if stale_leaf_reports else []),
+        "Supplementary leads record entry points absent from the original Ghidra export. They remain candidates and are excluded from the 7,126-entry baseline until an auditable reconciliation adds them.",
         "",
-        "Run `python3 scripts/function_progress.py --write` from the repository root to validate the local register and regenerate this summary. The raw per-address register stays under ignored `work/`; the summary contains aggregate counts only.",
+        f"Run `python3 scripts/function_progress.py --write{' --skip-stale-leaf-reports' if stale_leaf_reports else ''}` "
+        "from the repository root to validate the local register and regenerate this summary. "
+        "The raw per-address register stays under ignored `work/`. The summary contains aggregate counts only.",
         "",
         "## Game and library coverage",
         "",
@@ -420,8 +432,8 @@ def render(
         *(f"| `{module}` | {modules[module]:,} / {len(rows):,} | {promoted_module_counts[module]:,} |"
           for module in game_modules),
         "",
-        f"Of {len(promoted_rows):,} promoted sources, {categorized_promoted:,} have a game module, "
-        f"{unresolved_promoted:,} await ownership evidence, and {excluded_promoted:,} belong to SDK, runtime, or middleware.",
+        f"Of {len(promoted_rows):,} sources in `src/`, {categorized_promoted:,} have a game module, "
+        f"{unresolved_promoted:,} await ownership evidence, and {excluded_promoted:,} fall under SDK, runtime, or middleware.",
         "",
         "See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.",
         "",
@@ -468,6 +480,8 @@ def main() -> int:
     parser.add_argument("--decompme-results", type=Path, default=DEFAULT_DECOMPME)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--write", action="store_true", help="write the generated report")
+    parser.add_argument("--skip-stale-leaf-reports", action="store_true",
+                        help="exclude historical exact leaf reports whose source fingerprint changed")
     args = parser.parse_args()
     try:
         rows = load_inventory(args.inventory)
@@ -482,13 +496,16 @@ def main() -> int:
             result["entry"].lower() for result in decompme_rows
             if result.get("verification", {}).get("isolated_link", {}).get("comparison", {}).get("exact_byte_match")
         }
-        local_exact_drafts = count_local_exact_drafts()
+        local_exact_drafts, stale_leaf_reports = count_local_exact_drafts(args.skip_stale_leaf_reports)
+        if stale_leaf_reports:
+            print(f"Excluded stale leaf reports: {', '.join(stale_leaf_reports)}", file=sys.stderr)
         mwcc_objects = count_local_mwcc_object_matches(rows)
         report = render(
             rows, supplement_rows, reported,
             decompme_objects | local_exact_drafts | mwcc_objects,
             len(decompme_links | local_exact_drafts),
             len(mwcc_objects | local_exact_drafts),
+            len(stale_leaf_reports),
         )
         if args.write:
             args.output.write_text(report, encoding="utf-8", newline="\n")

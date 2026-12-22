@@ -9,7 +9,7 @@ extern "C" void func_00133770(void);
 extern "C" void func_00133760(void);
 extern "C" void func_001A1270(void);
 extern "C" void func_0015AD60(void);
-extern "C" void func_0013EEB0(const void* address);
+extern "C" void func_0013EEB0(uint32_t address);
 
 extern "C" uint32_t func_0023B690(void)
 {
@@ -27,7 +27,6 @@ extern "C" uint32_t func_0023B690(void)
     }
     func_001A1270();
     func_0015AD60();
-    func_0013EEB0(reinterpret_cast<const void*>(
-        static_cast<uintptr_t>(0x0023B650u)));
+    func_0013EEB0(0x0023B650u);
     return 1;
 }

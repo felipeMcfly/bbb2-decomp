@@ -13,10 +13,10 @@ uint32_t func_00136580(uint32_t, uint64_t);
 void func_00135D90(uint32_t);
 uint32_t func_002E9D90(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                        uint32_t, uint32_t, uint32_t, uint32_t);
-uint32_t func_00121470(uint32_t);
-extern volatile uint64_t global_00334FB0[];
-extern volatile uint64_t global_00335090[];
-extern volatile uint16_t global_00340A24;
+float func_00121470(uint64_t);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL_ARRAY(volatile uint64_t, 00334FB0);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL_ARRAY(volatile uint64_t, 00335090);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint16_t, 00340A24);
 }
 
 extern "C" uint32_t func_002E96A0(uint32_t input)
@@ -52,7 +52,7 @@ extern "C" uint32_t func_002E96A0(uint32_t input)
     if (next < 4) step = global_00335090[next];
     else step = global_00334FB0[next - 3];
     global_00334FB0[next] += step;
-    pulse = (float)func_00121470((uint32_t)((global_00334FB0[next] >> 1) & 7));
+    pulse = func_00121470((global_00334FB0[next] >> 1) & 7u);
     handle = func_00136610(handle, 0x44);
     back = func_0012E8E0();
     handle = func_002E9D90((uint32_t)(((pulse - 3.5f) / 1000.0f) + 1.105f),
@@ -93,7 +93,7 @@ extern "C" uint32_t func_002E96A0(uint32_t input)
     if (next < 4) step = global_00335090[next];
     else step = global_00334FB0[next - 3];
     global_00334FB0[next] += step;
-    pulse = (float)func_00121470((uint32_t)((global_00334FB0[next] >> 1) & 7));
+    pulse = func_00121470((global_00334FB0[next] >> 1) & 7u);
     back = func_0012E8E0();
     handle = func_002E9D90((uint32_t)(((pulse - 3.5f) / 1000.0f) + 0.805f),
                             handle, back, 0x280, 0x1C0, screen, 0x280, 0x1C0, 10);

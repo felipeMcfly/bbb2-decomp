@@ -2,7 +2,7 @@
 
 The catalog covers 3,475 C++ sources under `src/` and `nonmatching/` and their shared headers in `include/`. It records 3,805 unique EE addresses, including 2,420 addresses referenced in the source scan. The 262 drafts added after the round 25 stop have entry mappings and reference 308 distinct cataloged addresses. The latest reconciliation adds entry mappings for 17 existing drafts whose inventory paths were empty. Those drafts reference 10 distinct address candidates. The `function_source` column records 2,031 repository-relative source paths. Repeated uses of one address on a line share a location. [Address catalog](PC_PORT_ADDRESSES.tsv)
 
-The scan includes zero-padded and unpadded address literals in the range `0x00100000`–`0x003FFFFF` and symbols named `global_XXXXXXXX`. The scan also records literal references within the hardware and relocated kernel prefixes observed in this batch. It excludes comments, string literals and ordinary direct calls already written as `func_XXXXXXXX(...)`. A literal in this range is a candidate address. A matching inventory entry helps locate possible code and still needs the usual boundary and signature evidence. Each location is relative to the repository root. The `function_pointer_locations` column records address-taken functions and functions passed as callbacks.
+The scan includes zero-padded and unpadded address literals in the range `0x00100000`â€“`0x003FFFFF` and symbols named `global_XXXXXXXX`. The scan also records literal references within the hardware and relocated kernel prefixes observed in this batch. It excludes comments, string literals and ordinary direct calls already written as `func_XXXXXXXX(...)`. A literal in this range is a candidate address. A matching inventory entry helps locate possible code and still needs the usual boundary and signature evidence. Each location is relative to the repository root. The `function_pointer_locations` column records address-taken functions and functions passed as callbacks.
 
 ## Porting work
 
@@ -37,8 +37,8 @@ The staged `SCPS_151.19` matches the SHA-256 in [target.json](../config/target.j
 
 | Region | EE virtual range | ELF file range | Size |
 | --- | --- | --- | ---: |
-| File-backed portion of the first `PT_LOAD` | `0x00100000–0x003405FF` | `0x000080–0x24067F` | `0x240600` |
-| Zero-fill portion of the first `PT_LOAD` | `0x00340600–0x0038B0FF` | None | `0x4AB00` |
+| File-backed portion of the first `PT_LOAD` | `0x00100000â€“0x003405FF` | `0x000080â€“0x24067F` | `0x240600` |
+| Zero-fill portion of the first `PT_LOAD` | `0x00340600â€“0x0038B0FF` | None | `0x4AB00` |
 
 The second `PT_LOAD` is empty at `0x0038B100`. The section headers provide no named `.data`, `.rodata`, or `.bss` intervals. The exact zero-fill interval follows from `p_filesz` and `p_memsz` and is the identifiable BSS-like region. The first segment's shared permissions leave the boundaries of initialized writable and read-only data unresolved. [Executable map](EXECUTABLE_MAP.md)
 
@@ -53,7 +53,7 @@ cmake --build build/pc-msvc --config Release
 
 For ClangCL with the Visual Studio generator, add `-T ClangCL` at configure time and use a separate build directory. An x64 LLVM-MinGW toolchain can use Ninja with `-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++`.
 
-CMake embeds the sorted address column of [PC_PORT_ADDRESSES.tsv](PC_PORT_ADDRESSES.tsv) in the library. `catalog_addresses()` lists the 3,805 entries, `find_symbol()` resolves a cataloged entry to its byte storage, and `map_bytes()` maps a range within a single buffer. The first ELF segment uses one contiguous buffer, including its entire zero-fill tail. Addresses outside the segment use zero-initialized sparse pages. `load_elf32_data(path)` accepts a local little-endian MIPS ELF32 executable. It copies the portions of its loadable segments at or above `0x00300000` into the existing image buffer and zeroes the corresponding tails. For `work/elf/SCPS_151.19`, the copy starts at file offset `0x200080` and covers `0x40600` bytes, followed by `0x4AB00` bytes of zero fill. Call it during initialization before other threads access mapped memory. A false return leaves the buffer intact. The storage provides byte access. Native callbacks and device behavior require their own bindings.
+CMake embeds the sorted address column of [PC_PORT_ADDRESSES.tsv](PC_PORT_ADDRESSES.tsv) in the library. `catalog_addresses()` lists the 3,805 entries, `find_symbol()` resolves a cataloged entry to its byte storage, and `map_bytes()` maps a range within a single buffer. On Windows x64 the runtime reserves and commits the 31 MiB range `0x00100000` through `0x01FFFFFF` as writable memory at its original addresses. If that range is occupied, the runtime uses another allocation for translated access and `pc_app` exits before dispatching frames. The 50 native `global_*` references share the mapped storage. Cataloged addresses outside EE RAM use zero-initialized sparse pages. `load_elf32_data(path)` loads the full contents of each nonempty `PT_LOAD` in EE RAM and clears its zero-fill tail. For `work/elf/SCPS_151.19`, the first copy starts at file offset `0x80` and covers `0x240600` bytes, followed by `0x4AB00` bytes of zero fill. Call it during initialization before other threads access mapped memory. A false return leaves the contents intact. The storage provides byte access. Native callbacks and device behavior require their own bindings.
 
 `try_ee_address()` converts a pointer within a mapped image or sparse page back to its 32-bit EE address. A null pointer encodes as zero. `ee_address()` terminates on an unmapped native pointer, including host stack or heap storage outside the memory map. `BLEACH_EE_SYMBOL_ADDRESS` uses the recorded EE address of a static symbol in a PC build. EE builds resolve that symbol through the EE linker. Native execution still requires allocations and callback bindings for the affected callers.
 
@@ -64,44 +64,146 @@ The standalone CMake target `pc_win32_hal` provides the interface in
 GUI thread with a window title, client dimensions, and a frame callback. It
 dispatches Win32 messages and calls the callback at intervals of approximately
 1/60 second, passing elapsed and delta times from a monotonic clock. Closing the
-window or returning `false` from the callback exits the loop. The audio and
-video hooks are no-ops.
+window or returning `false` from the callback exits the loop.
+
+The Win32 HAL creates a double-buffered WGL context with a depth buffer and
+updates its viewport to match the client area. The frame thread can clear the
+framebuffer, upload RGBA8 textures, and draw 2D primitives in client pixels or
+3D primitives with a clip-space transform. Use the functions in
+[`pc_win32.hpp`](../include/pc_win32.hpp) from the frame callback. The loop
+presents the rendered frame after the callback returns.
+
+The same header exposes a bounded WaveOut queue for signed 16-bit PCM at
+48 kHz with interleaved left/right samples. Each submission can contain up to
+960 stereo frames. The HAL copies the samples and reclaims completed buffers
+as the loop runs. Check `audio_output_available()` before submitting audio.
+
+The [local file provider](../src/pc_hal/pc_fs_provider.cpp) opens read-only
+`cdrom0:\...` paths relative to `--assets-dir`, which defaults to
+`work/dvd_assets` from the current directory. It accepts either slash and an
+optional ISO `;1` suffix. The root must be on a local fixed drive, and paths
+with parent components or reparse points are rejected. The native
+`sceOpen`, `sceRead`, `sceLseek` and `sceClose` wrappers use a read-only
+descriptor table backed by this provider. Interactive startup stages the first
+`0x6000` bytes of `CFC.DIG` at the EE resource index pointer `0x00340788`.
+
+Interactive mode mounts a formatted 8 MiB PS2 memory card at
+`work/memcard/slot1` relative to the current directory. Port 0, slot 0 uses
+ordinary directories and files. `sceMcSync` completes queued `libmc` requests
+on the calling thread. Free space is reported in 1 KiB clusters using rounded
+file sizes and one cluster per directory. The first boot check and save
+operations use the EE worker at `0x003174E0` with the local card backend.
+
+The [Win32 audio consumer](../src/pc_hal/pc_audio_commands.cpp) runs before
+task dispatch and reads the EE ring at `0x0035AAC0` using the indices at
+`0x00340734`. BGM opcode 2 uses the decimal resource index to open
+`audio/bgm/<index>.wav` under the assets directory. Use stereo 48 kHz PCM16
+WAV files. The consumer keeps pending PCM when the WaveOut queue fills.
+Opcode 3 stops playback and flushes queued samples. Missing or invalid WAV
+files and unsupported opcodes are reported and consumed. The filename
+convention is specific to the PC port. The original resource banks,
+IOP transfers, SPU2 sequencing and effects commands still require support.
 
 Build and smoke-test the Win32 executable with the local LLVM-MinGW x64,
-CMake, and Ninja installation.
+CMake, Ninja, and Python installations. The build uses the repository's
+portable Python when it is present.
 
 ```powershell
 .\scripts\build_pc_win64.ps1
 .\scripts\build_pc_win64.ps1 -ElfPath .\work\elf\SCPS_151.19
+.\build\pc-win64\pc_app.exe --frame-test .\work\elf\SCPS_151.19
+.\build\pc-win64\pc_app.exe --assets-dir .\work\dvd_assets .\work\elf\SCPS_151.19
 .\build\pc-win64\pc_app.exe .\work\elf\SCPS_151.19
 ```
 
-The script builds the `pc_app` target in `build/pc-win64` and uses a synthetic
-ELF by default. The smoke test loads the supplied ELF, creates a Win32 window,
-and exits through the fourth frame callback. Use `-PortableTools` to point to
+The script builds `bleach_pc_modules` and `pc_app` in `build/pc-win64` and
+uses a synthetic ELF by default. The smoke test loads the supplied ELF, creates a
+Win32 window and WGL context, and exits through the fourth platform callback.
+With the target ELF, `--frame-test` runs the same EE dispatcher as interactive
+mode. It checks 60 consecutive calls to the provisional boot task callback,
+one ready packet per tick, and 30 submissions through each EE frame record.
+The native boot reserves a 1 MiB task arena and registers the task at
+`0x0023B690`. Interactive startup runs the native task and its successor
+`0x0023B650`. The next transition to `0x0023B600` requires native child-task
+dispatch and resource-bank loading.
+Use `-PortableTools` to point to
 another local directory containing `llvm-mingw`, `cmake`, and `ninja`.
 
 In interactive mode, `pc_app` loads the ELF data, starts the HAL clock, and
 runs until the window closes or a registered callback returns `false`.
 Native integrations can register or clear that callback on the application
 thread via `pc_hal::pc_set_frame_callback` in [`pc_app.hpp`](../include/pc_app.hpp).
-The executable links the memory runtime and the Win32 HAL.
+The engine path requires a fixed EE RAM mapping. The callback queues retain
+32-bit EE entry addresses. The native resolver searches a sorted table of
+addresses and relocated x64 pointers. The caller supplies the function
+signature, including any EE-to-host pointer conversion. An unmapped or
+incompatible callback reports its EE address and terminates. The Win32 frame
+loop validates packet bounds and releases each ready record synchronously.
+The first-frame upload uses a zero-filled scratch buffer. The Win32 HAL
+decodes the primary DMA/GIF chain and draws supported primitives through WGL.
+The GS fragment path requires a driver with OpenGL 2.0 compatibility support.
+It uses the GS alpha selectors and tests and filters the base texture level
+according to TEX1.
+
+Before task dispatch, the HAL publishes XInput and the keyboard state in the EE
+pad records. Enter maps to Start, Space/Z to Cross, X/Backspace to Circle, and
+the arrow keys or WASD to the D-pad. The keyboard shares the first pad with
+XInput slot 0. The original scene decides which pad buttons advance each prompt.
+After task dispatch, the EE fade update runs before the frame packet is built.
+
+## Local instruction fallback
+
+On Windows x64, run the generator from the repository root with the local export
+and inventory already in place.
+
+~~~powershell
+.\tools\python\python.exe scripts\auto_lift_remaining.py
+.\scripts\build_pc_win64.ps1 -ElfPath .\work\elf\SCPS_151.19
+.\build\pc-win64\pc_app.exe --assets-dir .\work\dvd_assets .\work\elf\SCPS_151.19
+~~~
+
+The generator reads the FUNCTION and INS records in the local instruction export
+and writes one local C++ translation unit per eligible entry under
+src/recomp_fallback/. The Windows module archive includes those files when
+they are present. The generated registry uses binary search to map EE
+addresses to lifted blocks. Those blocks receive the emulated register state.
+Native code that crosses the EE ABI uses typed bindings for the arguments and
+results it consumes.
+
+The fallback operates on the existing EE memory map and handles exported
+control flow and delay slots. It reports an EE address when execution reaches
+an unavailable native binding, privileged operation, or invalid memory access.
+The scalar FPU and VU0 implementations approximate EE floating-point behavior
+using host floating point. Device state and VU timing require their respective
+platform implementations. An auto_lifted entry records generated PC source
+coverage. Matching and run-time verification use their own evidence.
+
+The startup path passes `0x0023B5D0` and runs the lifted scene child. The
+request at `0x003178F0` enters the EE memory-card worker to check for an
+existing save. The gameplay task polls the worker result on a subsequent call.
 
 ## Native module library
 
-Run `tools/python/python.exe scripts/organize_pc_modules.py` to regenerate the source views under `src/modules/` from the local inventory. The script uses reviewed module assignments and, where available, unanimous direct caller evidence from at least two reviewed functions for provisional placement. The platform folder holds SDK and middleware references. Sources with open ownership are available under `system/unassigned/`. The audio path to `0x00132D00` and its bootstrap caller currently has no corresponding source for the sound folder.
+Run `tools/python/python.exe scripts/organize_pc_modules.py` to regenerate the source views under `src/modules/` from the local inventory. The script uses reviewed module assignments and, where available, unanimous direct caller evidence from at least two reviewed functions for provisional placement. The platform folder holds SDK and middleware references. Sources with open ownership are available under `system/unassigned/`, including the draft audio dispatcher at `0x00132D00`.
 
 Each view includes its canonical C++ file from `src/` or `nonmatching/`. The inventory retains `source_file` for PS2 verification and records the native view in `pc_source`. CMake generates its own views from the same assignments and builds `bleach_pc_modules` alongside `bleach_pc_runtime`. The source archive is suitable for compilation checks and selected link tests. Full native linking still needs typed globals, callbacks, and platform services.
 
-The 124 sources formerly excluded by [the pending ABI list](../config/pc_abi_pending.txt) now participate in the Windows x64 Clang build. All 3,475 source views compile into `bleach_pc_modules`. The EE address type stays 32 bits in both toolchains. The default Clang build still reports legacy diagnostics, mostly conversions from EE integers to native pointers.
+Before linking `pc_app`, the build uses `llvm-nm` to enumerate the EE function
+symbols in the project archives and check their transitive dependencies.
+It emits a sorted table of COFF references for functions with linkable
+dependencies. The references pull those functions into the executable.
+`build/pc-win64/generated/pc_code_table.unlinked.txt` lists functions still
+waiting for native dependencies.
 
-## Unsourced candidates over 326 instruction words
+The 124 sources formerly excluded by [the pending ABI list](../config/pc_abi_pending.txt) now participate in the Windows x64 Clang build. The current local archive contains 3,574 objects, including the 26 drafts from the first boot task call graph. The EE address type stays 32 bits in both toolchains. The default Clang build still reports legacy diagnostics, mostly conversions from EE integers to native pointers.
+
+## Earlier triage of unsourced candidates over 326 instruction words
 
 The scanner exported the 142 remaining inventory entries after the four existing library exclusions. The working disposition routes 6 candidates with runtime evidence to the PC runtime/HAL and 136 to engine review, including cases with unresolved ownership. The per-entry evidence comes from saved Ghidra listings and the direct-call audit of the canonical ELF. Body sizes and classifications are provisional.
 
 The six runtime candidates show numeric conversion or wide-integer arithmetic. Exact MSL archive attribution remains open. The already excluded MPEG regions have decoder evidence. There is no confirmed CRI Sofdec or ADX entry among these 142. A call to a VU0 helper or the use of COP2 does not establish `libvu0` ownership. The scanner keeps its existing exclusions pending additional boundary and library evidence. [Executable map](EXECUTABLE_MAP.md#follow-up-on-vu0-runtime-and-cri)
 
-The main loop resides in `0x00100200` and calls the frame dispatcher at `0x0012ABD0`. The call graph records six pending engine candidates, including the conditional audio path at `0x00132D00`. Open leads for the scene and battle logic include `0x00214AE0`, `0x002182A0`, `0x00242B60`, `0x0024A770` and `0x00251540`. [Entry call graph](CALLGRAPH_ENTRY.md)
+The main loop resides in `0x00100200` and calls the [frame dispatcher draft at `0x0012ABD0`](../nonmatching/func_0012ABD0.cpp), which compiles in `bleach_pc_modules`. The conditional audio path at `0x00132D00` now has a draft. Open leads for the scene and battle logic include `0x00214AE0`, `0x002182A0`, `0x00242B60`, `0x0024A770` and `0x00251540`. [Entry call graph](CALLGRAPH_ENTRY.md)
 
 | Entry | Ghidra body bytes | R5900 words | PC disposition | Local evidence |
 | --- | ---: | ---: | --- | --- |

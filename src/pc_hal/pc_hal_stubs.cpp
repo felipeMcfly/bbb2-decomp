@@ -2,13 +2,255 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <mmsystem.h>
 #include <xinput.h>
 
 #include "pc_hal_stubs.hpp"
+#include "pc_fs_provider.hpp"
+#include "pc_runtime_memory.hpp"
+#include "pc_win32.hpp"
 
+#include <algorithm>
+#include <array>
+#include <atomic>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <utility>
+
+namespace {
+
+constexpr uint32_t ee_interrupt_enable = 0x10000u;
+thread_local uint32_t ee_interrupt_status = ee_interrupt_enable;
+
+} // namespace
+
+extern "C" [[noreturn]] void bleach_pc_missing_entry(const char* symbol) noexcept
+{
+    std::fprintf(stderr, "Unimplemented native EE call: %s\n", symbol);
+    std::abort();
+}
+
+// The EE allocation log consumes the caller's return address.
+extern "C" void func_00125A40(void*, uintptr_t, uint32_t) {}
+
+extern "C" void func_00109860(int) {}
+
+// EE memcpy takes a 32-bit byte count and returns the destination pointer.
+extern "C" void* func_0011BEF8(void* destination, const void* source, uint32_t size)
+{
+    return std::memcpy(destination, source, size);
+}
+
+// Scalar VU0 equivalents for the scene's rotation, matrix and vector setup.
+extern "C" void func_00124090(float* output, const float* left, const float* right)
+{
+    std::array<float, 12> result;
+    for (std::size_t column = 0; column < 3; ++column) {
+        for (std::size_t lane = 0; lane < 4; ++lane) {
+            result[column * 4 + lane] = left[column * 4] * right[lane] +
+                                        left[column * 4 + 1] * right[4 + lane] +
+                                        left[column * 4 + 2] * right[8 + lane];
+        }
+    }
+    std::copy(result.begin(), result.end(), output);
+}
+
+extern "C" void func_001241C8(uint32_t* output)
+{
+    constexpr std::array<uint32_t, 16> identity = {
+        0x3f800000u, 0, 0, 0,
+        0, 0x3f800000u, 0, 0,
+        0, 0, 0x3f800000u, 0,
+        0, 0, 0, 0x3f800000u
+    };
+    std::copy(identity.begin(), identity.end(), output);
+}
+
+extern "C" void func_00124260(uint32_t* output)
+{
+    output[0] = output[1] = output[2] = 0;
+    output[3] = 0x3f800000u;
+}
+
+// Model the EE interrupt enable bit for native code that saves and restores it.
+extern "C" uint32_t read_ee_status()
+{
+    return ee_interrupt_status;
+}
+
+extern "C" void disable_ee_interrupts()
+{
+    ee_interrupt_status &= ~ee_interrupt_enable;
+}
+
+extern "C" void enable_ee_interrupts()
+{
+    ee_interrupt_status |= ee_interrupt_enable;
+}
+
+extern "C" void ee_sync(uint32_t)
+{
+    std::atomic_thread_fence(std::memory_order_seq_cst);
+}
+
+extern "C" std::int32_t func_001094D0()
+{
+    return static_cast<std::int32_t>(GetCurrentThreadId());
+}
+
+// EE priorities and semaphore IDs need a native owner before these calls can run.
+extern "C" std::int32_t func_00109470(std::int32_t, std::int32_t)
+{
+    std::fputs("ChangeThreadPriority has no EE priority mapping in the Win32 HAL.\n", stderr);
+    std::abort();
+}
+
+extern "C" std::int32_t func_00109600(std::uint32_t id)
+{
+    if (id == pc_hal::resource_transfer_semaphore) {
+        return pc_hal::service_resource_transfers() ? 0 : -1;
+    }
+    std::fputs("SignalSema has no EE semaphore mapping in the Win32 HAL.\n", stderr);
+    std::abort();
+}
+
+extern "C" std::int32_t syscall(std::uint32_t call_id)
+{
+    std::fprintf(stderr, "EE syscall 0x%X is unavailable in the Win32 HAL.\n",
+                 static_cast<unsigned int>(call_id));
+    std::abort();
+}
 
 namespace pc_hal {
+namespace {
+
+constexpr unsigned int audio_channels = 2;
+
+struct AudioBuffer {
+    std::array<std::int16_t, audio_frames_per_buffer * audio_channels> samples{};
+    WAVEHDR header{};
+    bool prepared = false;
+};
+
+std::array<AudioBuffer, 8> audio_buffers;
+std::size_t next_audio_buffer = 0;
+HWAVEOUT audio_device = nullptr;
+bool audio_ready = false;
+
+} // namespace
+
+namespace detail {
+
+void close_audio() noexcept
+{
+    audio_ready = false;
+    if (!audio_device) {
+        return;
+    }
+    waveOutReset(audio_device);
+    pump_audio();
+    if (waveOutClose(audio_device) == MMSYSERR_NOERROR) {
+        audio_device = nullptr;
+        next_audio_buffer = 0;
+        for (auto& buffer : audio_buffers) {
+            buffer.prepared = false;
+        }
+    }
+}
+
+void open_audio() noexcept
+{
+    // Retry teardown if the driver retained a buffer during a previous run.
+    close_audio();
+    if (audio_device) {
+        return;
+    }
+
+    WAVEFORMATEX format{};
+    format.wFormatTag = WAVE_FORMAT_PCM;
+    format.nChannels = audio_channels;
+    format.nSamplesPerSec = audio_sample_rate;
+    format.wBitsPerSample = 16;
+    format.nBlockAlign = audio_channels * sizeof(std::int16_t);
+    format.nAvgBytesPerSec = format.nSamplesPerSec * format.nBlockAlign;
+    HWAVEOUT device = nullptr;
+    if (waveOutOpen(&device, WAVE_MAPPER, &format, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR) {
+        audio_device = device;
+        audio_ready = true;
+    }
+}
+
+} // namespace detail
+
+bool audio_output_available() noexcept
+{
+    return audio_ready;
+}
+
+void pump_audio() noexcept
+{
+    if (!audio_device) {
+        return;
+    }
+    for (auto& buffer : audio_buffers) {
+        if (buffer.prepared &&
+            waveOutUnprepareHeader(audio_device, &buffer.header, sizeof(buffer.header)) == MMSYSERR_NOERROR) {
+            buffer.prepared = false;
+        }
+    }
+}
+
+bool reset_audio_pcm() noexcept
+{
+    if (!audio_device) {
+        return true;
+    }
+    if (waveOutReset(audio_device) != MMSYSERR_NOERROR) {
+        return false;
+    }
+    pump_audio();
+    next_audio_buffer = 0;
+    return true;
+}
+
+bool audio_pcm_ready() noexcept
+{
+    pump_audio();
+    // Keep at most 40 ms queued so a new effect can join an active BGM promptly.
+    return audio_ready && !audio_buffers[next_audio_buffer].prepared &&
+        std::ranges::count_if(audio_buffers, [](const auto& buffer) { return buffer.prepared; }) < 2;
+}
+
+bool queue_audio_pcm(std::span<const std::int16_t> samples) noexcept
+{
+    if (!audio_ready || samples.empty() || samples.size() % audio_channels != 0 ||
+        samples.size() > audio_buffers.front().samples.size()) {
+        return false;
+    }
+
+    pump_audio();
+    auto& buffer = audio_buffers[next_audio_buffer];
+    if (buffer.prepared) {
+        return false;
+    }
+    std::copy(samples.begin(), samples.end(), buffer.samples.begin());
+    buffer.header = {};
+    buffer.header.lpData = reinterpret_cast<LPSTR>(buffer.samples.data());
+    buffer.header.dwBufferLength = static_cast<DWORD>(samples.size_bytes());
+    if (waveOutPrepareHeader(audio_device, &buffer.header, sizeof(buffer.header)) != MMSYSERR_NOERROR) {
+        return false;
+    }
+
+    buffer.prepared = true;
+    if (waveOutWrite(audio_device, &buffer.header, sizeof(buffer.header)) != MMSYSERR_NOERROR) {
+        pump_audio();
+        return false;
+    }
+    next_audio_buffer = (next_audio_buffer + 1) % audio_buffers.size();
+    return true;
+}
 
 Semaphore::Semaphore(int initial_count, int maximum_count) noexcept
     : handle_(CreateSemaphoreW(nullptr, initial_count, maximum_count, nullptr))
@@ -60,6 +302,85 @@ ControllerState read_controller(unsigned int slot) noexcept
     const auto& pad = state.Gamepad;
     return {true, pad.wButtons, pad.bLeftTrigger, pad.bRightTrigger,
             pad.sThumbLX, pad.sThumbLY, pad.sThumbRX, pad.sThumbRY};
+}
+
+void update_ee_pads() noexcept
+{
+    struct PadRecord {
+        std::array<std::uint8_t, 0x44> report_and_config;
+        std::uint32_t valid, state, buttons, previous, pressed, released, repeat;
+        std::array<std::uint32_t, 24> held_frames;
+        std::array<std::uint8_t, 0x1c> actuator_state;
+    };
+    static_assert(sizeof(PadRecord) == 0xdc && offsetof(PadRecord, pressed) == 0x54);
+    constexpr std::pair<WORD, PadButton> xinput_buttons[]{
+        {XINPUT_GAMEPAD_BACK, pad_select}, {XINPUT_GAMEPAD_START, pad_start},
+        {XINPUT_GAMEPAD_LEFT_THUMB, pad_l3}, {XINPUT_GAMEPAD_RIGHT_THUMB, pad_r3},
+        {XINPUT_GAMEPAD_DPAD_UP, pad_up}, {XINPUT_GAMEPAD_DPAD_RIGHT, pad_right},
+        {XINPUT_GAMEPAD_DPAD_DOWN, pad_down}, {XINPUT_GAMEPAD_DPAD_LEFT, pad_left},
+        {XINPUT_GAMEPAD_LEFT_SHOULDER, pad_l1}, {XINPUT_GAMEPAD_RIGHT_SHOULDER, pad_r1},
+        {XINPUT_GAMEPAD_Y, pad_triangle}, {XINPUT_GAMEPAD_B, pad_circle},
+        {XINPUT_GAMEPAD_A, pad_cross}, {XINPUT_GAMEPAD_X, pad_square}
+    };
+    const auto stick_byte = [](int axis) { return static_cast<std::uint8_t>((axis + 32768) >> 8); };
+    using Pads = std::array<PadRecord, 4>;
+    // This is the report and derived button state published by 0x0012FDC0
+    // and 0x0012FE20 after libpad returns a stable report.
+    auto& records = *bleach::pc::ee_data_pointer<Pads>(0x0035A640u);
+    for (unsigned slot = 0; slot < records.size(); ++slot) {
+        auto& record = records[slot];
+        const auto controller = read_controller(slot);
+        const bool connected = slot == 0 || controller.connected;
+        std::uint16_t buttons = slot == 0 ? keyboard_pad_buttons() : 0;
+        for (auto [mask, button] : xinput_buttons) {
+            if (controller.buttons & mask) {
+                buttons |= button;
+            }
+        }
+        if (controller.left_trigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) buttons |= pad_l2;
+        if (controller.right_trigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) buttons |= pad_r2;
+
+        auto& report = record.report_and_config;
+        report[0] = connected ? 0 : 0xff;
+        report[1] = connected ? 0x73 : 0;
+        const auto active_low = static_cast<std::uint16_t>(~buttons);
+        report[2] = static_cast<std::uint8_t>(active_low);
+        report[3] = static_cast<std::uint8_t>(active_low >> 8);
+        report[4] = stick_byte(controller.right_x);
+        report[5] = stick_byte(std::min(-static_cast<int>(controller.right_y), 32767));
+        report[6] = stick_byte(controller.left_x);
+        report[7] = stick_byte(std::min(-static_cast<int>(controller.left_y), 32767));
+        record.valid = connected;
+        record.state = connected ? 6 : 0;
+
+        std::uint32_t held = buttons;
+        constexpr unsigned negative_bits[] = {23, 19, 20, 16};
+        constexpr unsigned positive_bits[] = {21, 17, 22, 18};
+        for (unsigned axis = 0; axis < 4; ++axis) {
+            const int value = report[4 + axis] * 256 / 255 - 128;
+            const int magnitude = std::max(0, std::abs(value) - 48) * 128 / 80;
+            const unsigned direction = 1u << (value < 0 ? negative_bits[axis] : positive_bits[axis]);
+            if (magnitude > (record.previous & direction ? 0x38 : 0x48)) {
+                held |= direction;
+            }
+        }
+
+        record.buttons = held;
+        record.pressed = held & ~record.previous;
+        record.released = record.previous & ~held;
+        record.previous = held;
+        record.repeat = record.pressed;
+        for (unsigned bit = 0; bit < record.held_frames.size(); ++bit) {
+            const auto mask = 1u << bit;
+            auto& frames = record.held_frames[bit];
+            if (!(held & mask)) {
+                frames = 0;
+            } else if (++frames == 10) {
+                record.repeat |= mask;
+                frames = 8;
+            }
+        }
+    }
 }
 
 bool CallbackQueue::enqueue(Callback callback, void* context)

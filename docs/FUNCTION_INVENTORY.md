@@ -17,6 +17,7 @@ Every row has status `candidate` for source matching. See [PROGRESS.md](PROGRESS
 - `source_file` records the project-relative path when a source mapping is recorded.
 - `review_note`: brief evidence and open questions for manually inspected entries.
 - `pc_module`, `pc_source`, `pc_build_state` and `pc_module_evidence` record the generated native source view, its placement evidence, and its current CMake selection. The matching workflow uses the canonical `source_file` and the reviewed EE `module`.
+- The local instruction lifter writes `auto_lifted` in `pc_build_state` and its generated C++ path in `pc_source`. The matching fields retain their prior evidence. [PC instruction fallback](PC_PORT.md#local-instruction-fallback)
 - `pc_large_disposition` and `pc_large_evidence` record the provisional native port triage of unsourced large candidates. Review counts, boundary status and exclusions continue to follow the EE evidence fields.
 
 The generated local `work/coverage_manifest.tsv` provides one row for every original entry. It carries the target fingerprint, original Ghidra metadata, review state, conservative disposition, evidence, boundary state, source mapping, and match state. Rows with validated contiguous bodies carry their recorded extent and a `code` disposition. The script copies reviewed evidence and boundary fields from the register. Exact match status remains unmeasured.

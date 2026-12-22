@@ -55,6 +55,7 @@ extern "C" uint64_t* func_003084D0(float scale_x, float scale_y,
                                     const GameLeafAnimationRenderDescriptor307F30* descriptor)
 {
     const uint8_t* descriptor_bytes = reinterpret_cast<const uint8_t*>(descriptor);
+    const uint32_t texture = read_u32_003084D0(descriptor_bytes, 4);
     uint8_t* model = reinterpret_cast<uint8_t*>(
         static_cast<uintptr_t>(descriptor->resource_00));
     const int16_t sequence = descriptor->frame_selector_08;
@@ -171,7 +172,7 @@ extern "C" uint64_t* func_003084D0(float scale_x, float scale_y,
                 reinterpret_cast<const GameLeafRenderRecord3084D0*>(record_bytes);
             func_00309940(final_x, final_y, scale_u, scale_v, points, record,
                           static_cast<uint64_t>(channel), color, mode, alpha);
-            output = func_00308F00(output, arg_x, arg_y, descriptor->resource_00,
+            output = func_00308F00(output, arg_x, arg_y, texture,
                                     reinterpret_cast<uint16_t*>(const_cast<uint8_t*>(record_bytes)),
                                     points, descriptor->frame_rate_0C, record->flags_1E,
                                     color, mode, 0, 0);
@@ -197,7 +198,7 @@ extern "C" uint64_t* func_003084D0(float scale_x, float scale_y,
             }
             const GameLeafRenderRecord3084D0* record =
                 reinterpret_cast<const GameLeafRenderRecord3084D0*>(record_a);
-            output = func_00308F00(output, arg_x, arg_y, descriptor->resource_00,
+            output = func_00308F00(output, arg_x, arg_y, texture,
                                     reinterpret_cast<uint16_t*>(const_cast<uint8_t*>(record_a)),
                                     points_a, descriptor->frame_rate_0C, record->flags_1E,
                                     color, mode, 0, 0);

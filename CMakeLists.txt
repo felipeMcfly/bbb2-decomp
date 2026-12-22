@@ -47,7 +47,9 @@ file(MAKE_DIRECTORY "${generated_dir}")
 file(CONFIGURE OUTPUT "${generated_dir}/pc_address_catalog.inc"
     CONTENT "@address_initializers@" @ONLY NEWLINE_STYLE LF)
 
-add_library(bleach_pc_runtime STATIC src/pc_hal/pc_memory_map.cpp)
+set(runtime_globals "src/pc_hal/pc_runtime_globals.cpp")
+add_library(bleach_pc_runtime STATIC src/pc_hal/pc_memory_map.cpp "${runtime_globals}")
+
 target_compile_features(bleach_pc_runtime PUBLIC cxx_std_20)
 set_target_properties(bleach_pc_runtime PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(bleach_pc_runtime
@@ -83,7 +85,8 @@ foreach(original IN LISTS canonical_sources)
     endif()
     set(view "${generated_dir}/modules/${module}/${symbol}.ee.cpp")
     file(CONFIGURE OUTPUT "${view}" CONTENT "#include \"@original@\"\n" @ONLY NEWLINE_STYLE LF)
-    if(bleach_abi_pending_${symbol})
+    # The Windows HAL supplies these two entry points.
+    if(bleach_abi_pending_${symbol} OR (WIN32 AND symbol MATCHES "^func_(00109600|00125A40)$"))
         set_source_files_properties("${view}" PROPERTIES HEADER_FILE_ONLY TRUE)
     endif()
     list(APPEND module_views "${view}")
@@ -92,19 +95,108 @@ target_sources(bleach_pc_modules PRIVATE ${module_views})
 source_group(TREE "${generated_dir}/modules" FILES ${module_views})
 
 if(WIN32)
+    set(fallback_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/recomp_fallback")
+    file(GLOB fallback_sources CONFIGURE_DEPENDS "${fallback_dir}/func_*.cpp")
+    if(fallback_sources)
+        target_sources(bleach_pc_modules PRIVATE
+            ${fallback_sources} "${fallback_dir}/registry.cpp" src/pc_hal/pc_recomp_fallback.cpp)
+        foreach(module_view IN LISTS module_views)
+            if(module_view MATCHES "/func_0012ABD0\\.ee\\.cpp$")
+                set_property(SOURCE "${module_view}" APPEND PROPERTY
+                    COMPILE_DEFINITIONS BLEACH_HAS_RECOMP_FALLBACK=1)
+            endif()
+        endforeach()
+
+        # Batch the generated translation units while compiling canonical sources individually.
+        set_target_properties(bleach_pc_modules PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
+        set(fallback_index 0)
+        foreach(fallback_source IN LISTS fallback_sources)
+            math(EXPR fallback_group "${fallback_index} / 32")
+            set_source_files_properties("${fallback_source}" PROPERTIES
+                UNITY_GROUP "recomp_fallback_${fallback_group}")
+            math(EXPR fallback_index "${fallback_index} + 1")
+        endforeach()
+    endif()
+
     add_library(pc_win32_hal STATIC
         src/pc_hal/pc_win32.cpp
+        src/pc_hal/pc_gs.cpp
+        src/pc_hal/pc_fs_provider.cpp
+        src/pc_hal/pc_memcard.cpp
+        src/pc_hal/pc_audio_commands.cpp
         src/pc_hal/pc_hal_stubs.cpp)
     target_compile_features(pc_win32_hal PUBLIC cxx_std_20)
     set_target_properties(pc_win32_hal PROPERTIES CXX_EXTENSIONS OFF)
     target_include_directories(pc_win32_hal PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
-    target_link_libraries(pc_win32_hal PRIVATE user32 xinput9_1_0)
+    target_link_libraries(pc_win32_hal PRIVATE user32 gdi32 opengl32 winmm xinput9_1_0)
 
-    add_executable(pc_app src/pc_hal/pc_main.cpp)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/python/python.exe")
+        set(pc_python "${CMAKE_CURRENT_SOURCE_DIR}/tools/python/python.exe")
+    else()
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        set(pc_python "${Python3_EXECUTABLE}")
+    endif()
+    get_filename_component(compiler_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    find_program(pc_nm NAMES llvm-nm HINTS "${compiler_dir}" REQUIRED)
+
+    set(pc_host_libraries "")
+    separate_arguments(pc_standard_libraries NATIVE_COMMAND "${CMAKE_CXX_STANDARD_LIBRARIES}")
+    set(pc_saved_library_suffixes "${CMAKE_FIND_LIBRARY_SUFFIXES}")
+    if(MINGW)
+        # pc_app links with -static. Prefer the archives over DLL import variants.
+        set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
+        set(pc_crt_libraries msvcrt clang_rt.builtins-x86_64)
+    else()
+        set(pc_crt_libraries msvcprt vcruntime ucrt)
+    endif()
+    foreach(host_library IN ITEMS ${CMAKE_CXX_IMPLICIT_LINK_LIBRARIES}
+            ${pc_standard_libraries} ${pc_crt_libraries}
+            user32 gdi32 opengl32 winmm xinput9_1_0)
+        string(REGEX REPLACE "^-l" "" host_library "${host_library}")
+        find_library(pc_host_archive NAMES "${host_library}" HINTS ${CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES})
+        if(pc_host_archive)
+            list(APPEND pc_host_libraries "${pc_host_archive}")
+        endif()
+        unset(pc_host_archive CACHE)
+    endforeach()
+    set(CMAKE_FIND_LIBRARY_SUFFIXES "${pc_saved_library_suffixes}")
+    list(REMOVE_DUPLICATES pc_host_libraries)
+
+    set(code_table_object "${generated_dir}/pc_code_table.obj")
+    if(MINGW)
+        set(code_table_format gas)
+        set(code_table_source "${generated_dir}/pc_code_table.S")
+        set(code_table_assemble "${CMAKE_CXX_COMPILER}" -c "${code_table_source}" -o "${code_table_object}")
+    else()
+        find_program(pc_masm NAMES ml64 HINTS "${compiler_dir}" REQUIRED)
+        set(code_table_format masm)
+        set(code_table_source "${generated_dir}/pc_code_table.asm")
+        set(code_table_assemble "${pc_masm}" /nologo /c "/Fo${code_table_object}" "${code_table_source}")
+    endif()
+    set(code_table_generator "${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_pc_code_table.py")
+    add_custom_command(OUTPUT "${code_table_object}"
+        BYPRODUCTS "${code_table_source}" "${generated_dir}/pc_code_table.unlinked.txt"
+        COMMAND "${pc_python}" "${code_table_generator}" --nm "${pc_nm}"
+                --format "${code_table_format}" --output "${code_table_source}"
+                --project "$<TARGET_FILE:bleach_pc_modules>" "$<TARGET_FILE:pc_win32_hal>"
+                          "$<TARGET_FILE:bleach_pc_runtime>"
+                --host ${pc_host_libraries}
+        COMMAND ${code_table_assemble}
+        DEPENDS "${code_table_generator}" bleach_pc_modules pc_win32_hal bleach_pc_runtime
+                ${pc_host_libraries}
+        VERBATIM)
+    set_source_files_properties("${code_table_object}" PROPERTIES EXTERNAL_OBJECT TRUE)
+    add_executable(pc_app src/pc_hal/pc_main.cpp src/pc_hal/pc_code_table.cpp "${code_table_object}")
     set_target_properties(pc_app PROPERTIES CXX_EXTENSIONS OFF)
     target_link_libraries(pc_app PRIVATE bleach_pc_runtime pc_win32_hal)
+    if(fallback_sources)
+        target_compile_definitions(pc_app PRIVATE BLEACH_HAS_RECOMP_FALLBACK=1)
+    endif()
     if(MINGW)
         # Use the wide entry point and allow direct launch without LLVM DLLs on PATH.
-        target_link_options(pc_app PRIVATE -municode -static)
+        target_link_options(pc_app PRIVATE -municode -static -Wl,--error-limit=0)
+        target_link_libraries(pc_app PRIVATE -Wl,--whole-archive bleach_pc_modules -Wl,--no-whole-archive)
+    else()
+        target_link_libraries(pc_app PRIVATE bleach_pc_modules)
     endif()
 endif()

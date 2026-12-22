@@ -1,7 +1,8 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 
 extern "C" uint8_t* func_001A09C0(void);
-extern "C" uint8_t global_00389C90[];
+extern "C" BLEACH_EE_GLOBAL_ARRAY(uint8_t, 00389C90);
 
 extern "C" uint32_t func_00285430(uint8_t* cursor)
 {

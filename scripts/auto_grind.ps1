@@ -9,26 +9,107 @@ $ErrorActionPreference = "Continue"
 $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 
-if ($SomenteScanner) {
-    # Entry-loop graph in docs/CALLGRAPH_ENTRY.md. Ranges end at the last byte.
-    $Prioridades = @(
-        '0x00100008', '0x00100200', '0x00100720', '0x001007FC', '0x00100800',
-        '0x00125820', '0x00125870', '0x00125D20', '0x0012FDC0', '0x0012FE20',
-        '0x00138100', '0x001327A0', '0x00137B60', '0x0013EF50', '0x0012B670',
-        '0x0012ABD0', '0x0012B4DC', '0x0012B638',
-        '0x00109620', '0x00109630', '0x00132D00', '0x002EA3A0',
-        '0x0012C0C0', '0x0012F390', '0x0012E8A0', '0x0012E890', '0x0012E880',
-        '0x00135DD0', '0x00136290', '0x00135F80', '0x00135D90', '0x0012F3E0',
-        '0x0012F460', '0x002EA610', '0x0012E960', '0x001366D0', '0x00135D10',
-        '0x001266C0', '0x00126F10', '0x00126AD0', '0x0012C130', '0x0012E920',
-        '0x00127700', '0x0012A070', '0x0012A2E0', '0x00127C50', '0x002E96A0',
-        '0x0012A560', '0x0012A960:0x0012A967', '0x0012A950:0x0012A957',
-        '0x0012A940:0x0012A947', '0x0012A970:0x0012ABB3', '0x00136580', '0x002E9D90',
-        '0x00137B8C', '0x0013EFF8', '0x0013F020', '0x0013F0C4', '0x0013F170',
-        '0x0012C170', '0x0012CA80'
+# Bootstrap entries and their unsourced direct JAL / tail-jump targets.
+$PrioridadesBoot = @('0x0013F330', '0x0023B720', '0x00125CB0', '0x00126130', '0x0013F220')
+
+# Initial task, first handoff, and unsourced JAL / tail-jump targets in their subtree.
+$PrioridadesTarefaInicial = @(
+    '0x0023B690', '0x0023B650',
+    '0x0013EEC0', '0x001A1540', '0x001317F0', '0x001317E0', '0x001A12B0',
+    '0x00133770', '0x00133760', '0x001A1270', '0x0015AD60', '0x0013EEB0',
+    '0x00149B40', '0x00126070', '0x0011C0B0', '0x00134280',
+    '0x00137E10', '0x0013F9F0', '0x00138090', '0x00125EA0', '0x001A09C0',
+    '0x001A0C40', '0x001A0C70', '0x00109600', '0x00138900', '0x00125B10',
+    '0x00138630', '0x00125F20'
+)
+
+# Entry-loop graph in docs/CALLGRAPH_ENTRY.md. Ranges end at the last byte.
+$Prioridades = @(
+    '0x00100008', '0x00100200', '0x00100720', '0x001007FC', '0x00100800',
+    '0x00125820', '0x00125870', '0x00125D20', '0x0012FDC0', '0x0012FE20',
+    '0x00138100', '0x001327A0', '0x00137B60', '0x0013EF50', '0x0012B670',
+    '0x0012ABD0', '0x0012B4DC', '0x0012B638',
+    '0x00109620', '0x00109630', '0x00132D00', '0x002EA3A0',
+    '0x0012C0C0', '0x0012F390', '0x0012E8A0', '0x0012E890', '0x0012E880',
+    '0x00135DD0', '0x00136290', '0x00135F80', '0x00135D90', '0x0012F3E0',
+    '0x0012F460', '0x002EA610', '0x0012E960', '0x001366D0', '0x00135D10',
+    '0x001266C0', '0x00126F10', '0x00126AD0', '0x0012C130', '0x0012E920',
+    '0x00127700', '0x0012A070', '0x0012A2E0', '0x00127C50', '0x002E96A0',
+    '0x0012A560', '0x0012A960:0x0012A967', '0x0012A950:0x0012A957',
+    '0x0012A940:0x0012A947', '0x0012A970:0x0012ABB3', '0x00136580', '0x002E9D90',
+    '0x00137B8C', '0x0013EFF8', '0x0013F020', '0x0013F0C4', '0x0013F170',
+    '0x0012C170', '0x0012CA80'
+) + $PrioridadesBoot + $PrioridadesTarefaInicial
+
+$TamanhoLote = 8
+$MinInstrucoes = 2
+$Fila = Join-Path $Repo "work\uncovered_leaves.tsv"
+$Recorte = Join-Path $Repo "work\current_wave_slice.tsv"
+$EnderecosPrioritarios = @{}
+foreach ($Prioridade in $Prioridades) {
+    $EnderecosPrioritarios[($Prioridade -split ':', 2)[0]] = $true
+}
+
+function Get-CandidatosPrioritarios {
+    param([string[]]$Linhas)
+
+    $Candidato = $null
+    for ($Linha = 0; $Linha -lt $Linhas.Length; $Linha++) {
+        if ($Linhas[$Linha].StartsWith("FUNCTION`t")) {
+            $Candidato = $null
+            $Campos = $Linhas[$Linha].Split([char]9)
+            if ($Campos.Count -lt 8 -or $Campos[1] -notmatch '^0x[0-9A-Fa-f]{8}$') { continue }
+            $Instrucoes = [int]$Campos[4]
+            if ($Instrucoes -lt $MinInstrucoes) { continue }
+            $Candidato = [pscustomobject]@{
+                Endereco = $Campos[1]
+                Instrucoes = $Instrucoes
+                Nome = "func_$($Campos[1].Substring(2).ToUpperInvariant()).cpp"
+                Inicio = $Linha
+                Fim = $null
+                Prioritario = $EnderecosPrioritarios.ContainsKey($Campos[1])
+            }
+        } elseif ($Candidato -and $Linhas[$Linha].StartsWith("SITE`t")) {
+            $Campos = $Linhas[$Linha].Split([char]9)
+            if ($EnderecosPrioritarios.ContainsKey($Campos[1])) { $Candidato.Prioritario = $true }
+        } elseif ($Candidato -and $Linhas[$Linha] -ceq 'C_END') {
+            if ($Candidato.Prioritario) {
+                $Candidato.Fim = $Linha
+                $Candidato
+            }
+            $Candidato = $null
+        }
+    }
+}
+
+function Write-Recorte {
+    param([string[]]$Linhas, [object[]]$Selecionadas)
+
+    $Blocos = @(
+        foreach ($Selecionada in $Selecionadas) {
+            $Linhas[$Selecionada.Inicio..$Selecionada.Fim]
+        }
     )
-    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") 326 @Prioridades
-    exit $LASTEXITCODE
+    [IO.File]::WriteAllLines($Recorte, [string[]]$Blocos)
+}
+
+if ($SomenteScanner) {
+    # Roots and callbacks resolved in docs/CALLGRAPH_ENTRY.md.
+    $RaizesScanner = @(
+        '0x001499A0', '0x0023B600',
+        '0x00149910', '0x001498E0:0x00149907',
+        '0x0023B5D0', '0x0023B580', '0x0023B550', '0x0023B510', '0x0023B4D0',
+        '0x0023B480', '0x0023B470:0x0023B477', '0x0023B440'
+    )
+    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") --all-unsourced @RaizesScanner
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $Total = 0
+    foreach ($Linha in [IO.File]::ReadLines($Fila)) {
+        if ($Linha.StartsWith("FUNCTION`t", [StringComparison]::Ordinal)) { $Total++ }
+    }
+    Write-Host "Total de blocos em work/uncovered_leaves.tsv: $Total"
+    exit 0
 }
 
 if (-not $ExecutorLunaLocal -or
@@ -37,9 +118,6 @@ if (-not $ExecutorLunaLocal -or
     throw 'Informe -ExecutorLunaLocal com o caminho de um script PowerShell que execute o Luna offline, ou use -SomenteScanner.'
 }
 $ExecutorLunaLocal = (Resolve-Path -LiteralPath $ExecutorLunaLocal).Path
-$TamanhoLote = 1
-$MinInstrucoes = 2
-$Recorte = Join-Path $Repo "work\current_wave_slice.tsv"
 
 $LogDir = Join-Path $Repo "work\grind_logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -60,7 +138,7 @@ for ($i = 1; $i -le $Rodadas; $i++) {
 
     Write-Host "`n[$Stamp] === RODADA $i de $Rodadas iniciada (Modelo local: $Modelo) ===" -ForegroundColor Cyan
 
-    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") *>> $LogTecnico
+    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") 326 @Prioridades *>> $LogTecnico
     $ScanExit = $LASTEXITCODE
     $ExitCode = $null
     $StopAfterScan = $false
@@ -71,30 +149,10 @@ for ($i = 1; $i -le $Rodadas; $i++) {
         $StopAfterScan = $true
         $Erros += "Arquivo work\STOP encontrado antes de iniciar o Luna."
     } else {
-        $Linhas = [IO.File]::ReadAllLines((Join-Path $Repo "work\uncovered_leaves.tsv"))
-        $Elegiveis = @(
-            $Candidato = $null
-            for ($Linha = 0; $Linha -lt $Linhas.Length; $Linha++) {
-                if ($Linhas[$Linha].StartsWith("FUNCTION`t")) {
-                    $Candidato = $null
-                    $Campos = $Linhas[$Linha].Split([char]9)
-                    if ($Campos.Count -lt 8 -or $Campos[1] -notmatch '^0x[0-9A-Fa-f]{8}$') { continue }
-                    if ($Campos[5] -notin @('leaf', 'direct_calls')) { continue }
-                    $Instrucoes = [int]$Campos[4]
-                    if ($Instrucoes -lt $MinInstrucoes) { continue }
-                    $Nome = "func_$($Campos[1].Substring(2).ToUpperInvariant()).cpp"
-                    if ($Nome -in $AntesSrc -or $Nome -in $AntesNon) { continue }
-                    $Candidato = [pscustomobject]@{
-                        Endereco = $Campos[1]; Instrucoes = $Instrucoes; Nome = $Nome; Inicio = $Linha; Fim = $null
-                    }
-                } elseif ($Candidato -and $Linhas[$Linha] -ceq 'C_END') {
-                    $Candidato.Fim = $Linha
-                    $Candidato
-                    $Candidato = $null
-                }
-            }
-        )
-        $Elegiveis = @($Elegiveis | Sort-Object Instrucoes, Endereco)
+        $Linhas = [IO.File]::ReadAllLines($Fila)
+        $Elegiveis = @(Get-CandidatosPrioritarios -Linhas $Linhas |
+            Where-Object { $_.Nome -notin $AntesSrc -and $_.Nome -notin $AntesNon } |
+            Sort-Object Instrucoes, Endereco)
         $TotalEsperado = [Math]::Min($TamanhoLote, $Elegiveis.Count)
         $Enviadas = @()
         $Criadas = 0
@@ -105,11 +163,8 @@ for ($i = 1; $i -le $Rodadas; $i++) {
                 break
             }
             $Selecionadas = @($Elegiveis | Select-Object -Skip $Enviadas.Count -First ($TotalEsperado - $Criadas))
-            $Blocos = foreach ($Selecionada in $Selecionadas) {
-                $Linhas[$Selecionada.Inicio..$Selecionada.Fim]
-            }
             try {
-                [IO.File]::WriteAllLines($Recorte, [string[]]$Blocos)
+                Write-Recorte -Linhas $Linhas -Selecionadas $Selecionadas
             } catch {
                 $Erros += "Falha ao gravar work/current_wave_slice.tsv. $($_.Exception.Message)"
                 break
@@ -119,7 +174,7 @@ for ($i = 1; $i -le $Rodadas; $i++) {
             "Candidatos em work/current_wave_slice.tsv: $Enderecos" >> $LogTecnico
             $Prompt = @"
 Continue o projeto lendo AGENTS.md, README.md, docs/FUNCTION_INVENTORY.md, work/current_wave_slice.tsv e os headers pertinentes em include/.
-1. Trabalhe apenas nos $($Selecionadas.Count) candidatos deste recorte: $Enderecos. Use o pseudo-C entre C_BEGIN e C_END e confira a logica pelas instrucoes INS do recorte. Use as structs e os tipos dos headers de include/ nas assinaturas e nos acessos a campos. Use include/ee_vu0_types.hpp para sceVu0FVECTOR, sceVu0FMATRIX, uint64_t e int64_t. Para undefined8, confira o registrador de retorno e o uso pelos chamadores antes de escolher entre um inteiro de 64 bits, um ponteiro ou outro tipo. Se um candidato continuar ambiguo, prossiga para os demais do recorte e informe os enderecos pulados. O script pai seleciona os substitutos. Escreva uma funcao C++98 com extern "C" em cada arquivo nonmatching/func_XXXXXXXX.cpp, com X em hexadecimal maiusculo.
+1. Trabalhe apenas nos $($Selecionadas.Count) candidatos deste recorte: $Enderecos. Use o pseudo-C entre C_BEGIN e C_END e confira a logica pelas instrucoes INS do recorte. Use as structs e os tipos dos headers de include/ nas assinaturas e nos acessos a campos. Use include/ee_vu0_types.hpp para sceVu0FVECTOR, sceVu0FMATRIX, uint64_t e int64_t. Para undefined8, confira o registrador de retorno e procure os chamadores no inventario local. Se nenhum chamador identificado ler o retorno de 64 bits (inclusive se o inventario nao identificar chamadores), declare a funcao com retorno void e continue a implementacao. Se houver leitura, use as instrucoes do chamador para fundamentar o tipo de retorno. Se uma outra ambiguidade impedir a implementacao, prossiga para os demais do recorte e informe os enderecos pulados. O script pai seleciona os substitutos. Escreva uma funcao C++98 com extern "C" em cada arquivo nonmatching/func_XXXXXXXX.cpp, com X em hexadecimal maiusculo.
 2. Preserve o piloto src/func_001B3040.cpp e todos os outros fontes existentes. Nunca execute o mwccps2.exe original. Trabalhe inteiramente offline, usando as ferramentas locais e a exportacao ja disponivel. Grave os fontes em UTF-8 sem BOM. Use prototipos explicitos nos destinos de chamadas e simbolos func_XXXXXXXX e global_XXXXXXXX para os enderecos originais.
 3. Registre cada limite inclusivo em config/leaf_drafts.json uma unica vez por endereco, atualizando a entrada se ela ja existir. Use a ultima coluna da linha FUNCTION e confira se coincide com o endereco da ultima instrucao mais tres, incluindo o delay slot. Atualize work/function_inventory.tsv com o caminho de fonte e a evidencia da listagem. Leia com UTF-8 explicito (utf-8-sig para aceitar BOM) e grave UTF-8 sem BOM, de preferencia com csv do Python local. Confira que cada linha tem o mesmo numero de campos do cabecalho e que validated_end_inclusive fica vazio em triaged_candidate. Preserve as linhas, classificacoes e revisoes do inventario, use triaged_candidate quando registrar triagem, deixe limites provisorios na nota de evidencia e evite reformatar os arquivos por inteiro.
 4. Confira que registrou os enderecos efetivamente implementados. Se precisar checar sintaxe, use o g++ local do PS2DEV com -std=c++98 -fsyntax-only -Iinclude. O script pai executa o build, as promocoes e function_progress.py no pos-loop. Nao rode esses comandos nesta sessao nem edite os scripts, docs ou o Ghidra.

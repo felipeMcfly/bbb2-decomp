@@ -26,3 +26,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 Thumbs.db
+
+# Local C++ derived from the EE instruction export.
+/src/recomp_fallback/

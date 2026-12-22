@@ -1,11 +1,12 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 
-extern volatile uint8_t global_00340420;
-extern volatile uint32_t global_00340A20;
-extern volatile uint16_t global_00340A24;
-extern volatile uint8_t global_00340A18;
-extern volatile uint8_t global_00340A1C;
-extern volatile int16_t global_00340A28;
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint8_t, 00340420);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint16_t, 00340A20);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint16_t, 00340A24);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint8_t, 00340A18);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint8_t, 00340A1C);
+BLEACH_EE_GLOBAL_EXTERN BLEACH_EE_GLOBAL(volatile uint16_t, 00340A28);
 
 extern "C" void func_002EA3A0(void)
 {
@@ -23,7 +24,7 @@ extern "C" void func_002EA3A0(void)
                 global_00340A24 = static_cast<uint16_t>(
                     static_cast<int32_t>(value - 2147483648.0f));
             }
-            --global_00340A20;
+            global_00340A20 = static_cast<uint16_t>(global_00340A20 - 1u);
         }
     } else if (global_00340420 == 0) {
         if (global_00340A20 == 0) {
@@ -43,7 +44,7 @@ extern "C" void func_002EA3A0(void)
                 global_00340A18 = static_cast<uint8_t>(
                     static_cast<int32_t>(value - 2147483648.0f));
             }
-            --global_00340A20;
+            global_00340A20 = static_cast<uint16_t>(global_00340A20 - 1u);
             if (global_00340A20 == 0) {
                 global_00340A24 = 1;
             }

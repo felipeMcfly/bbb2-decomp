@@ -1,9 +1,10 @@
 #include "ee_integer_types.hpp"
 #include "game_leaf_wave_slice_candidates.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" volatile uint32_t global_00340A8C;
-extern "C" volatile uint32_t global_00340A90;
-extern "C" volatile uint32_t global_00340A94;
+extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A8C);
+extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A90);
+extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A94);
 extern "C" void func_0011C0B0(uint32_t, int32_t, uint32_t);
 extern "C" int32_t func_001A0EF0();
 extern "C" uint32_t func_001A14D0();
@@ -15,8 +16,8 @@ extern "C" uint32_t func_001A0F60();
 
 extern "C" void func_00315570(uint8_t first_value, int32_t second_value)
 {
-    uint8_t* first = reinterpret_cast<uint8_t*>(global_00340A90);
-    uint8_t* second = reinterpret_cast<uint8_t*>(global_00340A94);
+    uint8_t* first = bleach::pc::ee_data_pointer<uint8_t>(global_00340A90);
+    uint8_t* second = bleach::pc::ee_data_pointer<uint8_t>(global_00340A94);
     uint32_t size = global_00340A8C;
     uint32_t i;
     uint32_t sum;
