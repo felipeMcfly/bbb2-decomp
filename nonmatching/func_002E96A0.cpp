@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" {
 uint32_t func_0012E8C0(void);
@@ -77,7 +78,7 @@ extern "C" uint32_t func_002E96A0(uint32_t input)
     ((uint16_t*)words)[20] = 0x9400;
     ((uint16_t*)words)[21] = 0x8E00;
     words[11] = 0x7FFFFFFF;
-    handle = func_00136610((uint32_t)(words + 12), 0x48);
+    handle = func_00136610(bleach::pc::ee_address(words + 12), 0x48);
     if ((uint32_t)global_00334FB0[0] == 0x1F)
         global_00334FB0[0] = 1;
     else
@@ -114,7 +115,7 @@ extern "C" uint32_t func_002E96A0(uint32_t input)
     ((uint16_t*)words)[20] = 0x9400;
     ((uint16_t*)words)[21] = 0x8E00;
     words[11] = 0x7FFFFFFF;
-    handle = func_00136610((uint32_t)(words + 12), 0x44);
+    handle = func_00136610(bleach::pc::ee_address(words + 12), 0x44);
     next = func_0012E8E0();
     handle = func_00136580(handle, (uint64_t)next | 0xA0000);
     handle = func_001365E0(handle, 0x517FD);

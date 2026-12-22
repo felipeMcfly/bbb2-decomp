@@ -1,9 +1,10 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint64_t func_0011C0B0(...);
 extern "C" uint64_t func_002484A0(...);
 extern "C" uint64_t func_00315320(...);
-extern "C" uint64_t func_00124C48(float, float, float, uint32_t);
+extern "C" uint64_t func_00124C48(float, float, float, void*);
 extern "C" uint64_t func_00246280(...);
 extern "C" uint64_t func_00246330(...);
 extern "C" uint64_t func_00160DC0(...);
@@ -27,11 +28,11 @@ extern "C" void func_0029A790(uint16_t kind, uint32_t actor, uint16_t first,
     const uint32_t arena = static_cast<uint32_t>(func_002484A0(0xFFFFFFFFu));
     const uint32_t descriptor = static_cast<uint32_t>(func_00315320(arena, first, second));
     if (descriptor == 0) {
-        func_00124C48(0.0f, 0.0f, 0.0f, reinterpret_cast<uint32_t>(packet));
+        func_00124C48(0.0f, 0.0f, 0.0f, packet);
     } else {
-        volatile float* const values = reinterpret_cast<volatile float*>(descriptor);
-        func_00124C48(values[0], values[1], values[2], reinterpret_cast<uint32_t>(packet));
-        table_value = *reinterpret_cast<volatile uint16_t*>(descriptor + 0x0E);
+        const volatile float* const values = bleach::pc::ee_data_pointer<volatile float>(descriptor);
+        func_00124C48(values[0], values[1], values[2], packet);
+        table_value = *bleach::pc::ee_data_pointer<volatile uint16_t>(descriptor + 0x0E);
     }
 
     if (kind == 2) {

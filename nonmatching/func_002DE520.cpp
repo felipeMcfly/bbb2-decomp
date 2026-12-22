@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void* func_00137D70(uint32_t);
 extern "C" void func_0011BEF8(void*, const void*, uint32_t);
@@ -27,7 +28,7 @@ extern "C" int32_t func_002DE520(uint32_t index, int16_t key)
     }
     int16_t copied_key = *reinterpret_cast<const int16_t*>(local + 4);
     const int16_t* table = static_cast<const int16_t*>(func_00137D70(
-        reinterpret_cast<uint32_t>(global_05E90001)));
+        BLEACH_EE_SYMBOL_ADDRESS(global_05E90001, 0x05E90001u)));
     int16_t count = table[0];
     const GameLeafLookupEntry2DE520* entries =
         reinterpret_cast<const GameLeafLookupEntry2DE520*>(

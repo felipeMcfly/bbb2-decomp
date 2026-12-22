@@ -10,7 +10,24 @@ $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 
 if ($SomenteScanner) {
-    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") 326
+    # Entry-loop graph in docs/CALLGRAPH_ENTRY.md. Ranges end at the last byte.
+    $Prioridades = @(
+        '0x00100008', '0x00100200', '0x00100720', '0x001007FC', '0x00100800',
+        '0x00125820', '0x00125870', '0x00125D20', '0x0012FDC0', '0x0012FE20',
+        '0x00138100', '0x001327A0', '0x00137B60', '0x0013EF50', '0x0012B670',
+        '0x0012ABD0', '0x0012B4DC', '0x0012B638',
+        '0x00109620', '0x00109630', '0x00132D00', '0x002EA3A0',
+        '0x0012C0C0', '0x0012F390', '0x0012E8A0', '0x0012E890', '0x0012E880',
+        '0x00135DD0', '0x00136290', '0x00135F80', '0x00135D90', '0x0012F3E0',
+        '0x0012F460', '0x002EA610', '0x0012E960', '0x001366D0', '0x00135D10',
+        '0x001266C0', '0x00126F10', '0x00126AD0', '0x0012C130', '0x0012E920',
+        '0x00127700', '0x0012A070', '0x0012A2E0', '0x00127C50', '0x002E96A0',
+        '0x0012A560', '0x0012A960:0x0012A967', '0x0012A950:0x0012A957',
+        '0x0012A940:0x0012A947', '0x0012A970:0x0012ABB3', '0x00136580', '0x002E9D90',
+        '0x00137B8C', '0x0013EFF8', '0x0013F020', '0x0013F0C4', '0x0013F170',
+        '0x0012C170', '0x0012CA80'
+    )
+    & cmd.exe /c (Join-Path $Repo "work\run_uncovered_leaves.cmd") 326 @Prioridades
     exit $LASTEXITCODE
 }
 

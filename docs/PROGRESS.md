@@ -9,14 +9,14 @@ Current project-level progress:
 | Measure | Count |
 | --- | ---: |
 | Entries inventoried | 7,126 / 7,126 |
-| Ghidra register candidates triaged (boundaries still provisional) | 1,225 / 7,126 |
+| Ghidra register candidates triaged (boundaries still provisional) | 1,226 / 7,126 |
 | Boundaries validated | 928 / 7,126 |
 | Excluded from game scanning as SDK, runtime or middleware | 320 / 7,126 |
 | Assigned to a Bleach module | 292 / 7,126 |
 | Assigned to a source file | 3,475 / 7,126 |
 | decomp.me 100% results reported by contributors | 1 / 7,126 |
 | Byte matches verified in compiled objects | 796 / 7,126 |
-| Exact local CodeWarrior-compatible object matches | 796 / 2,868 |
+| Exact local CodeWarrior-compatible object matches | 796 / 2,869 |
 | Byte matches verified in isolated linked ELF pilots | 796 / 7,126 |
 | Byte matches verified in the linked game build | 0 / 7,126 |
 | Function source files in `src/` and `nonmatching/` | 3,475 |
@@ -61,6 +61,22 @@ Source coverage requires a mapped file on disk. Exact percentages use verified o
 Of 796 promoted sources, 291 have a game module, 504 await ownership evidence, and 1 belong to SDK, runtime, or middleware.
 
 See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.
+
+## Native PC source layout
+
+| Folder under `src/modules/` | Source views | In native archive | Pending EE ABI |
+| --- | ---: | ---: | ---: |
+| `battle` | 99 | 99 | 0 |
+| `character` | 152 | 152 | 0 |
+| `ui` | 39 | 39 | 0 |
+| `sound` | 0 | 0 | 0 |
+| `system` | 4 | 4 | 0 |
+| `system/platform` | 7 | 7 | 0 |
+| `system/unassigned` | 3,174 | 3,174 | 0 |
+
+The layout indexes 3,475 canonical sources. The platform folder holds reviewed SDK or middleware references. The unassigned folder holds sources with open ownership. Native archive membership tracks the build selection. See [PC porting](PC_PORT.md#native-module-library).
+
+Large-candidate PC triage covers 142 entries. 6 are queued for runtime/HAL review and 136 for engine review. See [per-entry evidence](PC_PORT.md#unsourced-candidates-over-326-instruction-words).
 
 ## Accounting rules
 

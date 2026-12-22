@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002D3310-0x002D364F; boundary is provisional.
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_wave_slice_followup.hpp"
 
 extern "C" int32_t func_00161A00(uint32_t, uint32_t);
@@ -34,7 +35,7 @@ static GameLeafEntry2D3310* allocate_entry(const GameLeafCallback2D3260* callbac
 {
     uint32_t detail = func_00149BF0(callback->value_00, 0, kind);
     GameLeafEntry2D3310* entry = func_0013F9F0(
-        reinterpret_cast<uint32_t>(global_002D3840), 0x38, row, count, 0, 6);
+        BLEACH_EE_SYMBOL_ADDRESS(global_002D3840, 0x002D3840u), 0x38, row, count, 0, 6);
     if (entry != 0)
         entry->value_30 = detail;
     return entry;
@@ -84,7 +85,7 @@ extern "C" int32_t func_002D3310(GameLeafCallback2D3260* callback)
             initialize_entry(entry, callback->value_00, callback->resource_0C,
                              type, 0);
     }
-    func_0013F5A0(reinterpret_cast<uint32_t>(global_002D3260));
-    func_0013F570(reinterpret_cast<uint32_t>(global_002D3250));
+    func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(global_002D3260, 0x002D3260u));
+    func_0013F570(BLEACH_EE_SYMBOL_ADDRESS(global_002D3250, 0x002D3250u));
     return 0;
 }

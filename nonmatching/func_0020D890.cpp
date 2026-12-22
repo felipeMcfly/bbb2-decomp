@@ -1,4 +1,5 @@
 #include "ee_leaf_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void func_0027C990(void*, void*, void*, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -29,8 +30,8 @@ extern "C" int func_0020D890(unsigned char* self)
     func_0027EC70(first, second, 0, self, 0, 0);
     func_00291940(70.0f, 0x362, self + 0x30, 0, 0x80);
     *reinterpret_cast<uint32_t*>(self + 0x1D0) = 0x10;
-    func_0013F5A0(reinterpret_cast<uint32_t>(&func_0020D830));
-    func_0013F5B0(reinterpret_cast<uint32_t>(&func_0020D7D0), 0x450);
+    func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(&func_0020D830, 0x0020D830u));
+    func_0013F5B0(BLEACH_EE_SYMBOL_ADDRESS(&func_0020D7D0, 0x0020D7D0u), 0x450);
     func_0013F590(global_0020D7C0);
     func_0013F570(global_0020D7B0);
     return 1;

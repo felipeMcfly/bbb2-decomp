@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 struct GameLeafObject302F40
 {
@@ -19,6 +20,6 @@ extern "C" void func_00302F40(GameLeafObject302F40* object)
             func_00149D70(object);
         if (object->resource_18 != 0u)
             func_00149D70(reinterpret_cast<uint8_t*>(object) + 0x14);
-        func_00125B50(reinterpret_cast<uint32_t>(object));
+        func_00125B50(bleach::pc::ee_address(object));
     }
 }

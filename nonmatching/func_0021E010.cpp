@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void* func_001ACED0();
 extern "C" void* func_00137D70(void* context);
@@ -28,7 +29,7 @@ extern "C" int32_t func_0021E010(uint32_t* object)
     func_00156E90(object[0],0,0);
     void* draw=func_00151820(object[0],0,0,1,0,0);
     void* texture=func_00245120();
-    func_001542C0(draw,context,reinterpret_cast<uint32_t>(texture),0,0xC88,0xF);
+    func_001542C0(draw,context,bleach::pc::ee_address(texture),0,0xC88,0xF);
     void* resource=func_00139850(context,0);
     int32_t x,y;
     func_003078F0(&x,&y,resource,0x15);
@@ -42,7 +43,7 @@ extern "C" int32_t func_0021E010(uint32_t* object)
 
     draw=func_00151820(object[0],0,2,1,0,0);
     texture=func_002450F0();
-    func_001542C0(draw,context,reinterpret_cast<uint32_t>(texture)+10,0,0xC88,0xF);
+    func_001542C0(draw,context,bleach::pc::ee_address(texture)+10,0,0xC88,0xF);
     resource=func_00139850(context,0);
     func_003078F0(&x,&y,resource,0x17);
     func_00154120(draw,static_cast<float>(x+0x20),static_cast<float>(y+0x20));

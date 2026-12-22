@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" {
 void func_001460C0(void*);
@@ -20,7 +21,7 @@ extern "C" int32_t func_0026D0F0(Func0026D0F0Callback* self)
     func_001460C0(reinterpret_cast<void*>(owner->matrix_04));
     owner->state_1C &= 0xFD;
     uint32_t* object = reinterpret_cast<uint32_t*>(func_0013F470());
-    self->object = reinterpret_cast<uint32_t>(object);
+    self->object = bleach::pc::ee_address(object);
     if (static_cast<int16_t>(reinterpret_cast<int32_t*>(self)[0xE]) == 0x0C00)
     {
         uint16_t state = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(object) + 0x27A);

@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_leaf_types.hpp"
 #include "game_state_globals.hpp"
 
@@ -18,6 +19,6 @@ extern "C" uint32_t func_0023C7C0(GameContextState* context)
         (global_003402E0 == 0u && context->value_264 != 0u))
         func_0022B890(context->value_264, 0u);
 
-    func_0013EEB0(reinterpret_cast<uint32_t>(&func_0023C750));
+    func_0013EEB0(BLEACH_EE_SYMBOL_ADDRESS(&func_0023C750, 0x0023C750u));
     return 0;
 }

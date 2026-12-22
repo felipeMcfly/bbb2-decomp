@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 extern "C" uint32_t func_002CB4E0(uint32_t,...); extern "C" uint32_t func_0013F9F0(uint32_t,...);
 extern "C" uint32_t func_001F0F60(uint32_t* words,uint32_t a1,uint32_t a2,uint32_t a3,uint32_t t0)
 {
@@ -8,5 +9,5 @@ extern "C" uint32_t func_001F0F60(uint32_t* words,uint32_t a1,uint32_t a2,uint32
       for(int i=0;i<4;i++)p[0x70/4+i]=*reinterpret_cast<uint32_t*>(ctx+0xF0+i*4);
       p[0xC0/4]=a1;p[0xC4/4]=a2;p[0xC8/4]=a3;p[0xCC/4]=t0;
       p[0xD0/4]=*reinterpret_cast<uint16_t*>(ctx+0x27A); }
-    return reinterpret_cast<uint32_t>(p);
+    return bleach::pc::ee_address(p);
 }

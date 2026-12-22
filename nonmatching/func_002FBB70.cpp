@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void func_002F9770(void* record);
 extern "C" void func_002FBC10(void* owner);
@@ -22,5 +23,5 @@ extern "C" void func_002FBB70(uint8_t* owner)
     func_002F9770(owner);
     func_002F9770(owner + 0x4C);
     func_001265F0(0, 0x28,
-                  reinterpret_cast<uint32_t>(&func_002FBC10), owner);
+                  BLEACH_EE_SYMBOL_ADDRESS(&func_002FBC10, 0x002FBC10u), owner);
 }

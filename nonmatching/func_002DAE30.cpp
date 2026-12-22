@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_leaf_types.hpp"
 
 extern "C" void func_0011C0B0(void* destination, int32_t value, int32_t byte_count);
@@ -20,7 +21,7 @@ extern "C" void func_002DAE30(uint32_t* output, int32_t capacity, int32_t end_va
     int32_t found = 0;
     while (node != 0) {
         if (end_value == static_cast<int32_t>(node->value_04 + node->value_08)) {
-            output[found++] = reinterpret_cast<uint32_t>(node);
+            output[found++] = bleach::pc::ee_address(node);
             if (capacity <= found)
                 return;
         }

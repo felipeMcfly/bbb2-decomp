@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void func_0030E7E0(void* object, uint32_t value, uint16_t key, uint32_t flags);
@@ -17,9 +18,10 @@ extern "C" void func_0027C8B0(GameLeafObject27C7F0* object, uint16_t key,
     if (enabled == 0)
         object->value_6C = object->value_14C;
     int32_t bytes = count * 0x30;
-    object->allocation_28 = reinterpret_cast<uint32_t>(func_00125CB0(bytes));
+    void* const allocation = func_00125CB0(bytes);
+    object->allocation_28 = bleach::pc::ee_address(allocation);
     object->count_1E = static_cast<uint8_t>(count);
-    func_0011BEF8(reinterpret_cast<void*>(object->allocation_28), source, bytes);
+    func_0011BEF8(allocation, source, bytes);
     object->state_40 = 1;
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(object) + 0x58) = 1;
 }

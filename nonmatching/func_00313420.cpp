@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" void* func_00126070(uint32_t pool, uint32_t size);
@@ -28,7 +29,7 @@ extern "C" uint32_t func_00313420(Leaf13420Owner* owner, int32_t index, void* pa
         return 0;
     }
     output->id=owner->sequence++;
-    output->argument=reinterpret_cast<uint32_t>(parent);
+    output->argument=bleach::pc::ee_address(parent);
     output->entry=entry;
     output->unknown_14=entry->duration==0x8000?0x7FFFFFFF:entry->duration;
     output->scale=entry->scale<0.0f?-entry->scale:entry->scale;
@@ -39,10 +40,10 @@ extern "C" uint32_t func_00313420(Leaf13420Owner* owner, int32_t index, void* pa
     if (first!=0) { func_001241C8(&temporary); func_0012C3A0(&temporary,first); func_00124048(&output->transform,&output->transform,&temporary); }
     if (second!=0) func_00124048(&output->transform,&output->transform,second);
     output->unknown_F0=0;
-    if (parent!=0) { func_00123DA0(&temporary,reinterpret_cast<sceVu0FVECTOR*>(static_cast<uint8_t*>(parent)+0x70)); func_00124048(&output->transform,&output->transform,&temporary); output->unknown_F0=reinterpret_cast<uint32_t>(static_cast<uint8_t*>(parent)+0x70); ++*reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(parent)+0xF8); }
+    if (parent!=0) { func_00123DA0(&temporary,reinterpret_cast<sceVu0FVECTOR*>(static_cast<uint8_t*>(parent)+0x70)); func_00124048(&output->transform,&output->transform,&temporary); output->unknown_F0=bleach::pc::ee_address(static_cast<uint8_t*>(parent)+0x70); ++*reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(parent)+0xF8); }
     output->unknown_F4=0; output->state=0; output->next=0; output->previous=0;
-    if (owner->last==0) owner->first=reinterpret_cast<uint32_t>(output);
-    else *reinterpret_cast<uint32_t*>(owner->last)=reinterpret_cast<uint32_t>(output);
-    owner->last=reinterpret_cast<uint32_t>(output);
+    if (owner->last==0) owner->first=bleach::pc::ee_address(output);
+    else *reinterpret_cast<uint32_t*>(owner->last)=bleach::pc::ee_address(output);
+    owner->last=bleach::pc::ee_address(output);
     return output->id;
 }

@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void func_0013F470(void);
 extern "C" uint32_t func_001AD700(void);
@@ -44,8 +45,8 @@ extern "C" uint32_t func_0023AFD0(uint32_t* object)
     func_001540A0(16.0f, 2.0f, handle);
     func_00153FD0(0.8f, 0.8f, handle);
 
-    func_0013F5A0(reinterpret_cast<uint32_t>(global_0023AD70));
-    func_0013F590(reinterpret_cast<uint32_t>(global_0023AD20));
-    func_0013F570(reinterpret_cast<uint32_t>(global_0023AD10));
+    func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(global_0023AD70, 0x0023AD70u));
+    func_0013F590(BLEACH_EE_SYMBOL_ADDRESS(global_0023AD20, 0x0023AD20u));
+    func_0013F570(BLEACH_EE_SYMBOL_ADDRESS(global_0023AD10, 0x0023AD10u));
     return 1;
 }

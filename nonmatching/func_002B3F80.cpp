@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint8_t global_00331390[];
 extern "C" uint8_t global_002B3ED0[];
@@ -27,7 +28,7 @@ extern "C" int32_t func_002B3F80(sceVu0FVECTOR* object)
     func_0027C990(bytes + 0x10, object, object, 300);
     uint32_t first;
     if (*reinterpret_cast<uint32_t*>(context + 0x1E4) == 0) {
-        *reinterpret_cast<uint32_t*>(context + 0x1E4) = reinterpret_cast<uint32_t>(bytes + 0x10);
+        *reinterpret_cast<uint32_t*>(context + 0x1E4) = bleach::pc::ee_address(bytes + 0x10);
         func_0027C8B0(bytes + 0x10, *reinterpret_cast<uint32_t*>(context + 0x4C), global_00331390, 1, 1);
         first = *reinterpret_cast<uint32_t*>(context + 0x40);
     } else {

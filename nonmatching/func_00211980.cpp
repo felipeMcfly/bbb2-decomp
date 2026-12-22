@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 extern "C" {
 int32_t func_0027C1A0(uint32_t); void func_0027DC60(uint32_t,void*); void* func_002CBD50(); void* func_002CBC90(void*);
@@ -12,8 +13,8 @@ uint32_t func_002915F0(int32_t,float,const sceVu0FVECTOR*,uint32_t,int32_t);
 struct Object211980 { uint8_t unknown_00_2F[0x30]; sceVu0FVECTOR position_30; uint32_t value_40; uint32_t group_48; uint32_t mode_50; uint32_t owner_54; uint8_t unknown_58_5F[8]; uint8_t unknown_60_25F[0x200]; uint32_t result_260; uint8_t unknown_264[4]; };
 extern "C" int32_t func_00211980(Object211980* p)
 {
- if(func_0027C1A0(reinterpret_cast<uint32_t>(p)+0xE0)!=0 || (p->owner_54 && *reinterpret_cast<int32_t*>(static_cast<uintptr_t>(p->owner_54))==1)){func_0013F530();return 0;}
- func_0027DC60(reinterpret_cast<uint32_t>(p)+0x60,p);
+ if(func_0027C1A0(bleach::pc::ee_address(p)+0xE0)!=0 || (p->owner_54 && *reinterpret_cast<int32_t*>(static_cast<uintptr_t>(p->owner_54))==1)){func_0013F530();return 0;}
+ func_0027DC60(bleach::pc::ee_address(p)+0x60,p);
  GameLeafActorTaskWave* actor=static_cast<GameLeafActorTaskWave*>(func_002CBD50());
  while(actor){
   if(p->group_48!=actor->value_00E){

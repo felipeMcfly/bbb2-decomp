@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint8_t global_003396B0[];
 extern "C" uint8_t global_00339670[];
@@ -37,7 +38,7 @@ extern "C" uint8_t* func_00310600(uint8_t* output, const uint32_t* second, const
     *reinterpret_cast<uint16_t*>(first_end + 0x00) = 1;
     first_end[0x02] = 0;
     first_end[0x03] = 0x30;
-    *reinterpret_cast<uint32_t*>(first_end + 0x04) = reinterpret_cast<uint32_t>(global_003396B0);
+    *reinterpret_cast<uint32_t*>(first_end + 0x04) = BLEACH_EE_SYMBOL_ADDRESS(global_003396B0, 0x003396B0u);
     *reinterpret_cast<uint32_t*>(first_end + 0x08) = 0x00000101;
     *reinterpret_cast<uint32_t*>(first_end + 0x0C) = 0x00018000;
 
@@ -56,7 +57,7 @@ extern "C" uint8_t* func_00310600(uint8_t* output, const uint32_t* second, const
     *reinterpret_cast<uint16_t*>(second_end + 0x00) = 4;
     second_end[0x02] = 0;
     second_end[0x03] = 0x30;
-    *reinterpret_cast<uint32_t*>(second_end + 0x04) = reinterpret_cast<uint32_t>(global_00339670);
+    *reinterpret_cast<uint32_t*>(second_end + 0x04) = BLEACH_EE_SYMBOL_ADDRESS(global_00339670, 0x00339670u);
     *reinterpret_cast<uint32_t*>(second_end + 0x08) = 0x00010102;
     *reinterpret_cast<uint32_t*>(second_end + 0x0C) = 0x00018000;
     return second_end + 0x10;

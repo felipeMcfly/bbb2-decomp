@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void* func_00137D70(uint32_t key);
@@ -32,8 +33,8 @@ extern "C" void func_0027EFA0(uint32_t kind, uint32_t index,
     GameLeafAllocation27E9E0* result = static_cast<GameLeafAllocation27E9E0*>(
         func_0013F9F0(global_0027E440, 0xE0u, 0x415u, kind, mode, owner ? 7u : 1u));
     if (result == 0) return;
-    result->value_C4 = reinterpret_cast<uint32_t>(first);
-    result->value_C8 = reinterpret_cast<uint32_t>(second);
+    result->value_C4 = bleach::pc::ee_address(first);
+    result->value_C8 = bleach::pc::ee_address(second);
     result->value_D4 = global_0032F740[index * 4u + 3u];
     if (transform == 0) {
         func_001241C8(*reinterpret_cast<sceVu0FVECTOR*>(

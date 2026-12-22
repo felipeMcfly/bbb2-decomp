@@ -1,4 +1,5 @@
 #include "game_leaf_task_record.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 
 extern "C" {
@@ -51,11 +52,11 @@ extern "C" int32_t func_00266090(GameLeafTaskRecord* task, int32_t parameter)
             func_00123F20(*position, *position, direction);
             task->unknown_48E = (uint8_t)((task->unknown_48E & 0xDF) | 0x20);
         }
-        func_00123FF0(func_00256670((uint32_t)task->resource_2DC, 0x250, 0),
+        func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource_2DC), 0x250, 0),
                       task->vector_130, direction);
         mode = (task->flags_484 & 0xF) >> 2;
         animation = mode == 0 ? 0x252 : (mode < 2 ? 0x290 : (mode < 3 ? 0x291 : 0x292));
-        amount = -(float)func_00256670((uint32_t)task->resource_2DC, animation, 0);
+        amount = -(float)func_00256670(bleach::pc::ee_address(task->resource_2DC), animation, 0);
         if (raw[0x4BD] & 0x80) amount *= 1.2f;
         task->vector_130[1] = amount;
         if (parameter != 0) {
@@ -69,9 +70,9 @@ extern "C" int32_t func_00266090(GameLeafTaskRecord* task, int32_t parameter)
         result = func_00276BD0(task);
         if (result == 0) {
             func_0025EE20(task);
-            task->vector_130[0] *= (float)func_00256670((uint32_t)task->resource_2DC, 0x251, 0);
-            task->vector_130[2] *= (float)func_00256670((uint32_t)task->resource_2DC, 0x251, 0);
-            task->vector_130[1] += (float)func_00256670((uint32_t)task->resource_2DC, 0x253, 0);
+            task->vector_130[0] *= (float)func_00256670(bleach::pc::ee_address(task->resource_2DC), 0x251, 0);
+            task->vector_130[2] *= (float)func_00256670(bleach::pc::ee_address(task->resource_2DC), 0x251, 0);
+            task->vector_130[1] += (float)func_00256670(bleach::pc::ee_address(task->resource_2DC), 0x253, 0);
             func_00123F20(*position, *position, task->vector_130);
             return 0;
         }
@@ -90,11 +91,11 @@ extern "C" int32_t func_00266090(GameLeafTaskRecord* task, int32_t parameter)
         func_00123F20(*position, *position, direction);
         task->unknown_48E = (uint8_t)((task->unknown_48E & 0xDF) | 0x20);
     }
-    func_00123FF0(func_00256670((uint32_t)task->resource_2DC, 0x250, 0),
+    func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource_2DC), 0x250, 0),
                   task->vector_130, direction);
     mode = (task->flags_484 & 0xF) >> 2;
     animation = mode == 0 ? 0x252 : (mode < 2 ? 0x290 : (mode < 3 ? 0x291 : 0x292));
-    task->vector_130[1] = (float)func_00256670((uint32_t)task->resource_2DC, animation, 0);
+    task->vector_130[1] = (float)func_00256670(bleach::pc::ee_address(task->resource_2DC), animation, 0);
     if (task->flags_485 & 0x10) task->vector_130[1] *= 0.7f;
     if (raw[0x4BD] & 0x80) task->vector_130[1] *= 1.2f;
     if (parameter != 0) task->vector_130[1] = 0.0f;

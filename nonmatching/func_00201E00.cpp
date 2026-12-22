@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_002CB350(uint32_t value);
 extern "C" uint32_t func_00149BF0(uint32_t address, int32_t zero, int32_t mode);
@@ -32,7 +33,7 @@ extern "C" int32_t func_00201E00(Func00201E00Object* object)
     }
     else if (object->secondary_count_1A4 > 0)
     {
-        func_0030E140(reinterpret_cast<uint32_t>(object->vector_words_034));
+        func_0030E140(bleach::pc::ee_address(object->vector_words_034));
         --object->secondary_count_1A4;
     }
     return 0;

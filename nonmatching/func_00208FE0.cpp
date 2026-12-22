@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" int32_t func_0027DC60(uint32_t subobject, uint32_t owner);
 extern "C" int32_t func_0027C1A0(uint32_t subobject);
@@ -15,9 +16,9 @@ struct Func00208FE0Value { uint8_t unknown_00_0F[0x10]; float value_10; };
 
 extern "C" int32_t func_00208FE0(Func00208FE0Object* object)
 {
-    if (func_0027DC60(reinterpret_cast<uint32_t>(object->subobject_050),
-                      reinterpret_cast<uint32_t>(object)) != 0 ||
-        func_0027C1A0(reinterpret_cast<uint32_t>(object->subobject_050 + 0x80)) != 0)
+    if (func_0027DC60(bleach::pc::ee_address(object->subobject_050),
+                      bleach::pc::ee_address(object)) != 0 ||
+        func_0027C1A0(bleach::pc::ee_address(object->subobject_050 + 0x80)) != 0)
     {
         func_0013F530();
         return 0;

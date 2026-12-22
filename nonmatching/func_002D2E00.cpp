@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void* func_0013F9F0(void*, int32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" uint8_t global_002D2C90[];
@@ -17,11 +18,11 @@ extern "C" void func_002D2E00(uint32_t* resource, uint32_t value_30,
     uint8_t* flags = object + 0x4C;
     if (resource == 0) {
         *reinterpret_cast<uint32_t*>(object + 0x50) =
-            reinterpret_cast<uint32_t>(object + 0x60);
+            bleach::pc::ee_address(object + 0x60);
         *flags = static_cast<uint8_t>((*flags & 0xFE) | 1);
     } else {
         *reinterpret_cast<uint32_t*>(object + 0x50) =
-            reinterpret_cast<uint32_t>(resource);
+            bleach::pc::ee_address(resource);
         *flags = static_cast<uint8_t>(*flags & 0xFE);
     }
     if (vector == 0) {

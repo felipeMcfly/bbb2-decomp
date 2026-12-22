@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_record_2fb.hpp"
 
 extern "C" void* func_002DBBF0(void);
@@ -18,8 +19,7 @@ extern "C" void func_002F8A00(uint32_t unused_0,
     }
 
     if (request->mode_08 == 1u) {
-        request->value_00 = reinterpret_cast<uint32_t>(
-            func_00131F70(request->value_00, request->value_04, 0x80u, 0x40u));
+        request->value_00 = bleach::pc::ee_address(func_00131F70(request->value_00, request->value_04, 0x80u, 0x40u));
     } else if (request->mode_08 == 0u && (request->flags_09 & 1u) != 0) {
         request->flags_09 = static_cast<uint8_t>(request->flags_09 & 0xFEu);
         func_001325A0(reinterpret_cast<void*>(request->value_04));

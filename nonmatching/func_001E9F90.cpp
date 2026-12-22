@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
 extern "C" {
@@ -39,7 +40,7 @@ struct Object1E9F90 {
 
 extern "C" int32_t func_001E9F90(Object1E9F90* self)
 {
-    if (func_0027C1A0(reinterpret_cast<uint32_t>(&self->resource_090)) == 0 &&
+    if (func_0027C1A0(bleach::pc::ee_address(&self->resource_090)) == 0 &&
         *reinterpret_cast<int32_t*>(static_cast<uintptr_t>(self->status_pointer_084)) != 1 && self->state_230 == 0) {
         if (self->mode_214 == 0) {
             self->vector_040[0] = self->position_030[0]; self->vector_040[1] = self->position_030[1];
@@ -55,7 +56,7 @@ extern "C" int32_t func_001E9F90(Object1E9F90* self)
             uint32_t a=func_0016F170(0x2B00,2), b=func_0016F170(0x2B00,1);
             func_0027E9E0(a,b,0,self,0); self->countdown_210=30;
         } else --self->countdown_210;
-        int32_t ready=func_0027C160(reinterpret_cast<uint32_t>(&self->resource_090));
+        int32_t ready=func_0027C160(bleach::pc::ee_address(&self->resource_090));
         if (ready != 0) func_00291940(0x368,70.0f,&self->position_030,0,0x80);
         if (ready != 0 || self->flag_A9 != 0) {
             uint32_t a=func_0016F170(0x2B00,0), b=func_0016F170(0x2B00,1);

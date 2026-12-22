@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_0013F470(void);
 extern "C" void func_00123408(float, void*);
@@ -52,8 +53,8 @@ extern "C" uint32_t func_002CD370(GameLeafObject2CD370* object)
         object->vector_C0[3] = (*source)[3];
     }
     object->state_D4 = 5;
-    func_0013F5A0(reinterpret_cast<uint32_t>(global_002CCFB0));
-    func_0013F590(reinterpret_cast<uint32_t>(global_002CCFA0));
-    func_0013F570(reinterpret_cast<uint32_t>(global_002CCF90));
+    func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(global_002CCFB0, 0x002CCFB0u));
+    func_0013F590(BLEACH_EE_SYMBOL_ADDRESS(global_002CCFA0, 0x002CCFA0u));
+    func_0013F570(BLEACH_EE_SYMBOL_ADDRESS(global_002CCF90, 0x002CCF90u));
     return 1;
 }

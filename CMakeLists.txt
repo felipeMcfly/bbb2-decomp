@@ -53,3 +53,58 @@ set_target_properties(bleach_pc_runtime PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(bleach_pc_runtime
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
     PRIVATE "${generated_dir}")
+
+# Project the canonical EE sources into the same module layout in every build.
+# The local source views are optional and are never required by the PS2 scripts.
+add_library(bleach_pc_modules STATIC)
+target_link_libraries(bleach_pc_modules PUBLIC bleach_pc_runtime)
+set_target_properties(bleach_pc_modules PROPERTIES CXX_EXTENSIONS OFF)
+include(src/modules/assignments.cmake)
+
+set(abi_pending_file "${CMAKE_CURRENT_SOURCE_DIR}/config/pc_abi_pending.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${abi_pending_file}")
+file(STRINGS "${abi_pending_file}" abi_pending REGEX "^func_[0-9A-F]+$")
+foreach(symbol IN LISTS abi_pending)
+    set("bleach_abi_pending_${symbol}" TRUE)
+endforeach()
+
+file(GLOB canonical_sources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/func_*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/nonmatching/func_*.cpp")
+foreach(original IN LISTS canonical_sources)
+    get_filename_component(symbol "${original}" NAME_WE)
+    if(DEFINED "bleach_seen_${symbol}")
+        message(FATAL_ERROR "Duplicate canonical source for ${symbol}")
+    endif()
+    set("bleach_seen_${symbol}" TRUE)
+    set(module "${bleach_module_${symbol}}")
+    if(NOT module)
+        set(module "system/unassigned")
+    endif()
+    set(view "${generated_dir}/modules/${module}/${symbol}.ee.cpp")
+    file(CONFIGURE OUTPUT "${view}" CONTENT "#include \"@original@\"\n" @ONLY NEWLINE_STYLE LF)
+    if(bleach_abi_pending_${symbol})
+        set_source_files_properties("${view}" PROPERTIES HEADER_FILE_ONLY TRUE)
+    endif()
+    list(APPEND module_views "${view}")
+endforeach()
+target_sources(bleach_pc_modules PRIVATE ${module_views})
+source_group(TREE "${generated_dir}/modules" FILES ${module_views})
+
+if(WIN32)
+    add_library(pc_win32_hal STATIC
+        src/pc_hal/pc_win32.cpp
+        src/pc_hal/pc_hal_stubs.cpp)
+    target_compile_features(pc_win32_hal PUBLIC cxx_std_20)
+    set_target_properties(pc_win32_hal PROPERTIES CXX_EXTENSIONS OFF)
+    target_include_directories(pc_win32_hal PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    target_link_libraries(pc_win32_hal PRIVATE user32 xinput9_1_0)
+
+    add_executable(pc_app src/pc_hal/pc_main.cpp)
+    set_target_properties(pc_app PROPERTIES CXX_EXTENSIONS OFF)
+    target_link_libraries(pc_app PRIVATE bleach_pc_runtime pc_win32_hal)
+    if(MINGW)
+        # Use the wide entry point and allow direct launch without LLVM DLLs on PATH.
+        target_link_options(pc_app PRIVATE -municode -static)
+    endif()
+endif()

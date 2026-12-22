@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_001001F0();
 extern "C" uint64_t func_002C0100(...);
@@ -27,7 +28,7 @@ extern "C" void func_002B8F00(uint32_t address)
     if ((flag & 0x02) != 0) {
         bytes[0xA74] = static_cast<uint8_t>((flag & 0xFE) | 1);
         float transform[4];
-        func_00124C48(0.0f, -10.0f, -10.0f, reinterpret_cast<uint32_t>(transform));
+        func_00124C48(0.0f, -10.0f, -10.0f, bleach::pc::ee_address(transform));
         func_00124100(transform, transform, words[0x290 / 4] + 0x10);
         func_00123F20(transform, transform, address + 0xF0);
         const uint32_t cue = words[0x498 / 4] == 0 ? 0x25 : 0x26;

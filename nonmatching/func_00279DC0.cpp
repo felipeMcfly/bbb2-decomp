@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x00279DC0-0x0027A0F3; boundary is provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void func_0025A2A0(GameLeafActorTaskWave*, uint32_t);
@@ -75,7 +76,7 @@ extern "C" uint64_t func_00279DC0(GameLeafActorTaskWave* task)
             int8_t value = *reinterpret_cast<int8_t*>(resource + 0xA5);
             if (value != 0)
             {
-                func_00292A00(task, reinterpret_cast<uint32_t>(reinterpret_cast<uint8_t*>(task) + 0x780), value,
+                func_00292A00(task, bleach::pc::ee_address(reinterpret_cast<uint8_t*>(task) + 0x780), value,
                               1, 0xFF, 0xFF, 0xFF);
                 *reinterpret_cast<uint8_t*>(resource + 0xA5) = 0;
             }

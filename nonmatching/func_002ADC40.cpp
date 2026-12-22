@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
@@ -53,13 +54,13 @@ extern "C" int32_t func_002ADC40(GameLeafObject2AB150* object)
     second = func_0016F170(0, 1);
     func_0027DDD0(bytes + 0xF0, first, second, 0, temporary);
     func_0027C990(bytes + 0x170, object->vector_10, object->vector_20, 300);
-    func_0027C980(bytes + 0x170, reinterpret_cast<uint32_t>(global_00330EF0), 1);
-    func_0027C8B0(bytes + 0x170, *reinterpret_cast<uint32_t*>(bytes + 0x5C), reinterpret_cast<uint32_t>(global_00330F10), 2, 0);
+    func_0027C980(bytes + 0x170, BLEACH_EE_SYMBOL_ADDRESS(global_00330EF0, 0x00330EF0u), 1);
+    func_0027C8B0(bytes + 0x170, *reinterpret_cast<uint32_t*>(bytes + 0x5C), BLEACH_EE_SYMBOL_ADDRESS(global_00330F10, 0x00330F10u), 2, 0);
     func_0027C720(bytes + 0x170, *reinterpret_cast<uint32_t*>(bytes + 0x50), *reinterpret_cast<uint32_t*>(bytes + 0x54));
     func_0027C6F0(bytes + 0x170, *reinterpret_cast<uint32_t*>(bytes));
     int32_t record = func_0030C270(*reinterpret_cast<uint32_t*>(bytes + 0x50), *reinterpret_cast<uint32_t*>(bytes + 0x54));
     func_0027C4D0(bytes + 0x170, *reinterpret_cast<uint32_t*>(bytes + 0x5C),
-        *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(record) + 0x1A), reinterpret_cast<uint32_t>(global_00330F70), 9);
+        *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(record) + 0x1A), BLEACH_EE_SYMBOL_ADDRESS(global_00330F70, 0x00330F70u), 9);
     func_0027C5C0(bytes + 0x170, temporary);
     func_0027C440(bytes + 0x170, temporary);
     func_0027BB30(bytes + 0x170);

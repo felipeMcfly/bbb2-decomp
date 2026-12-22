@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_layouts_2d.hpp"
 #include "game_leaf_records_2e7.hpp"
 
@@ -27,7 +28,7 @@ extern "C" uint32_t func_002E4030(GameLeafCommandStream2E* stream,
 
     *reinterpret_cast<uint32_t*>(result) = resource;
     func_002DA0F0(-1.0f, result);
-    func_002DA1C0(reinterpret_cast<uint32_t>(result), func_002E7AE0(4));
+    func_002DA1C0(bleach::pc::ee_address(result), func_002E7AE0(4));
     func_002DA200(reinterpret_cast<GameRecordDA1B0*>(result), 0x80u, 1);
     stream->cursor_08 += static_cast<uint32_t>(command->size_02) * 4u;
     return 1u;

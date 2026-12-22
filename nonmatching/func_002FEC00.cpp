@@ -1,4 +1,5 @@
 #include "game_leaf_record_2fb.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_00149AA0(uint32_t size);
 extern "C" void func_0013EEB0(uint32_t callback);
@@ -20,7 +21,7 @@ extern "C" uint32_t func_002FEC00(GameLeafOwner2FEC00* owner)
         }
     }
 
-    func_0013EEB0(reinterpret_cast<uint32_t>(&func_002FEC90));
+    func_0013EEB0(BLEACH_EE_SYMBOL_ADDRESS(&func_002FEC90, 0x002FEC90u));
     func_0012A8F0(0xF);
     return 1;
 }

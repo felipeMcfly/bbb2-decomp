@@ -11466,5 +11466,9 @@
   {
     "entry": "0x0029E5C0",
     "end_inclusive": "0x0029EF1B"
+  },
+  {
+    "entry": "0x002BCD70",
+    "end_inclusive": "0x002BDD23"
   }
 ]

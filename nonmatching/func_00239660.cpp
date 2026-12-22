@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" void func_00124610(sceVu0FVECTOR* out, const sceVu0FVECTOR* in);
@@ -42,7 +43,7 @@ extern "C" uint32_t func_00239660(void* object)
         int16_t* sequence = reinterpret_cast<int16_t*>(base+0xE6 + *count*2);
         if (*sequence == -1) {
             int32_t first=func_001BEAE0(4,0), second=func_001BEAE0(4,1);
-            func_0027EC70(first,second,2,reinterpret_cast<int32_t>(object),0,0);
+            func_0027EC70(first,second,2,static_cast<int32_t>(bleach::pc::ee_address(object)),0,0);
             func_0013F530();
         } else {
             uint8_t* frame=static_cast<uint8_t*>(func_0014E440(*reinterpret_cast<uint32_t*>(base+0xE0)));
@@ -52,7 +53,7 @@ extern "C" uint32_t func_00239660(void* object)
     int32_t* countdown=reinterpret_cast<int32_t*>(base+0x150);
     if (*countdown < 1) {
         int32_t first=func_001BEAE0(4,0), second=func_001BEAE0(4,1);
-        func_0027EC70(first,second,0,0,reinterpret_cast<int32_t>(object),0);
+        func_0027EC70(first,second,0,0,static_cast<int32_t>(bleach::pc::ee_address(object)),0);
         *countdown=10;
         return 10;
     } else {

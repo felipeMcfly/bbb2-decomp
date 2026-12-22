@@ -69,14 +69,14 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,float *param_4,
     iVar3 = func_00149BF0(param_1,0,param_5);
     func_00123F20(pfVar4 + 0x10,pfVar4 + 4,iVar3 + 0x30);
     func_00124C48(0.0f,0.0f,1.0f,&fStack_10);
-    func_001236E8(auStack_60,*(undefined2 *)(param_4 + 6),*(undefined2 *)((int)param_4 + 0x1a),
+    func_001236E8(auStack_60,*(undefined2 *)(param_4 + 6),*(undefined2 *)(reinterpret_cast<uintptr_t>(param_4) + 0x1a),
                  *(undefined2 *)(param_4 + 7));
     func_00124100(&fStack_10,&fStack_10,auStack_60);
     uVar5 = func_0030C0D0(param_2 + 0x110);
     func_00123408(uVar5,auStack_60);
     func_00124100(&fStack_10,&fStack_10,auStack_60);
     func_00123FF0(param_4[8],&fStack_10,&fStack_10);
-    cVar1 = *(char *)((int)pfVar4 + 0x57);
+    cVar1 = *(char *)(reinterpret_cast<uintptr_t>(pfVar4) + 0x57);
     if (((cVar1 == '\x05') || (cVar1 == '\a')) || (cVar1 == '\v')) {
       func_00124C48(0.0f,1.0f,0.0f,&fStack_20);
       sVar2 = *(short *)(pfVar4 + 0x14);

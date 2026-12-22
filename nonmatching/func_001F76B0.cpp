@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint64_t func_0014ACF0(uint32_t, uint32_t, uint32_t);
 extern "C" void func_0027EF30(uint32_t, void*, uint32_t, uint32_t);
@@ -13,7 +14,7 @@ extern "C" void func_001F74A0(void);
 
 extern "C" void func_001F76B0(uint8_t* object)
 {
-    uint64_t flags = func_0014ACF0(reinterpret_cast<uint32_t>(object + 0x130), 0x880, 1);
+    uint64_t flags = func_0014ACF0(bleach::pc::ee_address(object + 0x130), 0x880, 1);
     int32_t* at_1FC = reinterpret_cast<int32_t*>(object + 0x1FC);
     int32_t* at_200 = reinterpret_cast<int32_t*>(object + 0x200);
     int32_t active = *reinterpret_cast<int32_t*>(object + 0x1F4);
@@ -45,7 +46,7 @@ extern "C" void func_001F76B0(uint8_t* object)
     }
     if (*at_1FC > 0) --*at_1FC;
     if (active == 0) {
-        if (func_0030F290(object + 0x160, reinterpret_cast<uint32_t>(object), 0, 0) != 0) {
+        if (func_0030F290(object + 0x160, bleach::pc::ee_address(object), 0, 0) != 0) {
             int32_t* counter = reinterpret_cast<int32_t*>(object + 0x1F0);
             if (*counter > 0) --*counter;
             func_0030E420(object + 0x160);
@@ -53,7 +54,7 @@ extern "C" void func_001F76B0(uint8_t* object)
     } else {
         func_0030E140(object + 0x94);
     }
-    func_0030EAC0(object + 0x1C0, reinterpret_cast<uint32_t>(object), 0, 0);
+    func_0030EAC0(object + 0x1C0, bleach::pc::ee_address(object), 0, 0);
     if (*reinterpret_cast<int32_t*>(object + 0x1F8) != 0) {
         func_001F74A0();
         *reinterpret_cast<uint32_t*>(object + 0x1F8) = 0;

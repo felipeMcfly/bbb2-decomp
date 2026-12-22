@@ -1,4 +1,5 @@
 #include "game_leaf_wave_slice.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void func_002389D0(void* object);
 extern "C" void* func_0013F9F0(void (*initializer)(void*), uint32_t size,
@@ -46,7 +47,7 @@ extern "C" uint32_t func_00238BF0(uint32_t first_value,
         object->next_04 = list->first;
         list->first = node;
         if (object->next_04 != 0)
-            object->next_04->unknown_00_03 = reinterpret_cast<uint32_t>(object);
+            object->next_04->unknown_00_03 = bleach::pc::ee_address(object);
     }
 
     const uint16_t object_type = object->type_0C;

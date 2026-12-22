@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" int32_t func_00245A10(uint32_t);
 extern "C" void func_002CB350(uint32_t);
@@ -78,8 +79,8 @@ extern "C" int32_t func_00205BE0(GameLeafEffect205BE0* self)
         sceVu0FMATRIX first, second;
         func_001241C8(first); func_00124C38(first, reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(self)+0x250));
         func_001241C8(second); func_00124C38(second, reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(self)+0x290));
-        int32_t a=func_00149BF0(reinterpret_cast<uint32_t>(self),0,0);
-        int32_t b=func_00149BF0(reinterpret_cast<uint32_t>(self),0,1);
+        int32_t a=func_00149BF0(bleach::pc::ee_address(self),0,0);
+        int32_t b=func_00149BF0(bleach::pc::ee_address(self),0,1);
         if (self->phase_230 < 3 || self->frame_244 < 5) {
             if (self->value_234 < 1) {
                 uint32_t m0=func_0016F170(0x2500,9), m1=func_0016F170(0x2500,1);
@@ -92,7 +93,7 @@ extern "C" int32_t func_00205BE0(GameLeafEffect205BE0* self)
         *reinterpret_cast<float*>(ptr+0x10)=*reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(self)+0x80)*-200.0f;
         *reinterpret_cast<float*>(ptr+0x14)=*reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(self)+0x84)*-200.0f;
         *reinterpret_cast<float*>(ptr+0x18)=*reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(self)+0x88)*-200.0f;
-        self->resource_2D4=func_002915F0(0x428c0000,0x33f,reinterpret_cast<uint32_t>(self)+0x280,self->resource_2D4,0x80);
+        self->resource_2D4=func_002915F0(0x428c0000,0x33f,bleach::pc::ee_address(self)+0x280,self->resource_2D4,0x80);
     } else func_0013F530();
     return 0;
 }

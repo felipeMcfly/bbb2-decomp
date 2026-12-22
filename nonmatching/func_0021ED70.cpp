@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
@@ -17,7 +18,7 @@ extern "C" void func_0021ED70(const uint32_t* pairs, uint32_t value0, uint32_t v
                                uint32_t value2, uint32_t value3)
 {
     GameLeafTaskPayload21ED70* task = static_cast<GameLeafTaskPayload21ED70*>(
-        func_0013F9F0(reinterpret_cast<uint32_t>(&func_0021EC70), 0x330, 0x240, 0x309, 2, 6));
+        func_0013F9F0(BLEACH_EE_SYMBOL_ADDRESS(&func_0021EC70, 0x0021EC70u), 0x330, 0x240, 0x309, 2, 6));
     if (task == 0) return;
     for (int i = 0; i < 8; ++i) {
         task->pairs_20[i * 2] = pairs[i * 2];

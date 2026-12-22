@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" {
@@ -29,7 +30,7 @@ extern "C" uint16_t* func_00310A70(uint16_t* command, const GameTaskObject* task
         command[0] = 0x000F;
         reinterpret_cast<uint8_t*>(command)[3] = 0x30;
         command[1] = 0;
-        reinterpret_cast<uint32_t*>(command)[2] = reinterpret_cast<uint32_t>(global_00339820);
+        reinterpret_cast<uint32_t*>(command)[2] = BLEACH_EE_SYMBOL_ADDRESS(global_00339820, 0x00339820u);
         reinterpret_cast<uint32_t*>(command)[4] = 0x01000101;
         reinterpret_cast<uint32_t*>(command)[6] = 0;
         global_00340A74 = 1;
@@ -73,7 +74,7 @@ extern "C" uint16_t* func_00310A70(uint16_t* command, const GameTaskObject* task
     packet[0x40] = 6;
     reinterpret_cast<uint8_t*>(packet)[0x83] = 0x30;
     packet[0x41] = 0;
-    reinterpret_cast<uint32_t*>(packet)[0x42] = reinterpret_cast<uint32_t>(global_00339910);
+    reinterpret_cast<uint32_t*>(packet)[0x42] = BLEACH_EE_SYMBOL_ADDRESS(global_00339910, 0x00339910u);
     reinterpret_cast<uint32_t*>(packet)[0x44] = 0;
     reinterpret_cast<uint32_t*>(packet)[0x46] = 0;
     return packet + 0x48;

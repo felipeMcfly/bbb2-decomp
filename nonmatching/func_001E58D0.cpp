@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_task_layouts.hpp"
 #include "game_leaf_wave_slice.hpp"
@@ -89,9 +90,9 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
     func_00123EF0(second_output, second_output, &temporary_matrix);
     func_001460C0(callback->output_0C);
 
-    if (func_0026D8A0(reinterpret_cast<uint32_t>(owner) + 0x780u) != 0) {
+    if (func_0026D8A0(bleach::pc::ee_address(owner) + 0x780u) != 0) {
         if (func_0030EE00(1.0f, 1.0f, 1.0f,
-                          reinterpret_cast<uint32_t>(callback) + 0x20u,
+                          bleach::pc::ee_address(callback) + 0x20u,
                           callback->transform_08, 0, 0) != 0) {
             const uint16_t resource_kind =
                 *reinterpret_cast<const uint16_t*>(
@@ -113,17 +114,17 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
             } else {
                 selector = callback->selector_2C;
             }
-            func_0030DFB0(reinterpret_cast<uint32_t>(callback) + 0x20u,
+            func_0030DFB0(bleach::pc::ee_address(callback) + 0x20u,
                            owner->value_2E0,
                            selector, 1, owner->value_008);
         }
-        func_0030E140(reinterpret_cast<uint32_t>(callback) + 0x20u);
-        if (func_002907E0(reinterpret_cast<uint32_t>(callback) + 0xA0u,
+        func_0030E140(bleach::pc::ee_address(callback) + 0x20u);
+        if (func_002907E0(bleach::pc::ee_address(callback) + 0xA0u,
                           owner->value_290 + 0x10) != 0) {
-            func_00290520(reinterpret_cast<uint32_t>(callback) + 0xA0u,
-                          reinterpret_cast<uint32_t>(owner) + 0x520u,
+            func_00290520(bleach::pc::ee_address(callback) + 0xA0u,
+                          bleach::pc::ee_address(owner) + 0x520u,
                           owner->value_290 + 0x10);
-            func_00290500(reinterpret_cast<uint32_t>(callback) + 0xA0u);
+            func_00290500(bleach::pc::ee_address(callback) + 0xA0u);
         }
     }
     return 0;

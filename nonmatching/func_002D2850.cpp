@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_layouts_2d.hpp"
 
 extern "C" uint8_t global_00333400[];
@@ -36,7 +37,7 @@ extern "C" int32_t func_002D2850(void* object)
     void* context = func_0013F470();
     *reinterpret_cast<uint16_t*>(bytes + 0x200) = func_002C3B30(context);
     func_002C3B10(context, bytes[0x55]);
-    *reinterpret_cast<uint32_t*>(bytes) = reinterpret_cast<uint32_t>(func_002C3A90(context));
+    *reinterpret_cast<uint32_t*>(bytes) = bleach::pc::ee_address(func_002C3A90(context));
     void* model = func_0016B380();
     func_00149DF0(6.0f, bytes + 0x60, model, 0);
     void* source = func_002C3AA0(context);

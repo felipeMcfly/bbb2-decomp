@@ -16,4 +16,7 @@ typedef unsigned long long uint64_t;
 #include <stdint.h>
 #endif
 
+// An address stored in the EE image is always 32 bits, including on x64.
+typedef uint32_t ee_address_t;
+
 #endif

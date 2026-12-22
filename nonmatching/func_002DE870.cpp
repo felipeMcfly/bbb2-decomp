@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint8_t global_003409FC;
 extern "C" uint32_t global_00333B50[];
@@ -25,7 +26,7 @@ extern "C" void func_002DE870(uint32_t index, uint32_t arg1, uint32_t arg2,
     if (task == 0) return;
     *reinterpret_cast<uint32_t*>(task) = 0;
     uint32_t slot = index * 4;
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(task) + 4) = reinterpret_cast<uint32_t>(task);
+    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(task) + 4) = bleach::pc::ee_address(task);
     if (global_00333B50[slot] != 0) func_002DEAD0(global_00333B50[slot], task);
     if (global_00333B50[slot + 1] != 0) func_002DEAD0(global_00333B50[slot + 1], task);
     func_002DBBD0(task);

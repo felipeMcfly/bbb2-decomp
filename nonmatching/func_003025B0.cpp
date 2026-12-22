@@ -1,4 +1,5 @@
 #include "game_leaf_wave_slice.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void func_001241C8(sceVu0FVECTOR* output);
 extern "C" void func_0012C450(sceVu0FVECTOR* matrix);
@@ -40,13 +41,13 @@ extern "C" void func_003025B0(GameLeafObject3025B0* self)
     func_0012E290(&temporary[0], -1);
     func_0012E660(self->value_6C + self->value_78 + self->value_68, -1);
     func_0012E140(-1);
-    func_001265F0(0, 0x12, (uint32_t)global_00302770, (uint32_t)self);
-    func_001265F0(0, 0x28, (uint32_t)global_00142F30, self->context_04);
+    func_001265F0(0, 0x12, BLEACH_EE_SYMBOL_ADDRESS(global_00302770, 0x00302770u), bleach::pc::ee_address(self));
+    func_001265F0(0, 0x28, BLEACH_EE_SYMBOL_ADDRESS(global_00142F30, 0x00142F30u), self->context_04);
 
     for (index = 0; index < 2; ++index) {
         func_003030C0(self->resources_98[index], 0x15);
     }
-    func_001265F0(0, 0x0C57, (uint32_t)global_00302760, (uint32_t)self);
+    func_001265F0(0, 0x0C57, BLEACH_EE_SYMBOL_ADDRESS(global_00302760, 0x00302760u), bleach::pc::ee_address(self));
 
     all_inactive = true;
     for (index = 0; index < 2; ++index) {
@@ -56,6 +57,6 @@ extern "C" void func_003025B0(GameLeafObject3025B0* self)
         }
     }
     if (all_inactive && self->callback_28 != 0) {
-        func_001265F0(0, 0x28, (uint32_t)global_00142F30, self->callback_28);
+        func_001265F0(0, 0x28, BLEACH_EE_SYMBOL_ADDRESS(global_00142F30, 0x00142F30u), self->callback_28);
     }
 }

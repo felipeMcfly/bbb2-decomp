@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_001AD700(void);
 extern "C" void* func_00137D70(uint32_t);
@@ -42,9 +43,9 @@ extern "C" uint32_t func_00231BB0(GameLeafObject231BB0* object)
     func_00153830(128.0f, handle);
     func_00153820(128.0f, handle);
     object->state_14 = -1;
-    func_0013F5A0(reinterpret_cast<uint32_t>(global_002317E0));
-    func_0013F5B0(reinterpret_cast<uint32_t>(global_00231770), 0xB01);
-    func_0013F590(reinterpret_cast<uint32_t>(global_00231360));
-    func_0013F570(reinterpret_cast<uint32_t>(global_00231350));
+    func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(global_002317E0, 0x002317E0u));
+    func_0013F5B0(BLEACH_EE_SYMBOL_ADDRESS(global_00231770, 0x00231770u), 0xB01);
+    func_0013F590(BLEACH_EE_SYMBOL_ADDRESS(global_00231360, 0x00231360u));
+    func_0013F570(BLEACH_EE_SYMBOL_ADDRESS(global_00231350, 0x00231350u));
     return 1;
 }

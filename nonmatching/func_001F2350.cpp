@@ -1,4 +1,5 @@
 #include "ee_leaf_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void* func_0013F9F0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 
@@ -6,7 +7,7 @@ extern "C" void func_001F21A0(void);
 
 extern "C" void func_001F2350(float value, uint32_t* vectors, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)
 {
-    unsigned char* object = reinterpret_cast<unsigned char*>(func_0013F9F0(reinterpret_cast<uint32_t>(&func_001F21A0), 0x1F0, 0x240, 0x309, 2, 0));
+    unsigned char* object = reinterpret_cast<unsigned char*>(func_0013F9F0(BLEACH_EE_SYMBOL_ADDRESS(&func_001F21A0, 0x001F21A0u), 0x1F0, 0x240, 0x309, 2, 0));
     if (object != 0) {
         uint32_t* destination = reinterpret_cast<uint32_t*>(object);
         for (int i = 0; i < 8; ++i) {

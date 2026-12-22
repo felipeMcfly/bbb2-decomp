@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
@@ -32,8 +33,8 @@ extern "C" int32_t func_002D2C90(GameLeafObject2D2C90* self)
     sceVu0FVECTOR* transform = &self->vector_10;
     uint16_t selector;
     if ((self->flags_4C & 0x02) != 0) {
-        uint32_t count = func_00149CA0(reinterpret_cast<uint32_t>(self->source_30), 0);
-        uint32_t index = func_00149BF0(reinterpret_cast<uint32_t>(self->source_30), 0, count - 1);
+        uint32_t count = func_00149CA0(bleach::pc::ee_address(self->source_30), 0);
+        uint32_t index = func_00149BF0(bleach::pc::ee_address(self->source_30), 0, count - 1);
         func_00123EF0(transform, &self->vector_00, static_cast<int32_t>(index + 0x30));
         func_00124200(transform, transform);
         func_00123F20(transform, &self->vector_00, transform);

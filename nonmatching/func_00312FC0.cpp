@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void* func_00126070(uint32_t pool, uint32_t size);
@@ -44,7 +45,7 @@ extern "C" void func_00312FC0(float scale, float motion, uint32_t* owner,
     *reinterpret_cast<uint16_t*>(object + 0x76) = 0;
 
     *reinterpret_cast<uint32_t*>(object + 0x30) = task[1];
-    task[1] = reinterpret_cast<uint32_t>(object);
+    task[1] = bleach::pc::ee_address(object);
     *reinterpret_cast<uint32_t*>(object + 0x34) = task[0x3C];
     object[0x8A] &= 0xF7;
     *reinterpret_cast<uint32_t*>(object + 0x38) = owner[0];

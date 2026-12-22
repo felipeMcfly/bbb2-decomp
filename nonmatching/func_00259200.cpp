@@ -37,8 +37,8 @@ void func_00259200(int *param_1)
   
   iVar2 = *param_1;
   if (iVar2 != 0) {
-    if (((ulong)*(byte *)((int)param_1 + 0x95) & 7) >> 1 == 0) {
-      cVar1 = *(char *)((int)param_1 + 0x92);
+    if (((ulong)*(byte *)(reinterpret_cast<uintptr_t>(param_1) + 0x95) & 7) >> 1 == 0) {
+      cVar1 = *(char *)(reinterpret_cast<uintptr_t>(param_1) + 0x92);
       if (cVar1 == '\x03') {
         func_001484A0(iVar2,1,0);
         func_00148480(*param_1,1,0);

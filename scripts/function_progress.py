@@ -325,6 +325,33 @@ def render(
         for source in draft_sources
     )
 
+    native_modules = Counter((row["pc_module"], row["pc_build_state"]) for row in rows
+                             if row.get("pc_module"))
+    native_triage = Counter(row["pc_large_disposition"] for row in rows
+                            if row.get("pc_large_disposition"))
+    native_report = []
+    if native_modules:
+        native_report.extend([
+            "## Native PC source layout",
+            "",
+            "| Folder under `src/modules/` | Source views | In native archive | Pending EE ABI |",
+            "| --- | ---: | ---: | ---: |",
+        ])
+        for folder in (*game_modules, "system/platform", "system/unassigned"):
+            buildable = native_modules[folder, "compile"]
+            pending = native_modules[folder, "ee_abi_pending"]
+            native_report.append(f"| `{folder}` | {buildable + pending:,} | {buildable:,} | {pending:,} |")
+        native_report.extend([
+            "",
+            f"The layout indexes {sum(native_modules.values()):,} canonical sources. The platform folder holds reviewed SDK or middleware references. The unassigned folder holds sources with open ownership. Native archive membership tracks the build selection. See [PC porting](PC_PORT.md#native-module-library).",
+            "",
+        ])
+    if native_triage:
+        native_report.extend([
+            f"Large-candidate PC triage covers {sum(native_triage.values()):,} entries. {native_triage['hal_runtime']:,} are queued for runtime/HAL review and {native_triage['engine_review']:,} for engine review. See [per-entry evidence](PC_PORT.md#unsourced-candidates-over-326-instruction-words).",
+            "",
+        ])
+
     def coverage_row(label: str, cohort: list[dict[str, str]]) -> str:
         total = len(cohort)
         sourced = sum(bool(row["source_file"].strip()) and (ROOT / row["source_file"]).is_file()
@@ -398,6 +425,7 @@ def render(
         "",
         "See the [inventory evidence](FUNCTION_INVENTORY.md#module-mapping-of-verified-sources) for the basis of module assignments.",
         "",
+        *native_report,
         "## Accounting rules",
         "",
         "These are separate coverage measures, not one blended completion percentage:",
