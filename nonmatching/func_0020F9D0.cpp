@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 #include "game_task_layouts.hpp"
 
@@ -14,7 +15,9 @@ extern "C" void* func_00149BF0(void* object, int32_t index, int32_t mode);
 extern "C" void func_00123818(float angle, void* output, const void* input);
 extern "C" void func_00124090(void* output, const void* first, const void* second);
 extern "C" void func_00123360(void* memory, uint32_t size);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, void* output);
+#endif
 extern "C" void func_00124C38(void* output, const void* input);
 extern "C" void func_00210D80(const void* transform, uint32_t model, uint32_t part,
                                uint8_t helper, uint32_t context, uint32_t owner);

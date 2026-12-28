@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_records_299b.hpp"
 #include "game_leaf_record_30e5.hpp"
@@ -23,7 +24,9 @@ extern "C" void func_0030E5D0(GameLeafObject30E7E0* object, GameLeafRecord30E5D0
 extern "C" void func_0030E880(GameLeafRecord30E880* record, uint32_t resource, uint16_t id, uint32_t data);
 extern "C" void func_0030E870(GameLeafRecord30E870* record, uint32_t callback, void* context);
 extern "C" void func_0030D2B0(float scale, sceVu0FVECTOR* vector, uint32_t flags, uint32_t data);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* out);
+#endif
 extern "C" void func_0013F5A0(uint32_t address);
 extern "C" void func_0013F5B0(uint32_t address, uint32_t size);
 extern "C" void func_0013F590(uint32_t address);

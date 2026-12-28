@@ -1,6 +1,9 @@
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR*, const sceVu0FVECTOR*,
                                const sceVu0FVECTOR*);
 extern "C" void func_00123F20(sceVu0FVECTOR*, const sceVu0FVECTOR*,

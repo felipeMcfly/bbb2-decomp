@@ -1,4 +1,5 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 #include "ee_vu0_types.hpp"
 
@@ -17,7 +18,9 @@ extern "C" uint32_t func_00256670(uint32_t, uint16_t, uint32_t);
 extern "C" void func_00123FF0(float, float*, float*);
 extern "C" void func_00123F20(float*, float*, float*);
 extern "C" void func_002903B0(uint16_t, void*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, float*);
+#endif
 extern "C" int32_t func_002600F0(GameTaskObject*, uint32_t);
 
 extern "C" int32_t func_0026FE50(GameTaskObject* task, uint32_t wait, uint32_t next_state, uint16_t first, uint16_t second)

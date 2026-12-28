@@ -1,5 +1,21 @@
 #include "ee_leaf_types.hpp"
 
+#ifdef _WIN64
+#include "game_leaf_task_record.hpp"
+
+extern "C" uint32_t func_00245370();
+
+extern "C" GameLeafTaskRecord* func_002CBC90(GameLeafTaskRecord* owner)
+{
+    auto* node = owner ? owner->next() : nullptr;
+    if (!node || !func_00245370()) return node;
+
+    while (node && (reinterpret_cast<const uint8_t*>(node)[0x48] & 0x20u) == 0) {
+        node = node->next();
+    }
+    return node;
+}
+#else
 struct GameLeafNode2CBC90
 {
     uint8_t unknown_00_03[4];
@@ -39,3 +55,4 @@ extern "C" GameLeafNode2CBC90* func_002CBC90(GameLeafOwner2CBC90* owner)
     }
     return 0;
 }
+#endif

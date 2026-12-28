@@ -15,9 +15,9 @@ extern "C" void func_00260C00(GameLeafTaskRecord* object)
 {
     if (object->value_A78 != object->value_498) {
         if (object->value_498 == 0u) {
-            object->resource_2DC = func_00161AB0(object->value_00C);
+            object->set_resource(func_00161AB0(object->value_00C));
         } else {
-            object->resource_2DC = func_00137D70(func_0016F160());
+            object->set_resource(func_00137D70(func_0016F160()));
         }
     }
 

@@ -29,7 +29,7 @@ extern "C" int32_t func_001F4410(GameTaskObject* task)
     } else {
         if(task->state_27E==0) { task->flags_48C &= 0xFE; task->value_A48=task->value_A4C=0; func_0025EE30(task,0x4007); func_00259D00(task); ++task->state_27E; if(task->value_498) func_0025A2A0(task,0x1B); }
         func_0025EE20(task);
-        GameTaskOwnerState* owner=task->owner_294; uint8_t* owner_bytes=reinterpret_cast<uint8_t*>(owner);
+        GameTaskOwnerState* owner=task->owner(); uint8_t* owner_bytes=reinterpret_cast<uint8_t*>(owner);
         if(owner_bytes[0xA6]==1) { func_0025B0D0(task); func_0025A270(task); task->value_A48=task->value_A4C=0; owner_bytes[0xA6]=2; }
         else if(owner_bytes[0xA6]==2) {
             if((func_0025AFD0(task)&0x10)==0) task->value_A4C=1;

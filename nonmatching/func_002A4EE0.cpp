@@ -1,6 +1,9 @@
 #include "game_leaf_wave_slice_drafts.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* output, float x, float y, float z);
+#endif
 
 extern "C" int16_t func_002A4EE0(const GameLeafCollisionTable2A4EE0* table,
                                   const sceVu0FVECTOR* point)

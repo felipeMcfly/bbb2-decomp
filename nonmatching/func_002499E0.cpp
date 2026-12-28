@@ -1,7 +1,10 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_record_40978.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 
 extern "C" void func_002499E0(sceVu0FVECTOR* result)
 {

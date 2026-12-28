@@ -1,11 +1,14 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" GameTaskObject* func_0013F470();
 extern "C" void func_0013F530();
 extern "C" uint32_t func_002C1130(GameTaskObject*);
 extern "C" void* func_0025CEA0(GameTaskObject*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_001240D0(void*, const void*, const void*);
 extern "C" uint32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" uint32_t func_001C8170(void*, void*);

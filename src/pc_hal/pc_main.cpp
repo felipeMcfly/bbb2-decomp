@@ -1,5 +1,6 @@
 #include "pc_app.hpp"
 #include "pc_audio_commands.hpp"
+#include "pc_frame_memory.hpp"
 #include "pc_fs_provider.hpp"
 #include "pc_hal_stubs.hpp"
 #include "pc_gs.hpp"
@@ -8,16 +9,20 @@
 #include "pc_tasks.hpp"
 #include "game_main_loop_layouts.hpp"
 
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+#include "pc_recomp_fallback.hpp"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <optional>
 #include <string_view>
 #include <utility>
 #include <vector>
 
-extern "C" void func_0012ABD0(int32_t param_1);
 extern "C" void func_0012B670();
 extern "C" void func_0013F330();
 extern "C" void func_0023B720();
@@ -40,6 +45,7 @@ extern "C" uint32_t func_001A14C0();
 extern "C" void* func_00125CB0(uint32_t);
 extern "C" void func_00149AB0(uint32_t, uint16_t);
 extern "C" uint32_t func_0013F9F0(uint32_t, uint32_t, uint16_t, uint16_t, uint32_t, uint32_t);
+extern "C" void func_00125D20();
 
 namespace {
 
@@ -47,13 +53,15 @@ pc_hal::FrameCallback frame_callback = nullptr;
 void* frame_context = nullptr;
 constexpr int smoke_frames = 4;
 constexpr uint32_t frame_test_count = 60;
-constexpr ee_address_t engine_heap_base = 0x00400000;
-constexpr uint32_t engine_heap_size = 0x00400000;
+constexpr unsigned initial_frame_width = 640;
+constexpr unsigned initial_frame_height = 480;
 constexpr uint32_t task_heap_size = 0x00100000;
 constexpr ee_address_t first_task_code = 0x0023B690;
 constexpr uint32_t task_payload_offset = 0x40;
-constexpr ee_address_t callback_pool_base = 0x00800000;
-constexpr ee_address_t frame_buffer_base = 0x00900000;
+// Place the native submission buffers just above the ELF mapping so the
+// original resource allocator can use the rest of main RAM.
+constexpr ee_address_t callback_pool_base = 0x00400000;
+constexpr ee_address_t frame_buffer_base = 0x00500000;
 constexpr uint32_t frame_buffer_size = 0x00200000;
 constexpr ee_address_t upload_buffer_base = frame_buffer_base + 2 * frame_buffer_size;
 constexpr uint32_t upload_buffer_size = 0x2000; // Allocation in 0x0012F490.
@@ -62,7 +70,17 @@ constexpr uint32_t resource_index_size = 0x6000;
 constexpr ee_address_t resource_requests_base = resource_index_base + resource_index_size;
 constexpr std::size_t resource_request_count = 128;
 using ResourceRequest = std::array<uint32_t, 5>;
-static_assert(resource_requests_base + resource_request_count * sizeof(ResourceRequest) <= bleach::pc::ram_end);
+constexpr ee_address_t audio_settings_base = resource_requests_base + resource_request_count * sizeof(ResourceRequest);
+constexpr uint32_t audio_settings_capacity = 0x30000;
+constexpr ee_address_t engine_heap_base =
+    (audio_settings_base + audio_settings_capacity + 0xffffu) & ~0xffffu;
+constexpr ee_address_t engine_heap_limit = 0x01E00000;
+constexpr uint32_t engine_heap_size = engine_heap_limit - engine_heap_base;
+constexpr ee_address_t frame_scratch_base = engine_heap_limit;
+constexpr uint32_t frame_scratch_size = 0x80000;
+static_assert(callback_pool_base >= bleach::pc::image_end);
+static_assert(engine_heap_base < engine_heap_limit && engine_heap_limit < bleach::pc::ram_end);
+static_assert(frame_scratch_base + frame_scratch_size <= bleach::pc::ram_end - 0x100000);
 constexpr ee_address_t resource_request_head = 0x0034077C;
 
 using FrameRecords = std::array<game_main_loop::FrameBufferRecord, 2>;
@@ -77,6 +95,8 @@ struct EngineFrames {
     uint32_t ticks = 0;
     std::array<uint32_t, 2> submissions{};
     pc_hal::GsFrameStats gs{};
+    unsigned gs_width = initial_frame_width;
+    unsigned gs_height = initial_frame_height;
     double elapsed = 0;
     bool failed = false;
 };
@@ -122,7 +142,6 @@ uint32_t* init_ee_tasks(bool frame_test)
 {
     using namespace bleach::pc;
     static_assert(engine_heap_base >= image_end);
-    static_assert(engine_heap_base + engine_heap_size <= callback_pool_base);
     static constexpr EeTaskBinding<EeTaskStep> test_steps[] = {{first_task_code, step_boot_task}};
     static constexpr EeTaskBinding<EeTaskStep> boot_steps[] = {
         {first_task_code, [](ee_address_t) -> std::optional<int32_t> { return func_0023B690(); }},
@@ -195,6 +214,16 @@ uint32_t* init_ee_tasks(bool frame_test)
             return 0;
         }},
         {0x0023B470, [](ee_address_t) -> std::optional<int32_t> { return 0; }},
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+        {0x0021F5A0, [](ee_address_t payload) -> std::optional<int32_t> {
+            int32_t result;
+            return fallback::run_entry(0x0021F5A0u, payload, result) ? std::optional{result} : std::nullopt;
+        }},
+        {0x0021F210, [](ee_address_t payload) -> std::optional<int32_t> {
+            int32_t result;
+            return fallback::run_entry(0x0021F210u, payload, result) ? std::optional{result} : std::nullopt;
+        }},
+#endif
     };
 
     // Dialog exit steps mark the child complete and return 1.
@@ -213,6 +242,9 @@ uint32_t* init_ee_tasks(bool frame_test)
         return nullptr;
     }
     *ee_data_pointer<ee_address_t>(0x003498A0) = engine_heap_base;
+    // Match the scratch arena installed by 0x00125DA0 for the frame allocator.
+    *ee_data_pointer<ee_address_t>(0x0034061C) = frame_scratch_base;
+    *ee_data_pointer<ee_address_t>(0x00340620) = frame_scratch_base;
     auto& arena = *ee_data_pointer<ee_address_t>(0x0034081C);
     auto& head = *ee_data_pointer<ee_address_t>(0x00340820);
     head = 0;
@@ -342,18 +374,15 @@ FrameRecords* init_ee_frame_buffers() noexcept
 struct FrameDmaMemory {
     ee_address_t begin;
     ee_address_t end;
+    ee_address_t tail_begin;
     ee_address_t limit;
 };
 
 std::span<const std::byte> read_frame_dma(std::uint32_t address, std::size_t size,
                                          const void* context) noexcept
 {
-    // Normalize the EE uncached main-memory alias.
-    if ((address & 0xe0000000u) == 0x20000000u) {
-        address &= 0x1fffffffu;
-    }
-    if (address < bleach::pc::image_start || address >= bleach::pc::ram_end ||
-        size > bleach::pc::ram_end - address) {
+    address = bleach::pc::canonical_ram_address(address);
+    if (!bleach::pc::is_ee_ram_range(address, size)) {
         return {};
     }
 
@@ -361,9 +390,10 @@ std::span<const std::byte> read_frame_dma(std::uint32_t address, std::size_t siz
     const auto overlaps = [&](ee_address_t begin, ee_address_t end) {
         return address < end && address + size > begin;
     };
-    if (overlaps(frame.begin, frame.limit) &&
-        (address < frame.begin || address >= frame.end || size > frame.end - address)) {
-        return {};
+    if (overlaps(frame.begin, frame.limit)) {
+        const bool primary = bleach::pc::frame_contains(frame.begin, frame.end, address, size);
+        const bool tail = bleach::pc::frame_contains(frame.tail_begin, frame.limit, address, size);
+        if (!primary && !tail) return {};
     }
     if (overlaps(upload_buffer_base, upload_buffer_base + upload_buffer_size) &&
         (address < upload_buffer_base || size > upload_buffer_base + upload_buffer_size - address)) {
@@ -379,12 +409,12 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
     if (frames.test && frames.ticks == frame_test_count) {
         return false;
     }
-
-    if (!frames.audio.func_00132D00()) {
+    if (!frames.audio.drain_commands()) {
         std::fputs("Invalid EE audio command indices.\n", stderr);
         frames.failed = true;
         return false;
     }
+    func_00125D20();
     // Process requests from the previous tick before polling child readiness.
     if (!frames.test) {
         func_00138100();
@@ -395,22 +425,56 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
             return false;
         }
     }
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+    if (!frames.test && !bleach::pc::fallback::service_audio_stream_requests()) {
+        std::fputs("Invalid EE audio stream request list.\n", stderr);
+        frames.failed = true;
+        return false;
+    }
+#endif
     pc_hal::update_ee_pads();
     const bool tasks_ok = bleach::pc::func_0013EF50();
 #ifdef BLEACH_HAS_RECOMP_FALLBACK
-    const bool fallback_ok = !bleach::pc::fallback::take_child_failure();
+    const bool deferred_child_failure = bleach::pc::fallback::take_child_failure();
 #else
-    const bool fallback_ok = true;
+    const bool deferred_child_failure = false;
 #endif
-    if (!tasks_ok || !fallback_ok) {
-        std::fputs("EE task dispatch failed.\n", stderr);
+    if (!tasks_ok || deferred_child_failure) {
+        const auto failure = bleach::pc::ee_task_dispatch_failure();
+        std::fprintf(stderr,
+                     "EE task dispatch failed at frame %u (%u completed): phase=%s "
+                     "task=0x%08X state=%d child=0x%08X child_state=%d callback=0x%08X "
+                     "dispatcher_result=%d deferred_child_failure=%d callback_result=",
+                     frames.ticks + 1, frames.ticks, failure.phase, failure.task, failure.state,
+                     failure.child, failure.child_state, failure.callback, tasks_ok, deferred_child_failure);
+        if (failure.callback_result) {
+            std::fprintf(stderr, "%d\n", *failure.callback_result);
+        } else {
+            std::fputs("unavailable\n", stderr);
+        }
         frames.failed = true;
         return false;
     }
     // Advance the EE fade effects after the tasks and before building the GIF chain.
     func_0012B670();
-    func_0012ABD0(static_cast<int32_t>(++frames.ticks));
+    if (!func_0012ABD0(static_cast<int32_t>(++frames.ticks))) {
+        frames.failed = true;
+        return false;
+    }
 
+    if (!frames.audio.func_00132D00()) {
+        std::fputs("Invalid EE audio command indices.\n", stderr);
+        frames.failed = true;
+        return false;
+    }
+
+    const auto accumulate_gs = [&](const pc_hal::GsFrameStats& stats) {
+        frames.gs.gif_tags += stats.gif_tags;
+        frames.gs.primitives += stats.primitives;
+        frames.gs.uploaded_pixels += stats.uploaded_pixels;
+        frames.gs.vif1_qwords += stats.vif1_qwords;
+        frames.gs.vu1_qwords += stats.vu1_qwords;
+    };
     unsigned int ready_count = 0;
     for (std::size_t i = 0; i < frames.records->size(); ++i) {
         auto& record = (*frames.records)[i];
@@ -418,10 +482,13 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
             continue;
         }
         const int32_t packet_size = *bleach::pc::ee_data_pointer<int32_t>(0x0034064Cu);
+        const int32_t tail_size = *bleach::pc::ee_data_pointer<int32_t>(0x00340650u);
         const auto begin = record.buffer_begin;
         if (packet_size <= 0 || packet_size % 16 != 0 ||
+            tail_size < 0 || tail_size % 16 != 0 ||
             record.buffer_limit <= begin ||
             static_cast<uint32_t>(packet_size) > record.buffer_limit - begin ||
+            static_cast<uint32_t>(tail_size) > record.buffer_limit - begin - packet_size ||
             record.cursor_after_callbacks <= begin ||
             record.cursor_after_callbacks >= begin + static_cast<uint32_t>(packet_size)) {
             std::fputs("Invalid EE frame packet bounds.\n", stderr);
@@ -429,7 +496,10 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
             return false;
         }
         pc_hal::GsFrameStats stats{};
-        const FrameDmaMemory memory{begin, record.cursor_after_callbacks, record.buffer_limit};
+        // Some callbacks allocate REF payloads downwards from the buffer limit.
+        const FrameDmaMemory memory{begin, record.cursor_after_callbacks,
+                                    record.buffer_limit - static_cast<uint32_t>(tail_size),
+                                    record.buffer_limit};
         if (!pc_hal::draw_gs_frame(begin, record.cursor_after_callbacks,
                                    record.value_16, record.value_18, read_frame_dma, &memory, stats)) {
             std::fprintf(stderr, "Invalid DMA/GIF chain in EE frame %u, record %zu.\n",
@@ -437,12 +507,21 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
             frames.failed = true;
             return false;
         }
-        frames.gs.gif_tags += stats.gif_tags;
-        frames.gs.primitives += stats.primitives;
-        frames.gs.uploaded_pixels += stats.uploaded_pixels;
+        accumulate_gs(stats);
+        frames.gs_width = record.value_16;
+        frames.gs_height = record.value_18;
         ++ready_count;
         ++frames.submissions[i];
         record.ready = 0;
+    }
+    if (ready_count == 0) {
+        pc_hal::GsFrameStats stats{};
+        if (!pc_hal::draw_pending_gs(frames.gs_width, frames.gs_height, stats)) {
+            std::fprintf(stderr, "Invalid queued VIF1 output in EE frame %u.\n", frames.ticks);
+            frames.failed = true;
+            return false;
+        }
+        accumulate_gs(stats);
     }
     if (frames.test && ready_count != 1) {
         std::fputs("Expected one EE packet per engine tick.\n", stderr);
@@ -462,6 +541,10 @@ void pc_hal::pc_set_frame_callback(FrameCallback callback, void* context) noexce
 
 int wmain(int argc, wchar_t* argv[])
 {
+    if (const char* trace = std::getenv("PC_GIF_TRACE"); trace && std::string_view(trace) == "1") {
+        static char trace_buffer[65536];
+        std::setvbuf(stderr, trace_buffer, _IOFBF, sizeof(trace_buffer));
+    }
     const auto usage = [] {
         std::fputs("Usage: pc_app.exe [--smoke-test | --frame-test] "
                    "[--assets-dir <directory>] <path-to-ELF>\n", stderr);
@@ -519,9 +602,24 @@ int wmain(int argc, wchar_t* argv[])
             return 1;
         }
         if (!frame_test) {
+            if (!audio.init_ee_settings(bleach::pc::map_bytes(audio_settings_base, audio_settings_capacity))) {
+                std::fputs("Could not stage EE audio settings from CFC.DIG resource 0x115.\n", stderr);
+                return 1;
+            }
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+            auto xa = assets.open("cdrom0:\\XA\\XA.PAK");
+            xa.seekg(0, std::ios::end);
+            const auto xa_size = xa.tellg();
+            if (!bleach::pc::fallback::initialize_audio_stream_requests(xa_size > 0 ? uint64_t(xa_size) : 0)) {
+                std::fputs("Could not initialize the EE audio stream request pool.\n", stderr);
+                return 1;
+            }
+#endif
             memory_card.emplace();
         }
         frames.records = init_ee_frame_buffers();
+        // Request the first-frame VIF1 REF for the ELF's VU1 data and code.
+        *bleach::pc::ee_data_pointer<int32_t>(0x00340214u) = frame_test ? 0 : 1;
         frames.task_ticks = init_ee_tasks(frame_test);
         if (!frames.task_ticks) {
             std::fputs("Failed to initialize the EE task arena and first task.\n", stderr);
@@ -531,7 +629,7 @@ int wmain(int argc, wchar_t* argv[])
     }
 
     const int result = pc_hal::run_window(
-        L"Bleach: Blade Battlers 2nd - PC Port", 640, 480,
+        L"Bleach: Blade Battlers 2nd - PC Port", initial_frame_width, initial_frame_height,
         [](pc_hal::FrameTime time, void*) noexcept {
             return !frame_callback || frame_callback(time, frame_context);
         },
@@ -550,6 +648,8 @@ int wmain(int argc, wchar_t* argv[])
                     frames.ticks, frames.submissions[0], frames.submissions[1]);
         std::printf("GS: %u GIF tags, %u OpenGL primitives, %u uploaded pixels\n",
                     frames.gs.gif_tags, frames.gs.primitives, frames.gs.uploaded_pixels);
+        std::printf("GS paths: %u PATH1 qwords, %u PATH2 qwords\n",
+                    frames.gs.vu1_qwords, frames.gs.vif1_qwords);
     }
     if (frames.failed) {
         return 1;

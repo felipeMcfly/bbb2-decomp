@@ -10,7 +10,11 @@ extern "C" void func_00156FA0(uint32_t, int32_t);
 extern "C" void func_00156E90(uint32_t, int32_t, int32_t);
 extern "C" uint32_t func_00151820(uint32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" void func_001542C0(uint32_t, uint32_t, int32_t, int32_t, uint32_t, uint32_t);
+#ifdef _WIN64
+extern "C" void func_00153FD0(float, float, ee_address_t);
+#else
 extern "C" void func_00153FD0(uint32_t, uint32_t, uint32_t);
+#endif
 extern "C" void func_0012A8F0(int32_t);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F590(uint32_t);
@@ -31,7 +35,15 @@ extern "C" int32_t func_0020E8E0(GameLeafMenuState20E8E0* state)
     func_00156FA0(state->mode_00,0);
     func_00156E90(state->mode_00,0,0);
     uint32_t object=func_00151820(state->mode_00,0,0,1,0,0);
-    if(state->type_04==3) { func_001542C0(object,resource,0,0,0xCAEu,0xFu); func_00153FD0(0x40B33333u,0x40B33333u,object); state->value_08=0; }
+    if(state->type_04==3) {
+        func_001542C0(object,resource,0,0,0xCAEu,0xFu);
+#ifdef _WIN64
+        func_00153FD0(5.6f,5.6f,object);
+#else
+        func_00153FD0(0x40B33333u,0x40B33333u,object);
+#endif
+        state->value_08=0;
+    }
     else if(state->type_04==2) { func_0012A8F0(0); func_001542C0(object,resource,0,0,0xCAEu,0xFu); func_00153FD0(0,0,object); state->value_08=0x80; }
     else if(state->type_04==1) func_001542C0(object,resource,0,0,0xCAEu,0xFu);
     else if(state->type_04==0) { func_0012A8F0(0); func_001542C0(object,resource,1,0,0xCAEu,0xFu); }

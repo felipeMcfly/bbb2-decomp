@@ -1,7 +1,12 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
-extern "C" int32_t func_0012E890(void);
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
 extern "C" void func_0013E4E0(void*, int32_t, int32_t, int32_t, int32_t,
                                 int32_t, int32_t, int32_t, uint64_t);
 

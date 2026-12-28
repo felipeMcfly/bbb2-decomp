@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
 struct GameLeafObject2A80A0
@@ -22,7 +23,9 @@ extern "C" uint32_t func_0029D980(void* state);
 extern "C" void func_0029D970(void* state);
 extern "C" uint32_t func_001319B0(void);
 extern "C" void func_00123360(sceVu0FMATRIX* destination, int32_t angle);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* destination);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR* destination,
                                 const sceVu0FVECTOR* source,
                                 const sceVu0FMATRIX* matrix);

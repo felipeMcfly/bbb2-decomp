@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
 uint32_t func_0013F470(void);
@@ -6,7 +7,9 @@ uint32_t func_001319B0(void);
 uint32_t func_00247FB0(void);
 int32_t func_00246D10(int32_t, int32_t, uint32_t);
 void* func_00246DA0(int32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 void func_00124C48(float*, float, float, float);
+#endif
 void func_00123360(void*, uint16_t);
 void func_00124100(void*, const void*, const void*);
 void func_002D1C50(const void*, const void*, uint16_t, uint32_t, uint32_t, uint32_t, uint32_t, uint8_t);

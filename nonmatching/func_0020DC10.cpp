@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" unsigned char global_0020DB30[];
@@ -11,7 +12,9 @@ extern "C" void* func_0016F170(uint32_t size, uint32_t kind);
 extern "C" void func_0027DDD0(void* object, void* first, void* second,
                                 uint32_t flags, void* owner);
 extern "C" void func_0027DC60(void* object, void* owner);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR output, float x, float y, float z);
+#endif
 extern "C" void func_0027C990(void* object, const sceVu0FVECTOR position,
                                 const sceVu0FVECTOR direction, uint32_t duration);
 extern "C" void func_0027C8B0(void* object, uint32_t value, const void* table,

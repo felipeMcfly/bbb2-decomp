@@ -7,7 +7,7 @@ extern "C" void func_00123FF0(void*, const void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00123EF0(void*, const void*, const void*);
 extern "C" int func_00149F30(void*, const void*, const void*, int, int, int);
-extern "C" uint32_t func_00123128(void*, const void*);
+extern "C" float func_00123128(void*, const void*);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" uint64_t func_0016F170(int, int);
@@ -43,7 +43,7 @@ extern "C" int32_t func_002CDE90(uint8_t* object)
     if (!ok) state[2] = 0;
     else {
         for (int k=0;k<16;++k) object[k] = hit[k];
-        *reinterpret_cast<uint32_t*>(object + 0x260) = func_00123128(object, object + 0x20);
+        *reinterpret_cast<float*>(object + 0x260) = func_00123128(object, object + 0x20);
         if ((state[0] & 0x20) == 0) state[2] = 0;
         else {
             if ((state[2] & 1) == 0) {
@@ -70,7 +70,7 @@ update:
             func_0027EC70(func_0016F170(0x2700,0),func_0016F170(0x2700,1),1,scratch,0,0);
         }
     }
-    float z = static_cast<float>(func_00123128(object+0x20, object));
+    float z = func_00123128(object+0x20, object);
     func_00124180(fade, fade, -(z/200.0f), scratch);
     func_00124C38(scratch, object+0x20);
     func_0027DC60(object+0x60, scratch);

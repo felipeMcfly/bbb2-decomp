@@ -1,4 +1,5 @@
 #include "game_leaf_records_2e7.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_integer_types.hpp"
 
 struct GameLeafCommandNode2E8DE0
@@ -11,7 +12,9 @@ struct GameLeafCommandNode2E8DE0
 
 extern "C" uint32_t func_002E4E40(int32_t kind);
 extern "C" void* func_00125CB0(uint32_t size);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* memory, int32_t value, uint32_t size);
+#endif
 
 extern "C" void* func_002E8DE0(GameLeafCommandOwner2E8DE0* owner,
                                  int32_t kind, uint32_t count)

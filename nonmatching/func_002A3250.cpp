@@ -1,7 +1,10 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" float func_00123128(sceVu0FVECTOR, sceVu0FVECTOR);
 
 extern "C" int16_t func_002A3250(const GameLeafPointTable2A3250* table,

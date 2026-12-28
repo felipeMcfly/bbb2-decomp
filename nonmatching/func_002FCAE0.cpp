@@ -1,9 +1,12 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
 void func_00123F20(void*, const void*, const void*);
 void func_00123658(float, float, float, void*);
+#ifndef _WIN64
 void func_00124C48(float, float, float, void*);
+#endif
 void func_00124100(void*, const void*, const void*);
 void func_00123FF0(float, void*, const void*);
 int64_t func_002D7BF0(float, void*, void*);

@@ -1,4 +1,5 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_0025EE20(GameTaskObject*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
@@ -9,14 +10,16 @@ extern "C" int32_t func_00149D00(void*, uint32_t);
 extern "C" int32_t func_00145960(uint32_t);
 extern "C" void func_002830D0(void*, uint8_t, uint32_t);
 extern "C" uint32_t func_00278670(float, float, GameTaskObject*, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 
 extern "C" uint32_t func_00271310(GameTaskObject* task) {
     uint8_t* b = reinterpret_cast<uint8_t*>(task);
     b[0x4BA] = static_cast<uint8_t>((b[0x4BA] & 0xBF) | 0x40);
     if (task->state_27E == 2) {
         func_0025EE20(task);
-        if (task->owner_294->state_A7 == 2) {
+        if (task->owner()->state_A7 == 2) {
             func_0025E940(task, 0, 0x1E);
             uint32_t mode = ((b[0x487] & 0x80) || (b[0x495] & 0x80)) ? 0 : ((b[0x48C] & 3) >> 1);
             if (mode == 0) task->state_27E = 3;
@@ -32,7 +35,7 @@ extern "C" uint32_t func_00271310(GameTaskObject* task) {
             ++task->state_27E;
         }
         func_0025EE20(task);
-        if (task->owner_294->state_A7 == 1) {
+        if (task->owner()->state_A7 == 1) {
             int index = func_00149D00(b + 0x28C, 0);
             int base = func_00145960(task->value_290);
             func_002830D0(reinterpret_cast<uint8_t*>(base + index * 0x40) + 0x30,

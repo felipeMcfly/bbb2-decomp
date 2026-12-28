@@ -1,11 +1,14 @@
 #include "game_leaf_record_2fb.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_00148390(void);
 extern "C" void func_001483B0(...);
 extern "C" void func_00303690(uint32_t resource, uint32_t context);
 extern "C" void func_00144DA0(uint32_t context);
 extern "C" void func_001241C8(const void* matrix);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR out, float x, float y, float z);
+#endif
 extern "C" void func_00124C38(void* destination, const void* source);
 extern "C" void func_00123788(float x, float y, float z, void* matrix);
 extern "C" void func_002EED00(uint32_t first, uint32_t second, uint32_t third,

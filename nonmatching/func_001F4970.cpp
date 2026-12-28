@@ -32,7 +32,7 @@ extern "C" uint64_t func_001F4970(GameTaskObject* object)
         if (object->value_498 != 0) func_0025A2A0(object, 7);
     }
     if (func_0025EE20(object) == 0) {
-        GameTaskOwnerState* owner = object->owner_294;
+        GameTaskOwnerState* owner = object->owner();
         if (owner->state_A5 != 0) {
             func_00292A00(object, bytes + 0x780, owner->state_A5, 1, 0xFF, 0xFF, 0xFF);
             owner->state_A5 = 0;

@@ -1,14 +1,20 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
+#include "pc_frame_memory.hpp"
 #include "ee_vu0_types.hpp"
 
-extern "C" void* func_00135DD0(void);
+extern "C" int32_t func_00135DD0(int32_t address);
 extern "C" int32_t func_0012E8C0(void);
-extern "C" int32_t func_0012E890(void);
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
 extern "C" void* func_001365B0(void* state, uint64_t tag);
 extern "C" void* func_00136610(void* state, uint32_t kind);
 extern "C" void* func_001365E0(void* destination, uint32_t flags);
-extern "C" void func_00135D90(void* end_address);
+extern "C" uint32_t func_00135D90(uint32_t address);
 extern "C" BLEACH_EE_GLOBAL(volatile int16_t, 00340654);
 extern "C" BLEACH_EE_GLOBAL(volatile int16_t, 00340658);
 extern "C" BLEACH_EE_GLOBAL(volatile int16_t, 0034065C);
@@ -35,9 +41,13 @@ struct GameLeafVertex2A560
     uint32_t zero_1C;
 };
 
-extern "C" void func_0012A560(void)
+extern "C" void* func_0012A560(ee_address_t cursor)
 {
-    void* state = func_00135DD0();
+#ifdef _WIN64
+    if (!bleach::pc::frame_tiles_fit(cursor, sizeof(GameLeafVertex2A560))) return nullptr;
+#endif
+    void* state = reinterpret_cast<void*>(
+        static_cast<uintptr_t>(func_00135DD0(static_cast<int32_t>(cursor))));
     state = func_001365B0(state,
         static_cast<uint32_t>(func_0012E8C0()) | 0x130000000ULL);
     state = func_00136610(state, 0x44u);
@@ -106,5 +116,6 @@ extern "C" void func_0012A560(void)
     state = func_001365E0(vertex, 0x517FDu);
     state = func_001365B0(state,
         static_cast<uint32_t>(func_0012E8C0()) | 0x30000000u);
-    func_00135D90(state);
+    func_00135D90(bleach::pc::ee_address(state));
+    return state;
 }

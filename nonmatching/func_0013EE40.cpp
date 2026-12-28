@@ -10,11 +10,12 @@ struct Func0013EE40State
     uint8_t state_2A;
 };
 
-extern "C" BLEACH_EE_GLOBAL(volatile Func0013EE40State, 00340824);
+extern "C" BLEACH_EE_GLOBAL(volatile ee_address_t, 00340824);
 
 extern "C" void func_0013EE40(uint32_t value_0C, uint32_t value_10)
 {
-    global_00340824.value_0C = value_0C;
-    global_00340824.value_10 = value_10;
-    global_00340824.state_2A = 2;
+    auto& state = *bleach::pc::ee_data_pointer<volatile Func0013EE40State>(global_00340824);
+    state.value_0C = value_0C;
+    state.value_10 = value_10;
+    state.state_2A = 2;
 }

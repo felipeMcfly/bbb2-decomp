@@ -9,10 +9,11 @@ struct GameLeafLookupEntry2EA
 {
     int16_t id_00;
     int16_t count_02;
-    uint16_t* halfwords_04;
-    uint32_t* words_08;
+    ee_address_t halfwords_04;
+    ee_address_t words_08;
 };
 
+static_assert(sizeof(GameLeafLookupEntry2EA) == 12);
 extern "C" GameLeafLookupEntry2EA global_00335830[];
 
 #endif

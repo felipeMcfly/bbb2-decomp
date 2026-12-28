@@ -19,7 +19,11 @@ struct GameLeafTarget2AE580
 extern "C" uint32_t func_002494B0(void);
 extern "C" void func_001484A0(uint32_t target, uint32_t slot, uint32_t value);
 extern "C" uint32_t func_00249120(void);
+#ifdef _WIN64
+extern "C" void func_0014AF30(ee_address_t resource, ee_address_t destination, uint32_t flags);
+#else
 extern "C" void* func_0014AF30(uint32_t resource, void* destination, uint32_t flags);
+#endif
 extern "C" void func_0014E3A0(void* object, uint32_t value);
 
 extern "C" uint32_t func_002AE580(GameLeafObject2AE580* object)
@@ -50,8 +54,12 @@ extern "C" uint32_t func_002AE580(GameLeafObject2AE580* object)
             target->value_44 = 0.0f;
         }
 
+#ifdef _WIN64
+        func_0014AF30(object->resource_0C, object->target_04 + 0x10u, 0);
+#else
         func_0014AF30(object->resource_0C,
                                      (uint8_t*)target + 0x10, 0);
+#endif
         if (object->handle_10 != 0)
             func_0014E3A0((void*)object->handle_10, 0);
     }

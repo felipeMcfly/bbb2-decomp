@@ -1,7 +1,10 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
+#ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 float func_00124200(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 float func_00122C80(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 void func_00123FF0(float, const sceVu0FVECTOR*, sceVu0FVECTOR*);

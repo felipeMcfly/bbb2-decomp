@@ -31,7 +31,7 @@ extern "C" uint64_t func_0020C5A0(GameTaskObject* object)
         }
         func_0025EE20(object);
         if (object->value_A48 == 0) {
-            GameTaskOwnerState* owner = object->owner_294;
+            GameTaskOwnerState* owner = object->owner();
             uint8_t* ownerBytes = reinterpret_cast<uint8_t*>(owner);
             if (owner->state_A7 == 1) {
                 func_00257190(object, 8);

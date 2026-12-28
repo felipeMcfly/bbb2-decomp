@@ -5,7 +5,7 @@ extern "C" void func_00234020(int32_t);
 extern "C" uint32_t func_00247FB0();
 extern "C" void func_00246860(void*, uint32_t*, uint32_t);
 extern "C" void func_00234B00(void*, uint32_t);
-extern "C" GameTaskObject* func_002CBA80(GameTaskObject*);
+extern "C" void* func_002CBA80(void*);
 
 extern "C" int32_t func_0024A550(GameTaskObject* task)
 {
@@ -35,7 +35,7 @@ done_flags:
         func_00234B00(bytes + 0x20, value);
     }
     bytes[0x1D4] = 0;
-    GameTaskObject* node = func_002CBA80(0);
+    void* node = func_002CBA80(0);
     while (node != 0) {
         uint8_t* entry = reinterpret_cast<uint8_t*>(node);
         if (*reinterpret_cast<int16_t*>(entry + 0x0C) == 0x400 &&

@@ -1,4 +1,5 @@
 #include "game_leaf_layouts_2d.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_00132710();
 extern "C" uint32_t func_00132670(uint32_t, uint32_t);
@@ -14,7 +15,6 @@ extern "C" int32_t func_002DEC60(GameLeafOwner2DEC60* owner)
     if (owner->selector_72 < 3)
         selected = static_cast<int32_t>(global_00334440[owner->selector_72].value);
 
-    GameLeafNode2DEC60* node = owner->first_00;
     if (selected != -1)
     {
         func_00132710();
@@ -22,15 +22,15 @@ extern "C" int32_t func_002DEC60(GameLeafOwner2DEC60* owner)
     }
 
     int16_t index = 0;
-    for (node = owner->first_00; node != 0; node = node->next_00)
-        node->index_22 = index++;
-
     uint32_t maximum = 0;
-    for (node = owner->first_00; node != 0; node = node->next_00)
+    for (ee_address_t current = owner->first_00; current;)
     {
+        GameLeafNode2DEC60* const node = bleach::pc::ee_data_pointer<GameLeafNode2DEC60>(current);
+        node->index_22 = index++;
         const uint32_t total = node->value_04 + node->value_08;
         if (maximum < total)
             maximum = total;
+        current = node->next_00;
     }
 
     owner->maximum_10 = maximum;

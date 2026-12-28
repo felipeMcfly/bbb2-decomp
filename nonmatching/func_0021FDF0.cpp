@@ -1,9 +1,12 @@
 #include "ee_leaf_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 
 extern "C" uint32_t func_002CB4E0(uint32_t);
 extern "C" void* func_0013F9F0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 
 extern "C" void func_0021FCD0(void);
 

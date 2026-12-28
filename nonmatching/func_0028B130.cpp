@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_state_27xx.hpp"
 
@@ -11,7 +12,9 @@ extern "C" float func_00310220(sceVu0FVECTOR, int32_t, int32_t, sceVu0FVECTOR);
 extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123FF0(uint32_t, sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" int32_t func_002A1970(uint32_t, int32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 
 extern "C" bool func_0028B130(uint32_t owner_address, uint32_t actor_address)
 {

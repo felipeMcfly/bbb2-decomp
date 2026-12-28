@@ -7,7 +7,7 @@ extern "C" void func_0029A790(uint16_t id, uint16_t lookup_value,
 
 extern "C" uint32_t func_00299270(GameLeafRecord29BCursor* cursor)
 {
-    GameLeafRecord29BCommand* command = cursor->command;
+    GameLeafRecord29BCommand* command = cursor->command();
     const int16_t lookup_value = func_0023BF70(command->value_04);
 
     if (lookup_value != -1)
@@ -16,8 +16,8 @@ extern "C" uint32_t func_00299270(GameLeafRecord29BCursor* cursor)
                       command->value_06, command->value_08, command->value_0A);
     }
 
-    cursor->command = reinterpret_cast<GameLeafRecord29BCommand*>(
+    cursor->set_command(reinterpret_cast<GameLeafRecord29BCommand*>(
         reinterpret_cast<uint8_t*>(command) +
-        static_cast<uint32_t>(command->word_count_02) * 4u);
+        static_cast<uint32_t>(command->word_count_02) * 4u));
     return 1;
 }

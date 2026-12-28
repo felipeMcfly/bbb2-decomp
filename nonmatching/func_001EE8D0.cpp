@@ -1,4 +1,6 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
+#include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_object_1ee660.hpp"
 
@@ -11,7 +13,9 @@ extern "C" int32_t func_00246D10(int32_t, int32_t, uint32_t);
 extern "C" int32_t func_00246DA0(int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_001319B0();
 extern "C" int32_t func_00131960();
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" int32_t func_0014A370(float, sceVu0FVECTOR*, const sceVu0FVECTOR*, int32_t, int32_t);
 extern "C" void func_00123360(void*, int32_t);
 extern "C" void func_00124C38(const void*, const sceVu0FVECTOR*);
@@ -20,12 +24,13 @@ extern "C" void func_0013F5A0(uint32_t);
 
 extern "C" int32_t func_001EE8D0(GameLeafObject1EE660* object)
 {
-    if (func_00245A10(*object->array_10) == 0) {
+    const auto entry = *bleach::pc::ee_data_pointer<const uint32_t>(object->array_10);
+    if (func_00245A10(entry) == 0) {
         func_0024B870();
         func_0013F530();
         return 0;
     }
-    if (func_002459A0(*object->array_10) != 0) {
+    if (func_002459A0(entry) != 0) {
         func_0024B870();
         func_0013F5A0(0x001EE860);
         return 0;
@@ -66,10 +71,7 @@ extern "C" int32_t func_001EE8D0(GameLeafObject1EE660* object)
         uint8_t matrix[0x40];
         func_00123360(matrix, (func_001319B0() & 1) ? -0x800 : 0x800);
         func_00124C38(matrix, &position);
-        func_001EEEE0(matrix, object->value_00,
-                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->array_04)),
-                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->array_0C)),
-                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->array_10)));
+        func_001EEEE0(matrix, object->value_00, object->array_04, object->array_0C, object->array_10);
     }
     object->count_1C = static_cast<uint32_t>(func_001319B0() % 10 + 10);
     return 0;

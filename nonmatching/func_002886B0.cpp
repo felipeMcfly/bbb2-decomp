@@ -1,7 +1,10 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice_followup.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, float*);
+#endif
 
 extern "C" int32_t func_002886B0(uint8_t* controller,
                                   GameLeafContext2892D0* context)

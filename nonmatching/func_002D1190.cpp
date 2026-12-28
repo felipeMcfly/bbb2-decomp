@@ -1,9 +1,12 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002D1190-0x002D129B; not independently validated.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2d.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void*, uint32_t, uint32_t);
+#endif
 extern "C" void* func_00125CB0(uint32_t);
 extern "C" uint8_t* func_00149BF0(uint32_t, uint32_t, uint32_t);
 

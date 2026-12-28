@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_task_layouts.hpp"
 
@@ -6,7 +7,9 @@ extern "C" int32_t func_0026D880(void*);
 extern "C" void func_0026D920(void*);
 extern "C" void func_0026D900(void*);
 extern "C" void* func_00149BF0(const void*, int32_t, int32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" void func_00123F20(void*, const void*, const void*);
 
 extern "C" void func_001E2230(GameTaskObject* object)

@@ -1,6 +1,9 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void*, int32_t, uint32_t);
+#endif
 extern "C" uint8_t* func_00137D70(uint32_t);
 
 extern "C" void func_0023A2D0(uint32_t* destination, int32_t index)

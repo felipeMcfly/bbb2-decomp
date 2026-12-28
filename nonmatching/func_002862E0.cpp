@@ -1,4 +1,5 @@
 #include "ee_leaf_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_0027BD00(void*, int32_t*);
 extern "C" void* func_002CB350(uint32_t);
@@ -12,7 +13,9 @@ extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector12
 extern "C" void func_00123FF0(float, EeVector128*, const EeVector128*);
 extern "C" int32_t func_0014A230(void*, const EeVector128*, const EeVector128*,
                                   uint32_t, int32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, EeVector128*);
+#endif
 
 extern "C" int32_t func_002862E0(void* object, EeVector128* output,
                                  const EeVector128* preferred_offset,

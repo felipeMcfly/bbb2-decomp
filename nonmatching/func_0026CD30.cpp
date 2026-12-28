@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafObject26CD30
 {
@@ -10,7 +11,9 @@ struct GameLeafObject26CD30
     uint8_t flags_3E;
 };
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t bytes);
+#endif
 extern "C" int32_t func_00161A00(uint32_t id, uint32_t data);
 extern "C" uint32_t func_00137D70(uint32_t resource);
 extern "C" uint32_t func_0016B360();

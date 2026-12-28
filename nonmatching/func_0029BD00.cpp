@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_task_layouts.hpp"
 
@@ -7,7 +8,9 @@ extern "C" int32_t func_00149BF0(void*, int32_t, int32_t);
 extern "C" void func_002A1030(void*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" void func_0025EE20(GameTaskObject*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" float func_002599A0(GameTaskObject*, uint32_t);
 extern "C" void func_00123F20(void*, const void*, const void*);
@@ -48,7 +51,7 @@ extern "C" int32_t func_0029BD00(GameTaskObject* actor)
                 ++actor->state_27E;
             }
             func_0025EE20(actor);
-            int32_t state = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner_294));
+            int32_t state = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner()));
             if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state) + 0xA6) != 1) goto decay;
             func_00124C48(0.0f, -1.4f, -2.0f, raw + 0x130);
             func_00124100(raw + 0x130, raw + 0x130,
@@ -58,7 +61,7 @@ extern "C" int32_t func_0029BD00(GameTaskObject* actor)
         }
         func_0025EE20(actor);
         {
-            int32_t state = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner_294));
+            int32_t state = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner()));
             if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state) + 0xA6) == 2) {
                 *reinterpret_cast<float*>(raw + 0x134) += 2.0f;
                 ++*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state) + 0xA6);
@@ -68,7 +71,7 @@ extern "C" int32_t func_0029BD00(GameTaskObject* actor)
         *reinterpret_cast<float*>(raw + 0x138) *= func_002599A0(actor, 0x309);
         *reinterpret_cast<float*>(raw + 0x134) += func_002599A0(actor, 0x30A);
         func_00123F20(raw + 0xF0, raw + 0xF0, raw + 0x130);
-        if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner_294))) + 0xA6) != 4) goto decay;
+        if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner()))) + 0xA6) != 4) goto decay;
         func_00278900(actor, raw + 0x130);
         *reinterpret_cast<uint8_t*>(raw + 0xA74) = 0;
         ++actor->state_27E;

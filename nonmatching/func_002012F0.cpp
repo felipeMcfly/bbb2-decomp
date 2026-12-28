@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" void* func_002CB350(uint32_t resource);
@@ -12,7 +13,9 @@ extern "C" void func_0027EC70(void* first, void* second, uint32_t count,
                                 uint32_t flags);
 extern "C" void func_00291940(float value, uint32_t id, void* output,
                               uint32_t flags, uint32_t size);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, void* output);
+#endif
 
 extern "C" int32_t func_002012F0(void* object)
 {

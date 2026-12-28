@@ -1,8 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 struct GameLeafActor1E4B70 { uint8_t unknown_00_0C[0x0D]; uint16_t model_0C; uint8_t unknown_0E_12[5]; uint8_t helper_13; uint8_t unknown_14_27D[0x26A]; int8_t state_27E; uint8_t unknown_27F_28B[0x0D]; uint32_t record_28C; uint8_t unknown_290_293[4]; uint32_t resource_294; uint8_t unknown_298_48B[0x1F4]; uint8_t flags_48C; uint8_t unknown_48D_A73[0x5E7]; int32_t amount_A74; int32_t result_A78; };
-extern "C" int32_t func_0025EE20(); extern "C" int32_t func_00277AC0(uint32_t); extern "C" int32_t func_002600F0(uint32_t,int32_t); extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR); extern "C" void func_00123F20(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_0025EE30(uint32_t,int32_t); extern "C" void func_0025B3E0(); extern "C" void func_002903B0(uint16_t,uint32_t); extern "C" uint32_t func_00149BF0(uint32_t,int32_t,int32_t); extern "C" void func_001E8C00(uint32_t,uint32_t,int32_t,uint8_t,uint32_t); extern "C" void func_00257400(uint32_t); extern "C" void func_001E8F10(uint32_t,int32_t,int32_t); extern "C" void func_001E95B0(uint32_t,int32_t,int32_t,int32_t*); extern "C" int32_t func_002CB350(); extern "C" void func_00290480(uint16_t,uint32_t); extern "C" void func_0025C1F0(uint32_t,int32_t,sceVu0FVECTOR,int32_t,int32_t,int32_t); extern "C" void func_0025C150(uint32_t,sceVu0FVECTOR,int32_t,int32_t,int32_t); extern "C" void func_002789A0(uint32_t,uint32_t);
+extern "C" int32_t func_0025EE20(); extern "C" int32_t func_00277AC0(uint32_t); extern "C" int32_t func_002600F0(uint32_t,int32_t);
+#ifndef _WIN64
+extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR);
+#endif
+ extern "C" void func_00123F20(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_0025EE30(uint32_t,int32_t); extern "C" void func_0025B3E0(); extern "C" void func_002903B0(uint16_t,uint32_t); extern "C" uint32_t func_00149BF0(uint32_t,int32_t,int32_t); extern "C" void func_001E8C00(uint32_t,uint32_t,int32_t,uint8_t,uint32_t); extern "C" void func_00257400(uint32_t); extern "C" void func_001E8F10(uint32_t,int32_t,int32_t); extern "C" void func_001E95B0(uint32_t,int32_t,int32_t,int32_t*); extern "C" int32_t func_002CB350(); extern "C" void func_00290480(uint16_t,uint32_t); extern "C" void func_0025C1F0(uint32_t,int32_t,sceVu0FVECTOR,int32_t,int32_t,int32_t); extern "C" void func_0025C150(uint32_t,sceVu0FVECTOR,int32_t,int32_t,int32_t); extern "C" void func_002789A0(uint32_t,uint32_t);
 extern "C" int32_t func_001E4B70(GameLeafActor1E4B70* a) {
     int state=a->state_27E;
     if(state==4) { if(func_0025EE20()!=0)return func_002600F0(bleach::pc::ee_address(a),1); if(func_00277AC0(bleach::pc::ee_address(a))!=0)return func_002600F0(bleach::pc::ee_address(a),9); }

@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_leaf_types.hpp"
 
 extern "C" {
@@ -9,7 +10,9 @@ uint64_t func_0027C120(void*);
 void func_002AB640(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 void func_00123FF0(uint32_t, void*, const void*);
 void func_00123F20(void*, const void*, const void*);
+#ifndef _WIN64
 void func_00124C48(float, float, float, void*);
+#endif
 void func_00123918(void*, const void*, const void*);
 void func_00124C38(const void*, const void*);
 void func_001241C8(void*);

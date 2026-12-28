@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" {
@@ -9,7 +10,9 @@ uint64_t func_00277D70(void*, int32_t, int32_t);
 int32_t func_00277AC0(void*);
 void func_0025EE30(void*, uint32_t);
 void func_00292A00(void*, void*, uint8_t, int32_t, int32_t, int32_t, int32_t);
+#ifndef _WIN64
 void func_00124C48(float, float, float, float*);
+#endif
 void func_00124100(void*, const void*, const void*);
 void func_002789A0(float, void*);
 }

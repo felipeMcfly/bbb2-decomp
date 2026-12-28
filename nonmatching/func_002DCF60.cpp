@@ -1,11 +1,16 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint64_t* func_002DD9A0(uint64_t*, int64_t, int64_t, uint32_t, uint8_t*);
 extern "C" uint64_t* func_002DD710(uint64_t*, int64_t, int64_t, uint64_t, uint64_t,
                                       uint32_t, uint32_t);
 extern "C" int32_t func_0012E8E0();
-extern "C" int32_t func_0012E890();
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880();
+#endif
 
 // These EE addresses lie outside the signed GP-relative range.
 extern "C" uint8_t global_00333A53[];

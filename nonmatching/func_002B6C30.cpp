@@ -1,4 +1,5 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" {
@@ -13,7 +14,9 @@ void func_0025B6D0(GameLeafActorTaskWave* task, int32_t first,
                    int32_t second, float* vector, int32_t flags);
 uint32_t func_00149BF0(void* object, int32_t first, int32_t second);
 void func_00123F20(float* output, const float* left, const float* right);
+#ifndef _WIN64
 void func_00124C48(float x, float y, float z, float* output);
+#endif
 void func_00124100(float* output, const float* left, const float* right);
 void func_002B7EB0(float* first, float* second,
                    uint32_t resource, uint32_t kind, uint8_t player,

@@ -1,7 +1,10 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_001236E8(sceVu0FMATRIX* result, int16_t x, int16_t y, int16_t z);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* result);
+#endif
 extern "C" void func_00124048(sceVu0FMATRIX* result, const sceVu0FMATRIX* source,
                                const sceVu0FMATRIX* transform);
 extern "C" int32_t func_00149D00(void* subobject, int16_t entry, uint16_t model);

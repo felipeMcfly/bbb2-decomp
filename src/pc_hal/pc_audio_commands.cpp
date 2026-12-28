@@ -8,6 +8,7 @@
 #include <bit>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -19,6 +20,11 @@ namespace {
 constexpr std::size_t stereo_frame_bytes = 2 * sizeof(std::int16_t);
 bool mono_output = false;
 AudioCommandPlayer* player = nullptr;
+bool audio_trace() noexcept
+{
+    const char* value = std::getenv("PC_AUDIO_TRACE");
+    return value && std::string_view(value) == "1";
+}
 constexpr unsigned int bgm_start_opcode = 2;
 constexpr unsigned int bgm_stop_opcode = 3;
 static_assert(std::endian::native == std::endian::little);
@@ -188,16 +194,52 @@ AudioCommandPlayer::~AudioCommandPlayer()
     player = nullptr;
 }
 
+bool AudioCommandPlayer::init_ee_settings(std::span<std::byte> storage)
+{
+    using namespace bleach::pc;
+    // The audio startup at 0x00132804 publishes both entries of CFC resource 0x115.
+    settings_ = files_.read_resource(0x115);
+    tried_settings_ = true;
+    const auto cue_offset = word(settings_, 8);
+    const auto stream_offset = word(settings_, 24);
+    if (cue_offset < 32 || stream_offset < 32 || settings_.size() > storage.size() ||
+        slice(settings_, cue_offset, word(settings_, 4)).size() < 0x1c ||
+        slice(settings_, stream_offset, word(settings_, 20)).size() < 0x10) {
+        return false;
+    }
+    const auto address = try_ee_address(storage.data());
+    if (!address || *address < image_end || *address >= ram_end || settings_.size() > ram_end - *address ||
+        map_bytes(*address, settings_.size()).data() != storage.data()) {
+        return false;
+    }
+    std::ranges::copy(settings_, storage.begin());
+    *ee_data_pointer<EeAddress>(0x00340730u) = *address + cue_offset;
+    *ee_data_pointer<EeAddress>(0x0034073Cu) = *address + stream_offset;
+    return true;
+}
+
 void set_audio_mono(bool enabled) noexcept
 {
     mono_output = enabled;
 }
 
-bool AudioCommandPlayer::start_bgm(unsigned int resource)
+void set_bgm_paused(bool paused) noexcept
 {
+    if (player) player->bgm_paused_ = paused;
+}
+
+void set_bgm_volume(int32_t volume) noexcept
+{
+    if (player) player->bgm_gain_ = std::clamp(volume, 0, 128) / 128.0f;
+}
+
+void AudioCommandPlayer::start_bgm(unsigned int resource)
+{
+    bgm_paused_ = false;
+    bgm_gain_ = 1.0f;
     if (!audio_output_available()) {
         std::fprintf(stderr, "EE BGM %u requires an available WaveOut device.\n", resource);
-        return true;
+        return;
     }
     const auto path = "cdrom0:\\audio\\bgm\\" + std::to_string(resource) + ".wav";
     auto next = files_.open(path);
@@ -205,17 +247,16 @@ bool AudioCommandPlayer::start_bgm(unsigned int resource)
     if (bytes == 0) {
         std::fprintf(stderr, "EE BGM %u: missing or invalid stereo 48 kHz PCM16 WAV (%s).\n",
                      resource, path.c_str());
-        return true;
+        return;
     }
     bgm_ = std::move(next);
     unread_bytes_ = bytes;
-    return true;
 }
 
-void AudioCommandPlayer::retain_bank(unsigned index)
+void AudioCommandPlayer::retain_bank(unsigned index, unsigned kind)
 {
     auto& bank = banks_[index];
-    if (!bank.references) {
+    if (!bank.loaded()) {
         const auto* slot = bleach::pc::ee_data_pointer<game_main_loop::AudioResourceSlot>(
             0x00320910u + index * sizeof(game_main_loop::AudioResourceSlot));
         bank.resource = files_.read_resource(static_cast<uint16_t>(slot->resource_id >> 16));
@@ -227,13 +268,16 @@ void AudioCommandPlayer::retain_bank(unsigned index)
             return;
         }
     }
-    ++bank.references;
+    ++bank.references[kind];
 }
 
-void AudioCommandPlayer::release_bank(unsigned index) noexcept
+void AudioCommandPlayer::release_bank(unsigned index, unsigned kind) noexcept
 {
     auto& bank = banks_[index];
-    if (bank.references && --bank.references == 0) {
+    if (bank.references[kind]) {
+        --bank.references[kind];
+    }
+    if (bank.loaded() && bank.references == std::array<unsigned, 3>{}) {
         bank.resource = {};
         for (auto& voice : voices_) {
             if (voice.bank == index) {
@@ -245,7 +289,7 @@ void AudioCommandPlayer::release_bank(unsigned index) noexcept
 
 uint32_t AudioCommandPlayer::play_effect(uint32_t effect) noexcept
 {
-    if (!effect) {
+    if (!effect || !audio_output_available()) {
         return 0;
     }
     try {
@@ -268,7 +312,11 @@ uint32_t AudioCommandPlayer::play_effect(uint32_t effect) noexcept
             return 0;
         }
         const auto bank_index = word(cue, 6, 2);
-        if (bank_index >= banks_.size() || !banks_[bank_index].references) {
+        if (audio_trace()) {
+            std::fprintf(stderr, "EE SFX cue=%u bank=%u loaded=%u\n", effect, bank_index,
+                         static_cast<unsigned>(bank_index < banks_.size() && banks_[bank_index].loaded()));
+        }
+        if (bank_index >= banks_.size() || !banks_[bank_index].loaded()) {
             return 0;
         }
         const auto* slot = bleach::pc::ee_data_pointer<game_main_loop::AudioResourceSlot>(
@@ -335,8 +383,10 @@ uint32_t AudioCommandPlayer::play_effect(uint32_t effect) noexcept
                 if (voice == voices_.end()) {
                     return started ? handle : 0;
                 }
-                const auto semitones = static_cast<int>(note) - static_cast<int>(word(sample, 11, 1));
-                const auto detune = static_cast<int8_t>(word(sample, 12, 1));
+                const auto semitones = static_cast<int>(note) - static_cast<int>(word(sample, 11, 1)) +
+                                       static_cast<int8_t>(word(layer, 18, 1));
+                const auto detune = static_cast<int8_t>(word(sample, 12, 1)) +
+                                    static_cast<int8_t>(word(layer, 19, 1));
                 const double step = rate * std::exp2((semitones + detune / 100.0) / 12) / audio_sample_rate;
                 const float volume = (word(cue, 4, 1) / 127.f) * (word(program, 6, 1) / 127.f) *
                                      (word(layer, 16, 1) / 127.f) * (word(sample, 16, 1) / 128.f);
@@ -373,13 +423,15 @@ void AudioCommandPlayer::submit_audio() noexcept
     while (audio_pcm_ready()) {
         if (!pending_samples_) {
             const auto playing = std::ranges::any_of(voices_, [](const auto& voice) { return voice.handle != 0; });
-            if (!playing && !unread_bytes_) {
+            if (!playing && (bgm_paused_ || !unread_bytes_)) {
                 break;
             }
             pcm_.fill(0);
-            const auto bytes = std::min(unread_bytes_, pcm_.size() * sizeof(pcm_[0]));
+            auto bytes = bgm_paused_ ? 0 : std::min(unread_bytes_, pcm_.size() * sizeof(pcm_[0]));
             if (bytes && !bgm_.read(reinterpret_cast<char*>(pcm_.data()), bytes)) {
                 std::fputs("Failed to read EE BGM payload.\n", stderr);
+                pcm_.fill(0);
+                bytes = 0;
                 unread_bytes_ = 0;
             } else {
                 unread_bytes_ -= bytes;
@@ -389,7 +441,7 @@ void AudioCommandPlayer::submit_audio() noexcept
             }
             pending_samples_ = playing ? pcm_.size() : bytes / sizeof(pcm_[0]);
             for (std::size_t i = 0; i < pending_samples_; i += 2) {
-                float left = pcm_[i], right = pcm_[i + 1];
+                float left = pcm_[i] * bgm_gain_, right = pcm_[i + 1] * bgm_gain_;
                 for (auto& voice : voices_) {
                     if (!voice.handle) {
                         continue;
@@ -424,12 +476,13 @@ void AudioCommandPlayer::submit_audio() noexcept
     }
 }
 
-bool AudioCommandPlayer::func_00132D00()
+bool AudioCommandPlayer::drain_commands()
 {
     using namespace game_main_loop;
     using bleach::pc::ee_data_pointer;
     using Commands = AudioCommand[audio_command_count];
     auto& indices = *ee_data_pointer<AudioCommandIndices>(0x00340734);
+    auto& bgm_resource = *ee_data_pointer<int32_t>(0x00340220);
     const auto write_index = indices.write_index;
     if (write_index >= audio_command_count || indices.read_index >= audio_command_count) {
         return false;
@@ -438,39 +491,39 @@ bool AudioCommandPlayer::func_00132D00()
     while (indices.read_index != write_index) {
         const auto& command = commands[indices.read_index];
         const auto index = command.resource_index;
+        if (audio_trace()) {
+            std::fprintf(stderr, "EE audio ring slot=%u opcode=%u resource=%u\n",
+                         static_cast<unsigned>(indices.read_index), static_cast<unsigned>(command.opcode),
+                         static_cast<unsigned>(index));
+        }
         switch (command.opcode) {
-        case 0: case 4: case 6: {
+        case 0: case 1: case 4: case 5: case 6: case 7: {
             if (index >= banks_.size()) {
                 return false;
             }
-            const auto fixed = command.opcode == 0 ? nullptr : &fixed_banks_[(command.opcode - 4) / 2];
-            if (!fixed || *fixed == -1 || *fixed == index) {
-                retain_bank(index);
-                if (fixed && banks_[index].references) {
+            const auto kind = command.opcode < 2 ? 0 : command.opcode / 2 - 1;
+            const auto fixed = kind ? &fixed_banks_[kind - 1] : nullptr;
+            if (!(command.opcode & 1) && (!fixed || *fixed == -1 || *fixed == index)) {
+                retain_bank(index, kind);
+                if (fixed && banks_[index].references[kind]) {
                     *fixed = index;
                 }
-            }
-            break;
-        }
-        case 1: case 5: case 7: {
-            if (index >= banks_.size()) {
-                return false;
-            }
-            const auto fixed = command.opcode == 1 ? nullptr : &fixed_banks_[(command.opcode - 5) / 2];
-            if (!fixed || *fixed == index) {
-                release_bank(index);
-                if (fixed && !banks_[index].references) {
+            } else if ((command.opcode & 1) && (!fixed || *fixed == index)) {
+                release_bank(index, kind);
+                if (fixed && !banks_[index].references[kind]) {
                     *fixed = -1;
                 }
             }
             break;
         }
         case bgm_start_opcode:
-            if (!start_bgm(command.resource_index)) {
-                return true;
-            }
+            // The menu polls the resource acknowledged by the EE dispatcher.
+            // Keep that state even when the local audio output is silent.
+            bgm_resource = index;
+            start_bgm(index);
             break;
         case bgm_stop_opcode:
+            bgm_resource = -1;
             bgm_ = {};
             unread_bytes_ = 0;
             break;
@@ -480,6 +533,14 @@ bool AudioCommandPlayer::func_00132D00()
         }
         indices.read_index = (indices.read_index + 1u) % audio_command_count;
     }
+    return true;
+}
+
+bool AudioCommandPlayer::func_00132D00()
+{
+    if (!drain_commands()) {
+        return false;
+    }
     submit_audio();
     return true;
 }
@@ -488,7 +549,11 @@ bool AudioCommandPlayer::func_00132D00()
 
 extern "C" uint32_t func_001325A0(uint32_t effect) noexcept
 {
-    return pc_hal::player ? pc_hal::player->play_effect(effect) : 0;
+    const auto handle = pc_hal::player ? pc_hal::player->play_effect(effect) : 0;
+    if (pc_hal::audio_trace()) {
+        std::fprintf(stderr, "EE SFX 001325A0 effect=%u handle=%u\n", effect, handle);
+    }
+    return handle;
 }
 
 extern "C" uint32_t func_00131C60(uint32_t handle) noexcept

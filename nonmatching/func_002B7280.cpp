@@ -23,14 +23,14 @@ extern "C" int32_t func_002B7280(GameTaskObject* task, uint32_t message)
     }
     int32_t active = func_0025EE20(task);
     if (task->value_A48 == 0) task->value_A48 = func_00277170(task);
-    GameTaskOwnerState* owner = task->owner_294;
+    GameTaskOwnerState* owner = task->owner();
     uint8_t* owner_bytes = reinterpret_cast<uint8_t*>(owner);
     if (owner->state_A7 == 1) {
         owner->state_A7 = 2;
         if (task->value_27A == 0x100A) func_00257400(task);
         else if (task->value_27A == 0x100B) func_00257520(task);
     }
-    owner = task->owner_294;
+    owner = task->owner();
     if (owner->state_A5 != 0) owner->state_A5 = 0;
     if (task->value_27A == 0x100A && owner_bytes[0xA6] == 1) {
         owner_bytes[0xA6] = 2;
@@ -44,8 +44,8 @@ extern "C" int32_t func_002B7280(GameTaskObject* task, uint32_t message)
         for (int i = 0; i < 16; ++i) saved[i] = source[i];
         void* point = func_00149BF0(b + 0x28C, 0, 8);
         func_00124C38(reinterpret_cast<float*>(b + 0xAC0), reinterpret_cast<float*>(point) + 12);
-        if (reinterpret_cast<uint8_t*>(task->owner_294)[0xA6] == 1) {
-            reinterpret_cast<uint8_t*>(task->owner_294)[0xA6] = 2;
+        if (reinterpret_cast<uint8_t*>(task->owner())[0xA6] == 1) {
+            reinterpret_cast<uint8_t*>(task->owner())[0xA6] = 2;
             func_0027E7E0(func_0016F170(0x2600,0),func_0016F170(0x2600,1),9,reinterpret_cast<sceVu0FVECTOR*>(b+0xAC0)[0],0,0);
         }
     } else if (task->value_27A == 0x1002 && task->value_A48 != 0 && task->value_A4C == 0 && owner_bytes[0xA6] == 1) {

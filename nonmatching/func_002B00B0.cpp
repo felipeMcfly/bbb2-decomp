@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 #include "game_leaf_wave_slice_followup.hpp"
 #include "ee_integer_types.hpp"
@@ -10,7 +11,9 @@ uint32_t func_002600F0(GameTaskObject*, ...);
 void func_0025EE20(GameTaskObject*);
 void func_00123F20(sceVu0FVECTOR, sceVu0FVECTOR, sceVu0FVECTOR);
 float func_002599A0(GameTaskObject*, int32_t);
+#ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 void func_00124100(sceVu0FVECTOR, sceVu0FVECTOR, sceVu0FVECTOR);
 void func_00278900(GameTaskObject*, sceVu0FVECTOR);
 void func_0025EE30(GameTaskObject*, int32_t);
@@ -85,7 +88,7 @@ state_two:
             return static_cast<int32_t>(func_002600F0(task, 9));
         }
         func_0025EE20(task);
-        if (*(reinterpret_cast<uint8_t*>(task->owner_294) + 0xA6) == 1) {
+        if (*(reinterpret_cast<uint8_t*>(task->owner()) + 0xA6) == 1) {
             func_00124C48(0.0f, -1.8f, -1.8f,
                 *reinterpret_cast<float (*)[4]>(reinterpret_cast<uint8_t*>(task) + 0x130));
             func_00124100(

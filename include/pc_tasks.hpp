@@ -30,6 +30,18 @@ struct EeTaskBindings {
 // Bindings are used on the engine thread. The tables must be sorted by address
 // and outlive dispatch. For duplicate addresses the first binding wins.
 void bind_ee_tasks(EeTaskBindings bindings) noexcept;
+
+struct EeTaskDispatchFailure {
+    const char* phase = "unknown";
+    EeAddress task = 0;
+    EeAddress child = 0;
+    EeAddress callback = 0;
+    int state = -1;
+    int child_state = -1;
+    std::optional<int32_t> callback_result;
+};
+
+EeTaskDispatchFailure ee_task_dispatch_failure() noexcept;
 std::optional<bool> ee_task_has_children_with_tag(uint16_t tag) noexcept;
 std::optional<int32_t> step_0023B600();
 // The native entry reports a dispatch failure to the frame loop.

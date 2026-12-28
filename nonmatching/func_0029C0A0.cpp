@@ -29,7 +29,7 @@ extern "C" int32_t func_0029C0A0(GameTaskObject* task)
     }
 
     const int32_t active = func_0025EE20(task);
-    if (task->owner_294->state_A7 == 1)
+    if (task->owner()->state_A7 == 1)
         func_00257520(task);
     if (active != 0)
         return func_002600F0(task, 1);

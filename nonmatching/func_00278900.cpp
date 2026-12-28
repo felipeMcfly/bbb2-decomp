@@ -1,6 +1,9 @@
 #include "game_leaf_task_record.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* destination, float x, float y, float z);
+#endif
 
 extern "C" void func_00278900(GameLeafTaskRecord* object, const sceVu0FVECTOR* vector)
 {

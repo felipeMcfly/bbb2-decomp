@@ -21,7 +21,7 @@ struct DecompilerVector {
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
 extern "C" uint32_t func_00122C80(...);
-extern "C" uint32_t func_00123128(...);
+extern "C" float func_00123128(const void*, const void*);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
 extern "C" void func_00123FF0(float, void*, int32_t);
@@ -44,7 +44,6 @@ long func_00270370(undefined8 param_1)
   long lVar3;
   ulong uVar4;
   int iVar5;
-  undefined4 uVar6;
   float fVar7;
   DecompilerVector auVar8;
   DecompilerVector auStack_30;
@@ -102,8 +101,9 @@ long func_00270370(undefined8 param_1)
         return 0;
       }
       *(undefined4 *)(iVar5 + 0xa64) = *(undefined4 *)(iVar5 + 0xf4);
-      uVar6 = func_00123128(iVar5 + 0xa60,iVar5 + 0xf0);
-      *(undefined4 *)(iVar5 + 0xa60) = uVar6;
+      *(float *)(iVar5 + 0xa60) = func_00123128(
+          reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5 + 0xa60)),
+          reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5 + 0xf0)));
       *(undefined4 *)(iVar5 + 0xa48) = 0;
       *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
     }

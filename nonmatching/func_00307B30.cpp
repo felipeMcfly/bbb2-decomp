@@ -1,7 +1,9 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" uint64_t func_001319B0();
-extern "C" void func_00309940(float,float,float,float,float*,int,int,uint8_t,uint8_t,uint64_t);
+struct Record2D09940;
+extern "C" void func_00309940(float, float, float, float, float*, const Record2D09940*,
+                             uint64_t, uint32_t, uint32_t, int8_t);
 
 extern "C" void func_00307B30(int* cursor, int step, int* out_x, int* out_y, int* out_w, int* out_h)
 {
@@ -9,7 +11,11 @@ extern "C" void func_00307B30(int* cursor, int step, int* out_x, int* out_y, int
     int descriptor=model+*reinterpret_cast<int*>(model+0x18)+index;
     uint16_t first=*reinterpret_cast<uint16_t*>(descriptor+0x1A);
     uint16_t frame;
-    if(static_cast<int16_t>(cursor[2])==first) frame=*reinterpret_cast<uint16_t*>(descriptor+0x1C)+*reinterpret_cast<uint16_t*>(model+*reinterpret_cast<int*>(model+0x14)+cursor[2]*12);
+    const auto frame_selector = static_cast<int16_t>(cursor[2]);
+    if (frame_selector == first) {
+        frame = *reinterpret_cast<uint16_t*>(descriptor + 0x1C) +
+                *reinterpret_cast<uint16_t*>(model + *reinterpret_cast<int*>(model + 0x14) + frame_selector * 12);
+    }
     else frame=*reinterpret_cast<uint16_t*>(model+*reinterpret_cast<int*>(model+0x14)+first*12);
     int current=model+*reinterpret_cast<int*>(model+0x18)+frame*0x20;
     uint16_t n=*reinterpret_cast<uint16_t*>(descriptor+2), end=n;
@@ -25,6 +31,11 @@ extern "C" void func_00307B30(int* cursor, int step, int* out_x, int* out_y, int
     float y=*reinterpret_cast<float*>(current+0xC)+(static_cast<float>(scale)*(*reinterpret_cast<float*>(descriptor+0xC)-*reinterpret_cast<float*>(current+0xC)))/1024.0f;
     float z=*reinterpret_cast<float*>(current+0x10)+(static_cast<float>(scale)*(*reinterpret_cast<float*>(descriptor+0x10)-*reinterpret_cast<float*>(current+0x10)))/1024.0f;
     float w=*reinterpret_cast<float*>(current+0x14)+(static_cast<float>(scale)*(*reinterpret_cast<float*>(descriptor+0x14)-*reinterpret_cast<float*>(current+0x14)))/1024.0f;
-    float box[8]; func_00309940(x,y,z,w,box,target,static_cast<int16_t>(*reinterpret_cast<int16_t*>(current+0x18))+(interp>>10),*reinterpret_cast<uint8_t*>(target+0x14),mode,enabled);
+    float box[8];
+    const auto* const record = reinterpret_cast<const Record2D09940*>(
+        static_cast<uintptr_t>(static_cast<uint32_t>(target)));
+    func_00309940(x, y, z, w, box, record,
+                  *reinterpret_cast<int16_t*>(current+0x18) + (interp >> 10),
+                  *reinterpret_cast<uint8_t*>(target+0x14), mode, static_cast<int8_t>(enabled));
     *out_x=static_cast<int>(box[0]); *out_y=static_cast<int>(box[1]); *out_w=static_cast<int>(box[4]-box[0]); *out_h=static_cast<int>(box[5]-box[1]);
 }

@@ -1,12 +1,17 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
 extern "C" BLEACH_EE_GLOBAL(volatile uint8_t, 00338544);
 
 extern "C" uint8_t func_0012E960(void);
 extern "C" void* func_0012E940(int32_t selector);
+#ifndef _WIN64
 extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
 extern "C" int32_t func_00135DD0(int32_t start_address);
 extern "C" uint32_t func_00135D90(uint32_t end_address);
 

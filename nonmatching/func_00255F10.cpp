@@ -1,23 +1,41 @@
 #include "ee_leaf_types.hpp"
+#include "pc_native_primitives.hpp"
+#ifdef _WIN64
+#include "pc_runtime_memory.hpp"
+#include <array>
 
+extern "C" uint32_t func_0013F9F0(uint32_t, uint32_t, uint16_t, uint16_t, uint32_t, uint32_t);
+extern "C" void func_00123360(float*, int16_t);
+extern "C" void func_00124100(void*, const void*, const void*);
+extern "C" void func_0013F460(ee_address_t, ee_address_t);
+#else
 extern "C" void func_00255570(void);
 extern "C" void* func_0013F9F0(void (*)(void), void*, uint32_t, uint32_t,
                                 int32_t, int32_t);
+extern "C" void func_00123360(EeVector128*, uint16_t);
+extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector128*);
+extern "C" void func_0013F460(void*, uint32_t);
+#endif
 extern "C" void func_0024B850(uint8_t);
 extern "C" uint16_t func_002C6280(void);
 extern "C" int32_t func_00246280(void);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, EeVector128*);
-extern "C" void func_00123360(EeVector128*, uint16_t);
-extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector128*);
+#endif
 extern "C" int32_t func_00245860(void);
 extern "C" void func_0025BC00(void*);
 extern "C" int32_t func_00160DC0(uint16_t);
 extern "C" void func_002CB730(void*, uint8_t, int32_t, int32_t);
-extern "C" void func_0013F460(void*, uint32_t);
 
 extern "C" void* func_00255F10(const EeVector128* input, void* owner)
 {
+#ifdef _WIN64
+    const auto allocation = func_0013F9F0(0x00255570u, static_cast<uint32_t>(
+        reinterpret_cast<uintptr_t>(owner)), 0x200, 0x301, 2, 0);
+    auto* object = allocation ? bleach::pc::ee_data_pointer<unsigned char>(allocation) : nullptr;
+#else
     void* object = func_0013F9F0(func_00255570, owner, 0x200, 0x301, 2, 0);
+#endif
     if (object == 0)
         return 0;
 
@@ -92,9 +110,15 @@ extern "C" void* func_00255F10(const EeVector128* input, void* owner)
 
     EeVector128* facing = reinterpret_cast<EeVector128*>(bytes + 0x110);
     func_00124C48(0.0f, 0.0f, -1.0f, facing);
+#ifdef _WIN64
+    std::array<float, 12> rotation;
+    func_00123360(rotation.data(), *reinterpret_cast<const int16_t*>(input_bytes + 0x12));
+    func_00124100(facing, facing, rotation.data());
+#else
     EeVector128 rotation;
     func_00123360(&rotation, *reinterpret_cast<const uint16_t*>(input_bytes + 0x12));
     func_00124100(facing, facing, &rotation);
+#endif
     bytes[0xF0] = input_bytes[0];
     for (uint32_t i = 1; i < 16; ++i)
         bytes[0xF0 + i] = input_bytes[i];
@@ -111,7 +135,11 @@ extern "C" void* func_00255F10(const EeVector128* input, void* owner)
         bytes[0x49D] &= static_cast<uint8_t>(~0x20u);
     func_002CB730(object, metadata[2], asset_missing == 0,
                   *reinterpret_cast<int32_t*>(bytes + 0xD4) != 0);
+#ifdef _WIN64
+    func_0013F460(allocation, 0x24EEE0u);
+#else
     func_0013F460(object, 0x24EEE0u);
+#endif
     if (*reinterpret_cast<int16_t*>(bytes + 0x0E) < 0)
         bytes[0x280] = 1;
     return object;

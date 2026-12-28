@@ -1,12 +1,15 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_00124260(const sceVu0FVECTOR vector);
 extern "C" float func_00124200(const sceVu0FVECTOR first,
                                 const sceVu0FVECTOR second);
 extern "C" int32_t func_002C6660(int16_t value);
 extern "C" int32_t func_002C6610(int16_t value);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                                 sceVu0FVECTOR result);
+#endif
 extern "C" float func_00122B70(const sceVu0FVECTOR vector);
 extern "C" uint32_t func_0024B790(void);
 extern "C" void func_00124100(sceVu0FVECTOR first,

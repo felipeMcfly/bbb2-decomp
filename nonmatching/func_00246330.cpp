@@ -1,22 +1,4 @@
-#include "ee_integer_types.hpp"
-
-struct Func246330Output
-{
-    int16_t value_00;
-    int16_t value_02;
-    int16_t value_04;
-    int16_t value_06;
-    uint8_t values_08_0F[8];
-    uint16_t value_10;
-    uint8_t values_12_15[4];
-    uint8_t values_16_1A[5];
-    uint8_t unknown_1B;
-    uint16_t values_1C_24[5];
-    uint8_t unknown_26_27[2];
-    float values_28_30[3];
-    int16_t values_34_38[3];
-    uint8_t value_3A;
-};
+#include "game_leaf_layouts_wave.hpp"
 extern "C" volatile int16_t global_00389C00[];
 extern "C" volatile int16_t global_00389C02[];
 extern "C" volatile int16_t global_00389C04[];

@@ -2,8 +2,8 @@
 #include "game_leaf_wave_slice_review.hpp"
 
 extern "C" {
-void func_0013ECC0(int64_t);
-void func_0013ECA0(int64_t);
+void func_0013ECC0(uint32_t);
+void func_0013ECA0(uint32_t);
 void func_0013ED30(uint32_t);
 void func_0013ED10(uint32_t);
 int8_t func_00249490();

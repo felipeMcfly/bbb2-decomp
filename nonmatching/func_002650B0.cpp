@@ -1,8 +1,11 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_002600F0(GameTaskObject* object, uint32_t event);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                                 sceVu0FVECTOR result);
+#endif
 extern "C" float func_00124200(const sceVu0FVECTOR first,
                                 const sceVu0FVECTOR second);
 extern "C" void func_00123FF0(float scale, sceVu0FVECTOR first,

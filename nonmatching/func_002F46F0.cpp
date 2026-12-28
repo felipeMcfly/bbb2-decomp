@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2d.hpp"
 
 struct GameLeafPoseKeyF46F0 { float position[3]; uint8_t unknown_0C[4]; int16_t selector; int16_t values[3]; };
@@ -6,7 +7,9 @@ struct GameLeafPoseKeyF46F0 { float position[3]; uint8_t unknown_0C[4]; int16_t 
 extern "C" void func_002DBCB0(GameRecordDA990Owner*, GameRecordDA990Node**, GameRecordDA990Node**, int32_t);
 extern "C" uint8_t* func_002DBD10(uint8_t* object);
 extern "C" void func_0030BA40(void*, uint16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" void func_00123FF0(float, void*, const void*);
 
 extern "C" void func_002F46F0(int32_t frame, void* animation, void* object)

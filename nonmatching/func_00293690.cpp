@@ -1,10 +1,13 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_0013F530();
 extern "C" uint32_t func_0027C1A0(void*);
 extern "C" void func_0027D920(void*);
 extern "C" void func_0027DC60(void*, const void*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_00123FF0(float, void*, const void*);

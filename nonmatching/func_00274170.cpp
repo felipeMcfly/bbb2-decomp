@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_state_27xx.hpp"
 
@@ -7,7 +8,9 @@ extern "C" int32_t func_002600F0(uint32_t, int32_t);
 extern "C" int32_t func_00274D20(uint32_t);
 extern "C" int32_t func_00279500(uint32_t, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" float func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123360(sceVu0FVECTOR, int32_t);
 extern "C" void func_00124100(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);

@@ -19,13 +19,13 @@ extern "C" void func_00309940(float scale_x, float scale_y, float offset_x, floa
     if ((record->flip_flags_1E & 2) != 0) half_y = -half_y;
     points[0]=-half_x; points[1]=-half_y; points[2]=half_x; points[3]=-half_y;
     points[4]=half_x; points[5]=half_y; points[6]=-half_x; points[7]=half_y;
-    if ((record->rotation_1A & 0x0f) != 0) {
+    if ((record->rotation_1A & 0x0fff) != 0) {
         const float r=static_cast<float>(static_cast<int16_t>(record->rotation_1A)) * 3.1415927f / 2048.0f;
         const float sn=func_00122FD8(r), cs=func_00122EB8(r);
         int i; for (i=0;i<4;++i) { const float x=points[2*i], y=points[2*i+1]; points[2*i]=cs*x-sn*y; points[2*i+1]=sn*x+cs*y; }
     }
-    float dx=half_x+static_cast<float>(record->offset_x_04);
-    float dy=half_y+static_cast<float>(record->offset_y_06);
+    const float dx = ((record->flip_flags_1E & 1) != 0 ? -half_x : half_x) + record->offset_x_04;
+    const float dy = ((record->flip_flags_1E & 2) != 0 ? -half_y : half_y) + record->offset_y_06;
     int i; for(i=0;i<4;++i){points[2*i]+=dx;points[2*i+1]+=dy;}
     const int32_t rotation=static_cast<int32_t>(angle);
     if (mode==0) {

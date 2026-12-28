@@ -1,11 +1,14 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" uint32_t func_00277AC0(GameTaskObject*);
 extern "C" uint32_t func_002600F0(GameTaskObject*, uint32_t);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint32_t func_0025EE20(GameTaskObject*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00123408(sceVu0FVECTOR*, sceVu0FVECTOR*);
 extern "C" void func_00124100(sceVu0FVECTOR*, sceVu0FVECTOR*, sceVu0FVECTOR*);
 extern "C" void func_00123F20(sceVu0FVECTOR*, sceVu0FVECTOR*, sceVu0FVECTOR*);
@@ -34,11 +37,11 @@ extern "C" uint32_t func_0027A3B0(GameTaskObject* self)
         ++self->state_27E;
     }
 
-    if (self->owner_294->unknown_A6 == 0) {
+    if (self->owner()->unknown_A6 == 0) {
         if (func_0025EE20(self) != 0)
             return func_002600F0(self, 1u);
     } else {
-        self->owner_294->unknown_A6 = 0;
+        self->owner()->unknown_A6 = 0;
         sceVu0FVECTOR transform;
         sceVu0FVECTOR scratch;
         func_00124C48(0.0f, -14.3f, 8.0f, &scratch);

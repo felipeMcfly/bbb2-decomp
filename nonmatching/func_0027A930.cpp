@@ -17,10 +17,10 @@ extern "C" uint32_t func_0027A930(GameTaskObject* object)
     }
 
     const int32_t ready = func_0025EE20(object);
-    if (object->owner_294->state_A7 == 1)
+    if (object->owner()->state_A7 == 1)
         func_00257520(object);
-    if (object->owner_294->state_A7 == 2)
-        object->owner_294->state_A7 = 3;
+    if (object->owner()->state_A7 == 2)
+        object->owner()->state_A7 = 3;
     if (ready == 0)
         return 0;
     return func_002600F0(object, 2);

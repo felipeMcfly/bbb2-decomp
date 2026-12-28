@@ -1,4 +1,5 @@
 #include "ee_leaf_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafAllocation2E0A90
 {
@@ -12,7 +13,9 @@ struct GameLeafAllocation2E0A90
 extern "C" {
 void* func_0013EE60(const char*);
 void* func_0013F220(const char*, uint32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 void func_0011C0B0(void*, uint32_t, uint32_t);
+#endif
 extern volatile uint16_t global_00340A0A;
 extern volatile uint16_t global_00340A08;
 extern volatile uint32_t global_00340A00;

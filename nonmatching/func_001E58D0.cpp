@@ -51,7 +51,7 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
     GameTaskObject* const owner = callback->owner_00;
     const uint16_t* const owner_state =
         reinterpret_cast<const uint16_t*>(
-            reinterpret_cast<const uint8_t*>(owner->owner_294) + 4);
+            reinterpret_cast<const uint8_t*>(owner->owner()) + 4);
     const uint32_t* const child_state =
         reinterpret_cast<const uint32_t*>(
             reinterpret_cast<const uint8_t*>(callback->child_04) + 4);
@@ -99,7 +99,7 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
                     reinterpret_cast<const uint8_t*>(callback->resource_10) + 4);
             const uint16_t owner_kind =
                 *reinterpret_cast<const uint16_t*>(
-                    reinterpret_cast<const uint8_t*>(owner->owner_294) + 4);
+                    reinterpret_cast<const uint8_t*>(owner->owner()) + 4);
             int32_t selector;
             if (resource_kind == 0x4006u ||
                 owner_kind == 0x400Au) {

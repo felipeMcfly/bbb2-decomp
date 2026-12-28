@@ -8,12 +8,12 @@
 struct GameLeafObject1EE660
 {
     uint32_t value_00;
-    uint32_t* array_04;
-    uint32_t* array_08;
-    uint32_t* array_0C;
-    uint32_t* array_10;
+    ee_address_t array_04;
+    ee_address_t array_08;
+    ee_address_t array_0C;
+    ee_address_t array_10;
     uint32_t value_14;
-    uint32_t* array_18;
+    ee_address_t array_18;
     uint32_t count_1C;
     uint32_t value_20;
     uint32_t value_24;
@@ -21,5 +21,7 @@ struct GameLeafObject1EE660
     uint32_t value_2C;
     uint8_t unknown_30_43[0x14];
 };
+
+static_assert(sizeof(GameLeafObject1EE660) == 0x44);
 
 #endif

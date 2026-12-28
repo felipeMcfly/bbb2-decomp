@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
@@ -9,7 +10,9 @@ typedef int32_t (*CallbackAddress)(GameLeafObject2A1500*);
 extern "C" int32_t func_002A1500(GameLeafObject2A1500*);
 extern "C" void func_0013F5A0(CallbackAddress);
 extern "C" void func_00123360(void*, int32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(void*, float, float, float);
+#endif
 extern "C" void func_00124100(void*, void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
 extern "C" void func_0014ACF0(void*, uint32_t, uint32_t);

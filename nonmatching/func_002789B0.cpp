@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_setup.hpp"
 
 extern "C" {
@@ -15,7 +16,9 @@ void* func_00310340(void*, uint64_t);
 int64_t func_00278E30(GameLeafObject278E30*, void*, int32_t);
 void func_00310090(sceVu0FVECTOR, void*, int32_t, sceVu0FVECTOR, int32_t);
 void func_00123EF0(void*, sceVu0FVECTOR, sceVu0FVECTOR);
+#ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 float func_00124200(sceVu0FVECTOR, sceVu0FVECTOR);
 float func_00122C80(sceVu0FVECTOR, sceVu0FVECTOR);
 void func_00123360(void*, int32_t);

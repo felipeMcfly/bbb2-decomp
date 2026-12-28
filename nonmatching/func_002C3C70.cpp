@@ -1,6 +1,7 @@
 // Provisional C++98 reconstruction from the exported instruction listing.
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 typedef uint8_t undefined1;
 typedef uint16_t undefined2;
@@ -26,7 +27,9 @@ extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
 extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" int32_t func_00149BF0(...);
 extern "C" uint32_t func_002FB640(...);
 extern "C" uint32_t func_0030C0D0(...);

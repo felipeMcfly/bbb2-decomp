@@ -4,8 +4,8 @@ extern "C" int32_t func_00131B00(void);
 extern "C" void func_00131B10(int32_t);
 extern "C" int32_t func_0026C090(uint16_t, uint32_t, uint32_t);
 extern "C" int32_t func_0026C2D0(uint16_t);
-extern "C" void func_002DE870(void*, uint32_t, uint32_t, uint32_t,
-                                uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_002DE870(uint32_t, uint32_t, uint32_t, uint32_t,
+                                uint32_t, uint32_t, uint32_t, uint32_t, uint8_t, uint8_t);
 extern "C" void func_0013F5A0(const void*);
 extern "C" volatile uint32_t global_00340994;
 extern "C" const uint8_t global_0026C540[];
@@ -51,7 +51,7 @@ extern "C" int32_t func_0026C630(GameLeafCommand26C630* command)
     const uint32_t value = static_cast<uint32_t>(
         func_0026C090(opcode, static_cast<uint32_t>(resolved), selector));
     func_002DE870(0, static_cast<uint32_t>(resolved), value, 0, 0x900,
-                  0x80, command->value_18, 0);
+                  0x80, command->value_18, 0, 0, 0);
     global_00340994 = 1;
     func_0013F5A0(global_0026C540);
     return 1;

@@ -56,6 +56,16 @@ target_include_directories(bleach_pc_runtime
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
     PRIVATE "${generated_dir}")
 
+if(WIN32)
+    target_sources(bleach_pc_runtime PRIVATE src/pc_hal/pc_native_primitives.cpp)
+    add_executable(pc_abi_test tests/pc_abi_test.cpp)
+    target_include_directories(pc_abi_test PRIVATE src/pc_hal)
+    target_link_libraries(pc_abi_test PRIVATE bleach_pc_runtime)
+    if(MINGW)
+        target_link_options(pc_abi_test PRIVATE -static)
+    endif()
+endif()
+
 # Project the canonical EE sources into the same module layout in every build.
 # The local source views are optional and are never required by the PS2 scripts.
 add_library(bleach_pc_modules STATIC)
@@ -84,9 +94,36 @@ foreach(original IN LISTS canonical_sources)
         set(module "system/unassigned")
     endif()
     set(view "${generated_dir}/modules/${module}/${symbol}.ee.cpp")
-    file(CONFIGURE OUTPUT "${view}" CONTENT "#include \"@original@\"\n" @ONLY NEWLINE_STYLE LF)
+    set(view_source "#include \"@original@\"\n")
+    if(WIN32 AND NOT symbol MATCHES "^func_(00109600|00125A40)$")
+        string(SUBSTRING "${symbol}" 5 8 address)
+        # Some sources retain the original FUN_ spelling or lowercase address.
+        string(TOUPPER "${address}" address_pattern)
+        foreach(digit IN ITEMS A B C D E F)
+            string(TOLOWER "${digit}" lower_digit)
+            string(REPLACE "${digit}" "[${digit}${lower_digit}]" address_pattern "${address_pattern}")
+        endforeach()
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${original}")
+        file(READ "${original}" source_text)
+        string(REGEX MATCH "(^|[^A-Za-z0-9_])((func_|FUN_)${address_pattern})[ \t\r\n]*\\(" entry "${source_text}")
+        if(NOT entry)
+            message(FATAL_ERROR "Cannot find the entry name in ${original}")
+        endif()
+        set(entry_name "${CMAKE_MATCH_2}")
+        # Some tasks expose their Win64 body as a step function.
+        if(source_text MATCHES "bleach::pc::(step_${address_pattern})[ \t\r\n]*\\(")
+            set(entry_name "${CMAKE_MATCH_1}")
+        endif()
+        # When enabled, the fallback TU defines the Win64 version of 0012CA80.
+        string(APPEND view_source
+            "#if !defined(BLEACH_HAS_RECOMP_FALLBACK) || 0x@address@ != 0x0012CA80\n"
+            "#include \"@CMAKE_CURRENT_SOURCE_DIR@/src/pc_hal/pc_native_abi.hpp\"\n"
+            "namespace bleach::pc {\nBLEACH_PC_EE_BRIDGE(@address@, @entry_name@)\n}\n"
+            "#endif\n")
+    endif()
+    file(CONFIGURE OUTPUT "${view}" CONTENT "${view_source}" @ONLY NEWLINE_STYLE LF)
     # The Windows HAL supplies these two entry points.
-    if(bleach_abi_pending_${symbol} OR (WIN32 AND symbol MATCHES "^func_(00109600|00125A40)$"))
+    if((NOT WIN32 AND bleach_abi_pending_${symbol}) OR (WIN32 AND symbol MATCHES "^func_(00109600|00125A40)$"))
         set_source_files_properties("${view}" PROPERTIES HEADER_FILE_ONLY TRUE)
     endif()
     list(APPEND module_views "${view}")
@@ -101,7 +138,7 @@ if(WIN32)
         target_sources(bleach_pc_modules PRIVATE
             ${fallback_sources} "${fallback_dir}/registry.cpp" src/pc_hal/pc_recomp_fallback.cpp)
         foreach(module_view IN LISTS module_views)
-            if(module_view MATCHES "/func_0012ABD0\\.ee\\.cpp$")
+            if(module_view MATCHES "/func_(0012ABD0|0012CA80|0013EF50)\\.ee\\.cpp$")
                 set_property(SOURCE "${module_view}" APPEND PROPERTY
                     COMPILE_DEFINITIONS BLEACH_HAS_RECOMP_FALLBACK=1)
             endif()
@@ -120,6 +157,7 @@ if(WIN32)
 
     add_library(pc_win32_hal STATIC
         src/pc_hal/pc_win32.cpp
+        src/pc_hal/pc_vu1.cpp
         src/pc_hal/pc_gs.cpp
         src/pc_hal/pc_fs_provider.cpp
         src/pc_hal/pc_memcard.cpp
@@ -129,6 +167,9 @@ if(WIN32)
     set_target_properties(pc_win32_hal PROPERTIES CXX_EXTENSIONS OFF)
     target_include_directories(pc_win32_hal PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(pc_win32_hal PRIVATE user32 gdi32 opengl32 winmm xinput9_1_0)
+    if(fallback_sources)
+        target_compile_definitions(pc_win32_hal PRIVATE BLEACH_HAS_RECOMP_FALLBACK=1)
+    endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/python/python.exe")
         set(pc_python "${CMAKE_CURRENT_SOURCE_DIR}/tools/python/python.exe")
@@ -174,19 +215,24 @@ if(WIN32)
         set(code_table_assemble "${pc_masm}" /nologo /c "/Fo${code_table_object}" "${code_table_source}")
     endif()
     set(code_table_generator "${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_pc_code_table.py")
+    set(native_lifted_source "${generated_dir}/pc_code_table.native-lifted.cpp")
+    target_sources(bleach_pc_modules PRIVATE src/pc_hal/pc_code_table.cpp)
     add_custom_command(OUTPUT "${code_table_object}"
-        BYPRODUCTS "${code_table_source}" "${generated_dir}/pc_code_table.unlinked.txt"
+        BYPRODUCTS "${code_table_source}" "${native_lifted_source}" "${generated_dir}/pc_code_table.unlinked.txt"
+                   "${generated_dir}/pc_code_table.abort-stubs.tsv"
         COMMAND "${pc_python}" "${code_table_generator}" --nm "${pc_nm}"
                 --format "${code_table_format}" --output "${code_table_source}"
                 --project "$<TARGET_FILE:bleach_pc_modules>" "$<TARGET_FILE:pc_win32_hal>"
                           "$<TARGET_FILE:bleach_pc_runtime>"
-                --host ${pc_host_libraries}
+                --native-dir "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/nonmatching"
+                --lifted-dir "${fallback_dir}" --host ${pc_host_libraries}
         COMMAND ${code_table_assemble}
         DEPENDS "${code_table_generator}" bleach_pc_modules pc_win32_hal bleach_pc_runtime
-                ${pc_host_libraries}
+                ${pc_host_libraries} ${canonical_sources}
         VERBATIM)
     set_source_files_properties("${code_table_object}" PROPERTIES EXTERNAL_OBJECT TRUE)
-    add_executable(pc_app src/pc_hal/pc_main.cpp src/pc_hal/pc_code_table.cpp "${code_table_object}")
+    add_executable(pc_app src/pc_hal/pc_main.cpp "${code_table_object}" "${native_lifted_source}")
+    target_include_directories(pc_app PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/pc_hal")
     set_target_properties(pc_app PROPERTIES CXX_EXTENSIONS OFF)
     target_link_libraries(pc_app PRIVATE bleach_pc_runtime pc_win32_hal)
     if(fallback_sources)

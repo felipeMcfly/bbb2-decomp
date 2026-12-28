@@ -1,4 +1,5 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 typedef uint32_t undefined4;
@@ -11,8 +12,12 @@ static uint64_t CONCAT44(int32_t high, int32_t low)
     return (static_cast<uint64_t>(static_cast<uint32_t>(high)) << 32) | static_cast<uint32_t>(low);
 }
 
-extern "C" int64_t func_0012E880(...);
-extern "C" int64_t func_0012E890(...);
+#ifndef _WIN64
+extern "C" int32_t func_0012E880(void);
+#endif
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" int64_t func_0012E8C0(...);
 extern "C" int64_t func_0012E8E0(...);
 extern "C" int64_t func_0012EE30(...);

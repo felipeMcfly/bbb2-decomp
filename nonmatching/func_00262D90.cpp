@@ -1,7 +1,10 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" void func_0025B750(void*, float, const sceVu0FVECTOR*);
 extern "C" void func_002A70E0(void*);
 extern "C" void func_0025EE30(void*, uint32_t);

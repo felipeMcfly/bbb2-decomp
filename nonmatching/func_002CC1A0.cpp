@@ -1,8 +1,11 @@
 #include "game_leaf_object_2c.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" GameLeafEntry2CC040* func_002CC360(uint32_t resource);
 extern "C" uint32_t func_0024C610(void);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(GameLeafEntry2CC040* destination, int32_t value, int32_t size);
+#endif
 
 extern "C" int32_t func_002CC1A0(const GameLeafResourceRef2CC1A0* first,
                                   const GameLeafResourceRef2CC1A0* second)

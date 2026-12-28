@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_record_2fb.hpp"
 
 struct GameLeafOwner2FB440 {
@@ -9,7 +10,9 @@ extern "C" void func_0030BA40(uint32_t resource, uint16_t index);
 extern "C" void func_0030B3B0(uint32_t resource, uint32_t mode);
 extern "C" void func_00124180(float x, float y, float z, sceVu0FVECTOR output);
 extern "C" void func_001460C0(void* object);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR output);
+#endif
 extern "C" sceVu0FVECTOR* func_002D7D10(void* context, uint32_t kind, uint32_t index);
 extern "C" void func_001240D0(sceVu0FMATRIX output, const sceVu0FMATRIX first,
                                const sceVu0FMATRIX second);

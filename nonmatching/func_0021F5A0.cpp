@@ -3,9 +3,7 @@
 
 extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" void func_0013EEC0(uint32_t, uint32_t);
-typedef void (*CallbackAddress)(void);
-extern "C" void func_0021F210(void);
-extern "C" void func_0013EEB0(CallbackAddress);
+extern "C" void func_0013EEB0(uint32_t);
 extern "C" uint32_t func_00139850(uint32_t, uint32_t);
 extern "C" void func_003078F0(int32_t*, int32_t*, uint32_t, uint32_t);
 extern "C" void func_001542C0(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -34,6 +32,6 @@ extern "C" int32_t func_0021F5A0(void* object)
     func_001542C0(self + 0x290, second, 0, 0, 0xCAF, 0xF);
     func_00154120(static_cast<float>(x), static_cast<float>(y), self + 0x290);
     *reinterpret_cast<uint32_t*>(self + 0x330) = 0;
-    func_0013EEB0(func_0021F210);
+    func_0013EEB0(0x0021F210u);
     return 0;
 }

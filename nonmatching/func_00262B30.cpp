@@ -1,8 +1,11 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 extern "C" {
 int32_t func_002600F0(void*, int32_t);
+#ifndef _WIN64
 void func_00124C48(sceVu0FVECTOR*, float, float, float);
+#endif
 float func_00124200(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 float func_00122C80(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 void func_0025EE30(void*, int32_t);

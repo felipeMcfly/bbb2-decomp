@@ -1,9 +1,12 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002D1780-0x002D1843; boundary remains provisional.
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void* func_0013F9F0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void* func_0011C0B0(void*, uint32_t, uint32_t);
+#endif
 extern "C" uint32_t func_00238E10(uint32_t, uint32_t);
 extern "C" uint16_t func_00238DD0(uint32_t);
 

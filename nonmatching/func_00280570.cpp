@@ -1,8 +1,11 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint32_t func_0025EE20(GameTaskObject*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" float func_0030C0D0(const void*);
 extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(void*, const void*, const void*);
@@ -27,7 +30,7 @@ extern "C" uint32_t func_00280570(GameTaskObject* task) {
     }
     if (task->state_27E == 1) {
         func_0025EE20(task);
-        GameTaskOwnerState* owner = task->owner_294;
+        GameTaskOwnerState* owner = task->owner();
         if (owner->state_A7 != 1) return 0;
         if (owner->state_A5 != 0) {
             func_00292A00(task, b + 0x780, owner->state_A5, 1, -1, -1, -1);

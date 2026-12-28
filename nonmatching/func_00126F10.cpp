@@ -1,8 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
-extern "C" int32_t func_0012E890();
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880();
+#endif
 extern "C" int32_t func_0012E8C0();
 extern "C" int32_t func_0012E8E0();
 extern "C" int32_t func_00135DD0(int32_t);

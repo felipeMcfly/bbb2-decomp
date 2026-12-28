@@ -14,7 +14,7 @@ extern "C" uint32_t func_0012E030(int32_t);
 extern "C" uint32_t func_0012E090(int32_t);
 extern "C" void func_00124FE0(GameLeafScreenRect2F64A0*, const void*, uint32_t, uint32_t);
 extern "C" void* func_00135DD0(void*);
-extern "C" int32_t func_0012E890(void);
+extern "C" uint16_t func_0012E890(void);
 extern "C" int32_t func_0012E8E0(void);
 extern "C" void* func_00136580(void*, uint64_t);
 extern "C" void func_00135D90(void*);

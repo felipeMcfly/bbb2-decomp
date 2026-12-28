@@ -27,7 +27,7 @@ extern "C" uint64_t func_002B7790(GameTaskObject* object)
 
     object->flags_4BC = static_cast<uint8_t>((object->flags_4BC & 0x7Fu) | 0x80u);
     result = func_0025EE20(object);
-    uint8_t* const owner_bytes = reinterpret_cast<uint8_t*>(object->owner_294);
+    uint8_t* const owner_bytes = reinterpret_cast<uint8_t*>(object->owner());
     if (owner_bytes[0xA6] != 0)
     {
         owner_bytes[0xA6] = 1;

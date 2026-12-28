@@ -1,4 +1,5 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_integer_types.hpp"
 
 extern "C" uint64_t func_00278670(float, float, GameLeafActorTaskWave*, int32_t);
@@ -17,7 +18,9 @@ extern "C" uint64_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027EC70(uint64_t, uint64_t, int32_t, sceVu0FMATRIX*, int32_t, int32_t);
 extern "C" void func_002CF330(sceVu0FVECTOR*, const sceVu0FVECTOR*, uint32_t, uint32_t, uint8_t, uint32_t);
 extern "C" void func_002CFBC0(sceVu0FVECTOR*, const sceVu0FVECTOR*, uint32_t, uint32_t, uint8_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FMATRIX*);
 extern "C" void func_002789A0(float, GameLeafActorTaskWave*);
 

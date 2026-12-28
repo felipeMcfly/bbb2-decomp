@@ -1,7 +1,10 @@
 #include "game_leaf_wave_slice_drafts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_0012E8C0();
-extern "C" int32_t func_0012E890();
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" uint32_t func_0012E8E0();
 extern "C" uint32_t func_001365B0(void* object, uint64_t flags);
 extern "C" uint32_t func_00136610(uint32_t object, uint32_t value);

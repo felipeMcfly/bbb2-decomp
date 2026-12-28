@@ -1,4 +1,5 @@
 #include "game_leaf_wave_slice.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 
 extern "C" void func_002389D0(void* object);
@@ -10,7 +11,9 @@ extern "C" void func_00149DF0(void* destination, void* resource, float scale,
                               int flags);
 extern "C" void func_00148620(void* resource);
 extern "C" void func_00148560(void* resource);
+#ifndef _WIN64
 extern "C" void func_00124C48(void* destination, float x, float y, float z);
+#endif
 extern "C" void func_0030BA40(uint32_t resource, uint32_t flags);
 extern "C" void func_0013F460(void* object, const void* name);
 extern "C" const uint32_t global_0032E6E4[];

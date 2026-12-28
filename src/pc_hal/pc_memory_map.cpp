@@ -1,5 +1,9 @@
 #include "pc_runtime_memory.hpp"
 
+#ifdef _WIN32
+#include "pc_native_abi.hpp"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -31,7 +35,7 @@ constexpr EeAddress page_base(EeAddress address) noexcept
 
 constexpr bool in_ram(EeAddress address) noexcept
 {
-    return address >= image_start && address < ram_end;
+    return is_ee_ram_range(address, 1);
 }
 
 // Count and index the distinct sparse pages in the sorted catalog.
@@ -59,31 +63,52 @@ struct alignas(page_size) Page {
 
 constinit std::array<Page, sparse_index.second> outside_ram{};
 
-std::span<std::byte> ee_ram() noexcept
-{
-    constexpr auto size = ram_end - image_start;
+struct EeMemory {
 #ifdef _WIN32
-    // Both raw EE pointers and the translated API must see the same writes.
-    // Keep the allocation alive for the lifetime of the linked EE globals.
-    static auto* const ram = [] {
-        auto* const requested = reinterpret_cast<void*>(static_cast<uintptr_t>(image_start));
-        auto* base = VirtualAlloc(requested, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        if (base == requested) {
-            return static_cast<std::byte*>(base);
+    std::byte* ram = nullptr;
+    std::byte* image = nullptr;
+    std::byte* uncached = nullptr;
+    std::byte* accelerated = nullptr;
+    std::byte* kseg0 = nullptr;
+    std::byte* scratch = nullptr;
+
+    EeMemory() noexcept
+    {
+        // Each view maps the same page-file-backed storage, so native stores
+        // and translated stores are immediately visible through every alias.
+        const HANDLE section = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE,
+                                                  0, ram_end, nullptr);
+        if (section) {
+            const auto view = [&](EeAddress address, EeAddress offset, std::size_t size) {
+                return static_cast<std::byte*>(MapViewOfFileEx(section, FILE_MAP_WRITE, 0, offset,
+                    size, reinterpret_cast<void*>(static_cast<uintptr_t>(address))));
+            };
+            ram = view(0, 0, ram_end);
+            image = view(image_start, image_start, ram_end - image_start);
+            uncached = view(uncached_ram, 0, ram_end);
+            accelerated = view(accelerated_ram, 0, ram_end);
+            kseg0 = view(kseg0_ram + image_start, image_start, ram_end - image_start);
+            CloseHandle(section);
         }
-        if (base != nullptr) {
-            VirtualFree(base, 0, MEM_RELEASE);
+        scratch = static_cast<std::byte*>(VirtualAlloc(
+            reinterpret_cast<void*>(static_cast<uintptr_t>(scratchpad_start)), scratchpad_size,
+            MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+        if (!scratch) {
+            scratch = static_cast<std::byte*>(VirtualAlloc(nullptr, scratchpad_size,
+                MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
         }
-        return static_cast<std::byte*>(
-            VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
-    }();
-    if (ram == nullptr) {
-        return {};
     }
 #else
-    alignas(page_size) static std::byte ram[size]{};
+    alignas(page_size) std::byte ram[ram_end]{};
+    alignas(page_size) std::byte scratch[scratchpad_size]{};
 #endif
-    return {ram, size};
+};
+
+EeMemory& ee_memory() noexcept
+{
+    // The views stay alive with the linked EE globals.
+    static EeMemory memory;
+    return memory;
 }
 
 constexpr std::size_t elf_header_size = 52;
@@ -126,11 +151,33 @@ std::span<std::byte> map_bytes(EeAddress address, std::size_t size) noexcept
         return {};
     }
     if (in_ram(address)) {
-        const auto ram = ee_ram();
-        if (ram.empty() || size > ram_end - address) {
-            return {};
+        if (!is_ee_ram_range(address, size)) return {};
+        auto& memory = ee_memory();
+        const auto physical = canonical_ram_address(address);
+        if (physical >= scratchpad_start) {
+            if (!memory.scratch) return {};
+            return {memory.scratch + (physical - scratchpad_start), size};
         }
-        return ram.subspan(address - image_start, size);
+#ifdef _WIN32
+        switch (address - physical) {
+        case uncached_ram:
+            if (memory.uncached) return {memory.uncached + physical, size};
+            break;
+        case accelerated_ram:
+            if (memory.accelerated) return {memory.accelerated + physical, size};
+            break;
+        case kseg0_ram:
+            if (physical >= image_start && memory.kseg0) {
+                return {memory.kseg0 + (physical - image_start), size};
+            }
+            break;
+        }
+        if (physical >= image_start && memory.image) {
+            return {memory.image + (physical - image_start), size};
+        }
+        if (!memory.ram) return {};
+#endif
+        return {memory.ram + physical, size};
     }
 
     const auto base = page_base(address);
@@ -148,7 +195,13 @@ std::span<std::byte> map_bytes(EeAddress address, std::size_t size) noexcept
 
 bool has_fixed_ee_mapping() noexcept
 {
-    return reinterpret_cast<uintptr_t>(ee_ram().data()) == image_start;
+#ifdef _WIN32
+    const auto& memory = ee_memory();
+    return memory.image && memory.uncached && memory.accelerated && memory.kseg0 &&
+           reinterpret_cast<uintptr_t>(memory.scratch) == scratchpad_start;
+#else
+    return false;
+#endif
 }
 
 bool load_elf32_data(const std::filesystem::path& path)
@@ -251,11 +304,22 @@ std::optional<EeAddress> try_ee_address(const volatile void* pointer) noexcept
         return EeAddress{0};
     }
     const auto native = reinterpret_cast<uintptr_t>(pointer);
-    const auto ram = ee_ram();
-    const auto ram_base = reinterpret_cast<uintptr_t>(ram.data());
-    if (native >= ram_base && native - ram_base < ram.size()) {
-        return image_start + static_cast<EeAddress>(native - ram_base);
-    }
+    const auto& memory = ee_memory();
+    const auto offset_in = [native](const std::byte* base, std::size_t size) -> std::optional<EeAddress> {
+        const auto start = reinterpret_cast<uintptr_t>(base);
+        if (base && native >= start && native - start < size) {
+            return static_cast<EeAddress>(native - start);
+        }
+        return std::nullopt;
+    };
+#ifdef _WIN32
+    if (auto offset = offset_in(memory.image, ram_end - image_start)) return image_start + *offset;
+    if (auto offset = offset_in(memory.uncached, ram_end)) return uncached_ram + *offset;
+    if (auto offset = offset_in(memory.accelerated, ram_end)) return accelerated_ram + *offset;
+    if (auto offset = offset_in(memory.kseg0, ram_end - image_start)) return kseg0_ram + image_start + *offset;
+#endif
+    if (auto offset = offset_in(memory.ram, ram_end)) return *offset;
+    if (auto offset = offset_in(memory.scratch, scratchpad_size)) return scratchpad_start + *offset;
 
     for (std::size_t index = 0; index < outside_ram.size(); ++index) {
         const auto base = reinterpret_cast<uintptr_t>(outside_ram[index].bytes.data());
@@ -276,5 +340,14 @@ EeAddress ee_address(const volatile void* pointer) noexcept
     }
     std::abort();
 }
+
+#ifdef _WIN32
+uint64_t fallback::abi::pointer_result(ee_address_t pc, const volatile void* pointer)
+{
+    const auto address = try_ee_address(pointer);
+    if (!address) throw Fault{pc, "native pointer has no EE address"};
+    return sx32(*address);
+}
+#endif
 
 } // namespace bleach::pc

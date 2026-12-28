@@ -6,6 +6,7 @@
 
 #include "pc_gs.hpp"
 #include "pc_win32.hpp"
+#include "pc_vif1.hpp"
 
 #include <algorithm>
 #include <array>
@@ -14,6 +15,7 @@
 #include <cstring>
 #include <cstdio>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 namespace pc_hal {
@@ -34,10 +36,11 @@ unsigned bits(std::uint64_t word, unsigned shift, unsigned mask) noexcept
     return static_cast<unsigned>(word >> shift) & mask;
 }
 
-enum DmaTag { refe, cnt, next, ref, refs, call, ret, end };
 enum GifFormat { packed, reglist, image, image2 };
+enum Primitive { point, line, line_strip, triangle, triangle_strip, triangle_fan, sprite };
 enum GsRegister {
     prim = 0x00, rgbaq, st, uv, xyzf2, xyz2, tex0_1, tex0_2,
+    clamp_1 = 0x08, clamp_2,
     xyzf3 = 0x0c, xyz3, ad, nop,
     tex1_1 = 0x14, tex1_2,
     tex2_1 = 0x16, tex2_2,
@@ -50,10 +53,18 @@ enum GsRegister {
     bitbltbuf = 0x50, trxpos, trxreg, trxdir
 };
 
+constexpr unsigned vram_bytes = 4 * 1024 * 1024;
+constexpr unsigned page_bytes = 8192;
+constexpr unsigned block_bytes = 256;
+
 struct Surface {
+    // TBP0, CBP, SBP and DBP are in blocks. TBW, CBW, SBW and DBW
+    // are in units of 64 pixels, including for the 128-pixel indexed pages.
     unsigned base = 0;
     unsigned stride = 0;
     unsigned format = 0;
+
+    bool operator==(const Surface&) const = default;
 
     bool indexed() const noexcept { return format == 0x13 || format == 0x14; }
     bool packed_indices() const noexcept { return format == 0x14; }
@@ -71,7 +82,7 @@ struct Surface {
 
     // All formats use the same VRAM. Return a nibble offset so a PSMT4
     // pixel can share its byte with another pixel without overwriting it.
-    unsigned nibble_address(unsigned x, unsigned y) const noexcept
+    constexpr unsigned nibble_address(unsigned x, unsigned y) const noexcept
     {
         constexpr unsigned blocks[4][8]{
             {0, 1, 4, 5, 16, 17, 20, 21},
@@ -82,6 +93,10 @@ struct Surface {
         constexpr unsigned blocks16s[8][4]{
             {0, 2, 16, 18}, {1, 3, 17, 19}, {8, 10, 24, 26}, {9, 11, 25, 27},
             {4, 6, 20, 22}, {5, 7, 21, 23}, {12, 14, 28, 30}, {13, 15, 29, 31}
+        };
+        const auto offset_in_vram = [this](unsigned page, unsigned block, unsigned nibble) {
+            const unsigned byte_base = base * block_bytes + page * page_bytes + block * block_bytes;
+            return (byte_base * 2 + nibble) % (vram_bytes * 2);
         };
         if (indexed()) {
             const bool four_bit = packed_indices();
@@ -101,7 +116,7 @@ struct Surface {
             } else {
                 offset *= 2;
             }
-            return (base * 512 + page * 16384 + block * 512 + offset) & 0x7fffff;
+            return offset_in_vram(page, block, offset);
         }
         const bool halfword = pixel_bytes() == 2;
         const unsigned page_height = halfword ? 64 : 32;
@@ -117,8 +132,7 @@ struct Surface {
             block = blocks[y / 8][x / 8];
             column_offset = ((x & 1) + (x & 6) * 2 + (y & 1) * 2) * 4;
         }
-        return ((base * 256 + page * 8192 + block * 256 + ((y & 7) >> 1) * 64 +
-                 column_offset) & 0x3fffff) * 2;
+        return offset_in_vram(page, block, (((y & 7) >> 1) * 64 + column_offset) * 2);
     }
 
     unsigned address(unsigned x, unsigned y) const noexcept { return nibble_address(x, y) / 2; }
@@ -127,6 +141,7 @@ struct Surface {
 struct Context {
     std::uint64_t texture = 0;
     std::uint64_t texture_filter = 0;
+    std::uint64_t texture_clamp = 0;
     std::uint64_t alpha = 0;
     bool force_alpha_bit = false;
     std::uint64_t xyoffset = 0x800000008000ull;
@@ -136,12 +151,50 @@ struct Context {
     std::uint64_t test = 0;
 };
 
+Surface frame_surface(std::uint64_t frame, unsigned width) noexcept
+{
+    const unsigned stride = bits(frame, 16, 63);
+    return {bits(frame, 0, 511) * (page_bytes / block_bytes),
+            stride ? stride : (width + 63) / 64, bits(frame, 24, 63)};
+}
+
+Surface texture_surface(std::uint64_t tex0) noexcept
+{
+    return {bits(tex0, 0, 0x3fff), bits(tex0, 14, 63), bits(tex0, 20, 63)};
+}
+
+// Compare conservative page spans, including surfaces that wrap at 4 MiB.
+bool overlaps(Surface first, unsigned first_width, unsigned first_height,
+              Surface second, unsigned second_width, unsigned second_height) noexcept
+{
+    constexpr unsigned blocks_per_page = page_bytes / block_bytes;
+    constexpr unsigned blocks_in_vram = vram_bytes / block_bytes;
+    const auto block_count = [=](Surface surface, unsigned width, unsigned height) {
+        const unsigned page_width = surface.indexed() ? 128 : 64;
+        const unsigned page_height = surface.packed_indices() ? 128 :
+                                     surface.indexed() || surface.pixel_bytes() == 2 ? 64 : 32;
+        const unsigned pages_per_row = surface.stride / (page_width / 64);
+        return ((height - 1) / page_height * pages_per_row + (width - 1) / page_width + 1) *
+               blocks_per_page;
+    };
+    return (second.base + blocks_in_vram - first.base) % blocks_in_vram <
+               block_count(first, first_width, first_height) ||
+           (first.base + blocks_in_vram - second.base) % blocks_in_vram <
+               block_count(second, second_width, second_height);
+}
+
 struct Vertex {
     unsigned x = 0, y = 0, z = 0;
     std::array<std::uint8_t, 4> color{128, 128, 128, 128};
     float s = 0, t = 0, q = 1;
     unsigned u = 0, v = 0;
 };
+
+float window_coordinate(unsigned coordinate, unsigned offset) noexcept
+{
+    // XYZ and XYOFFSET are unsigned 12.4 values. Their difference is signed.
+    return (static_cast<int>(coordinate) - static_cast<int>(offset)) / 16.0f;
+}
 
 bool valid_stq(const Vertex& vertex) noexcept
 {
@@ -177,11 +230,14 @@ private:
     PFNGLDELETEPROGRAMPROC delete_program_ = nullptr;
     PFNGLUSEPROGRAMPROC use_program_ = nullptr;
     PFNGLACTIVETEXTUREPROC active_texture_ = nullptr;
+    PFNGLBLENDEQUATIONSEPARATEPROC blend_equation_ = nullptr;
+    PFNGLBLENDFUNCSEPARATEPROC blend_func_ = nullptr;
     PFNGLUNIFORM4IPROC uniform4i_ = nullptr;
     PFNGLUNIFORM4FPROC uniform4f_ = nullptr;
     GLuint program_ = 0, destination_ = 0;
     GLint texture_state_ = -1, blend_state_ = -1, selectors_ = -1, destination_state_ = -1;
     GLint alpha_test_ = -1;
+    GLint texture_size_ = -1, clamp_u_ = -1, clamp_v_ = -1;
     GLint width_ = 0, height_ = 0;
 };
 
@@ -211,6 +267,8 @@ bool GsFragment::open() noexcept
     delete_program_ = gl_proc<PFNGLDELETEPROGRAMPROC>("glDeleteProgram");
     use_program_ = gl_proc<PFNGLUSEPROGRAMPROC>("glUseProgram");
     active_texture_ = gl_proc<PFNGLACTIVETEXTUREPROC>("glActiveTexture");
+    blend_equation_ = gl_proc<PFNGLBLENDEQUATIONSEPARATEPROC>("glBlendEquationSeparate");
+    blend_func_ = gl_proc<PFNGLBLENDFUNCSEPARATEPROC>("glBlendFuncSeparate");
     uniform4i_ = gl_proc<PFNGLUNIFORM4IPROC>("glUniform4i");
     uniform4f_ = gl_proc<PFNGLUNIFORM4FPROC>("glUniform4f");
     if (!create_shader || !shader_source || !compile_shader || !delete_shader ||
@@ -230,6 +288,44 @@ uniform ivec4 selectors;         // ALPHA A, B, C, D
 uniform vec4 destination_state;  // pixel-to-texture scale, DATE mode, FBA
 
 uniform ivec4 alpha_test;         // ATST, AREF, inverted for the AFAIL pass
+uniform vec4 texture_size;        // dimensions, linear minification and magnification
+uniform ivec4 clamp_u, clamp_v;   // mode, MIN, MAX
+
+float region_index(float index, ivec4 region)
+{
+    if (region.x == 2) return clamp(index, float(region.y), float(region.z));
+    if (region.x != 3) return index;
+    // GLSL 1.20 has no bitwise operators. Region repeat is (index & MIN) | MAX.
+    float value = 0.0;
+    float weight = 1.0;
+    for (int i = 0; i < 10; ++i) {
+        float mask = mod(floor(float(region.y) / weight), 2.0);
+        float base = mod(floor(float(region.z) / weight), 2.0);
+        value += max(mod(floor(index / weight), 2.0) * mask, base) * weight;
+        weight *= 2.0;
+    }
+    return value;
+}
+
+vec4 region_texel(vec2 texel)
+{
+    vec2 at = vec2(region_index(texel.x, clamp_u), region_index(texel.y, clamp_v));
+    return texture2D(texel_map, (at + 0.5) / texture_size.xy);
+}
+
+vec4 sample_texel()
+{
+    vec2 uv = gl_TexCoord[0].xy / gl_TexCoord[0].w;
+    if (clamp_u.x < 2 && clamp_v.x < 2) return texture2D(texel_map, uv);
+    vec2 texel = uv * texture_size.xy;
+    bool minifying = max(length(dFdx(texel)), length(dFdy(texel))) > 1.0;
+    if ((minifying ? texture_size.z : texture_size.w) == 0.0) return region_texel(floor(texel));
+    vec2 corner = floor(texel - 0.5);
+    vec2 f = fract(texel - 0.5);
+    vec4 top = mix(region_texel(corner), region_texel(corner + vec2(1.0, 0.0)), f.x);
+    vec4 bottom = mix(region_texel(corner + vec2(0.0, 1.0)), region_texel(corner + 1.0), f.x);
+    return mix(top, bottom, f.y);
+}
 
 bool alpha_pass(float alpha)
 {
@@ -254,7 +350,7 @@ void main()
 {
     vec4 source = floor(gl_Color * 255.0 + 0.5);
     if (texture_state.x != 0) {
-        vec4 texel = floor(texture2DProj(texel_map, gl_TexCoord[0]) * 255.0 + 0.5);
+        vec4 texel = floor(sample_texel() * 255.0 + 0.5);
         int tfx = texture_state.z;
         vec3 modulated = floor(source.rgb * texel.rgb / 128.0);
         source.rgb = tfx == 1 ? texel.rgb : modulated + (tfx >= 2 ? source.aaa : vec3(0.0));
@@ -326,6 +422,9 @@ void main()
     selectors_ = location(program, "selectors");
     destination_state_ = location(program, "destination_state");
     alpha_test_ = location(program, "alpha_test");
+    texture_size_ = location(program, "texture_size");
+    clamp_u_ = location(program, "clamp_u");
+    clamp_v_ = location(program, "clamp_v");
     stop();
     return true;
 }
@@ -340,7 +439,21 @@ void GsFragment::configure(const Context& context, bool textured, bool blend, bo
     const bool date = bits(context.test, 14, 1) && format != 1;
     const bool needs_rgb = d == 1 || (a != b && (a == 1 || b == 1));
     const bool needs_alpha = a != b && c == 1 && format != 1;
-    const bool copy = date || (blend && (needs_rgb || needs_alpha));
+    // A unit FIX and zero D give exact RGB subtraction in the RGBA8
+    // render target. Keep the full GS equation in the shader for other
+    // factors, COLCLAMP wrap, DATE, PABE and 16-bit quantization.
+    const bool subtract = blend && blend_equation_ && blend_func_ && clamp && !date &&
+                          !per_pixel_blend && format <= 1 && c == 2 && d >= 2 &&
+                          bits(context.alpha, 32, 255) == 128 &&
+                          ((a == 0 && b == 1) || (a == 1 && b == 0));
+    if (subtract) {
+        glEnable(GL_BLEND);
+        blend_equation_(a == 0 ? GL_FUNC_SUBTRACT : GL_FUNC_REVERSE_SUBTRACT, GL_FUNC_ADD);
+        blend_func_(GL_ONE, GL_ONE, GL_ONE, GL_ZERO);
+    } else {
+        glDisable(GL_BLEND);
+    }
+    const bool copy = date || (blend && !subtract && (needs_rgb || needs_alpha));
     const GLint right = viewport[0] + viewport[2], top = viewport[1] + viewport[3];
     if (copy) {
         active_texture_(GL_TEXTURE1);
@@ -357,37 +470,71 @@ void GsFragment::configure(const Context& context, bool textured, bool blend, bo
         active_texture_(GL_TEXTURE0);
     }
     uniform4i_(texture_state_, textured, bits(context.texture, 34, 1), bits(context.texture, 35, 3), format);
-    uniform4i_(blend_state_, blend, bits(context.alpha, 32, 255), clamp, per_pixel_blend);
+    uniform4i_(blend_state_, blend && !subtract, bits(context.alpha, 32, 255), clamp, per_pixel_blend);
     uniform4i_(selectors_, a, b, c, d);
+    const auto wrap = context.texture_clamp;
+    uniform4i_(clamp_u_, bits(wrap, 0, 3), bits(wrap, 4, 1023), bits(wrap, 14, 1023), 0);
+    uniform4i_(clamp_v_, bits(wrap, 2, 3), bits(wrap, 24, 1023), bits(wrap, 34, 1023), 0);
+    const auto min_filter = bits(context.texture_filter, 6, 7);
+    uniform4f_(texture_size_, static_cast<float>(1u << std::min(bits(context.texture, 26, 15), 10u)),
+               static_cast<float>(1u << std::min(bits(context.texture, 30, 15), 10u)),
+               min_filter == 1 || min_filter == 4 || min_filter == 5, bits(context.texture_filter, 5, 1));
     uniform4f_(destination_state_, 1.f / right, 1.f / top, date ? bits(context.test, 15, 1) : -1.f,
                context.force_alpha_bit);
 }
 
 class Gs {
 public:
-    ~Gs() { invalidate_texture(); }
+    ~Gs()
+    {
+        invalidate_texture();
+        if (color_) glDeleteTextures(1, &color_);
+        if (depth_) delete_renderbuffers_(1, &depth_);
+        if (framebuffer_) delete_framebuffers_(1, &framebuffer_);
+    }
 
-    bool begin(unsigned width, unsigned height, GsFrameStats& stats) noexcept
+    bool begin(unsigned width, unsigned height, GsFrameStats& stats, bool trace) noexcept
     {
         width_ = width;
         height_ = height;
         stats_ = &stats;
-        vertex_count_ = strip_parity_ = 0;
+        trace_ = trace;
         gif_remaining_ = 0;
-        glGetIntegerv(GL_VIEWPORT, viewport_.data());
-        if (!fragment_.open()) return false;
+        glGetIntegerv(GL_VIEWPORT, output_viewport_.data());
+        if (!fragment_.open() || !open_target()) return false;
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &output_draw_);
+        glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &output_read_);
+        viewport_ = {0, 0, static_cast<GLint>(width), static_cast<GLint>(height)};
+        clear_depth_ = true;
+        target_drawn_ = false;
+        submission_open_ = true;
         glDisable(GL_BLEND);
         glDisable(GL_ALPHA_TEST);
         glDisable(GL_DITHER);
+        glDisable(GL_CULL_FACE);
         fragment_.use();
         return true;
     }
 
-    void finish() const noexcept { fragment_.stop(); }
+    void finish(bool present) noexcept
+    {
+        fragment_.stop();
+        if (!submission_open_) return;
+        glDisable(GL_SCISSOR_TEST);
+        bind_framebuffer_(GL_DRAW_FRAMEBUFFER, output_draw_);
+        if (present && target_drawn_) {
+            bind_framebuffer_(GL_READ_FRAMEBUFFER, framebuffer_);
+            const auto& out = output_viewport_;
+            blit_framebuffer_(0, 0, target_width_, target_height_, out[0], out[1],
+                              out[0] + out[2], out[1] + out[3], GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        }
+        bind_framebuffer_(GL_READ_FRAMEBUFFER, output_read_);
+        submission_open_ = false;
+    }
 
     bool complete() const noexcept { return gif_remaining_ == 0; }
 
-    void gif(Bytes qword);
+    void gif(Bytes qword, detail::GifPath path);
 private:
     void invalidate_texture() noexcept
     {
@@ -398,19 +545,50 @@ private:
         texture_ = 0;
     }
 
+    void invalidate_transfer_cache() noexcept
+    {
+        invalidate_texture();
+        // Force the next conditional CLD load to read VRAM again. Preserve
+        // the latched CLUT contents for draws that explicitly use CLD=0.
+        clut_base_.fill(0x4000);
+    }
+
+    bool open_target() noexcept;
+    void select_target(Surface surface);
+    void sync_target();
+    void mark_target(unsigned x0, unsigned y0, unsigned x1, unsigned y1) noexcept;
+    bool target_overlaps(Surface surface, unsigned width, unsigned height) const noexcept;
     void write(unsigned reg, std::uint64_t value);
     void write_packed(unsigned reg, Bytes qword);
+    void trace_register(unsigned reg, std::uint64_t low, std::uint64_t high) const noexcept;
     void kick(unsigned x, unsigned y, unsigned z, bool draw);
-    void draw(GLenum mode, std::span<const Vertex> vertices, const Context& context);
+    void draw(GLenum mode, std::span<const Vertex> vertices, bool flat = false);
+    void draw_sprite();
     void image_data(Bytes bytes);
-    void start_transfer(unsigned direction) noexcept;
+    void start_transfer(unsigned direction);
     void upload_pixel(const std::uint8_t* value, unsigned shift = 0) noexcept;
-    void load_clut(std::uint64_t tex0) noexcept;
+    void load_clut(std::uint64_t tex0);
     VideoTexture texture(std::uint64_t tex0);
 
     GsFragment fragment_;
+    PFNGLBINDFRAMEBUFFERPROC bind_framebuffer_ = nullptr;
+    PFNGLBLITFRAMEBUFFERPROC blit_framebuffer_ = nullptr;
+    PFNGLDELETEFRAMEBUFFERSPROC delete_framebuffers_ = nullptr;
+    PFNGLBINDRENDERBUFFERPROC bind_renderbuffer_ = nullptr;
+    PFNGLDELETERENDERBUFFERSPROC delete_renderbuffers_ = nullptr;
+    PFNGLRENDERBUFFERSTORAGEPROC renderbuffer_storage_ = nullptr;
+    PFNGLCHECKFRAMEBUFFERSTATUSPROC framebuffer_status_ = nullptr;
+    GLuint framebuffer_ = 0, color_ = 0, depth_ = 0;
+    GLint output_draw_ = 0, output_read_ = 0;
+    std::array<GLint, 4> output_viewport_{};
+    Surface target_{};
+    unsigned target_width_ = 0, target_height_ = 0;
+    // Dirty bounds use GS coordinates, with an exclusive right and bottom.
+    unsigned dirty_left_ = 0, dirty_top_ = 0, dirty_right_ = 0, dirty_bottom_ = 0;
+    bool target_valid_ = false, target_drawn_ = false, clear_depth_ = false, submission_open_ = false;
+    std::vector<std::uint8_t> target_pixels_;
     bool color_clamp_ = true, per_pixel_blend_ = false;
-    std::array<std::uint8_t, 4 * 1024 * 1024> vram_{};
+    std::array<std::uint8_t, vram_bytes> vram_{};
     std::array<Context, 2> contexts_{};
     Vertex current_{};
     std::array<Vertex, 3> vertices_{};
@@ -422,7 +600,7 @@ private:
     float packed_q_ = 1;
     std::uint64_t texa_ = 0x8000000080ull;
     std::uint64_t texclut_ = 0;
-    std::array<unsigned, 2> clut_base_{};
+    std::array<unsigned, 2> clut_base_{0x4000, 0x4000};
     // The GS has one 1 KiB CLUT buffer shared by both drawing contexts.
     std::array<std::uint16_t, 512> clut_{};
     std::uint64_t gif_regs_ = 0;
@@ -439,11 +617,222 @@ private:
     unsigned width_ = 0, height_ = 0;
     std::array<GLint, 4> viewport_{};
     GsFrameStats* stats_ = nullptr;
+    bool trace_ = false;
+    const char* trace_source_ = nullptr;
+    unsigned trace_index_ = 0;
 };
 
-void Gs::gif(Bytes qword)
+template <typename Function>
+Function framebuffer_proc(const char* name, const char* extension_name) noexcept
+{
+    if (const auto core = gl_proc<Function>(name)) return core;
+    return gl_proc<Function>(extension_name);
+}
+
+bool Gs::open_target() noexcept
+{
+    if (framebuffer_) return true;
+    const auto gen_framebuffers = framebuffer_proc<PFNGLGENFRAMEBUFFERSPROC>(
+        "glGenFramebuffers", "glGenFramebuffersEXT");
+    const auto gen_renderbuffers = framebuffer_proc<PFNGLGENRENDERBUFFERSPROC>(
+        "glGenRenderbuffers", "glGenRenderbuffersEXT");
+    bind_framebuffer_ = framebuffer_proc<PFNGLBINDFRAMEBUFFERPROC>(
+        "glBindFramebuffer", "glBindFramebufferEXT");
+    blit_framebuffer_ = framebuffer_proc<PFNGLBLITFRAMEBUFFERPROC>(
+        "glBlitFramebuffer", "glBlitFramebufferEXT");
+    delete_framebuffers_ = framebuffer_proc<PFNGLDELETEFRAMEBUFFERSPROC>(
+        "glDeleteFramebuffers", "glDeleteFramebuffersEXT");
+    bind_renderbuffer_ = framebuffer_proc<PFNGLBINDRENDERBUFFERPROC>(
+        "glBindRenderbuffer", "glBindRenderbufferEXT");
+    delete_renderbuffers_ = framebuffer_proc<PFNGLDELETERENDERBUFFERSPROC>(
+        "glDeleteRenderbuffers", "glDeleteRenderbuffersEXT");
+    renderbuffer_storage_ = framebuffer_proc<PFNGLRENDERBUFFERSTORAGEPROC>(
+        "glRenderbufferStorage", "glRenderbufferStorageEXT");
+    framebuffer_status_ = framebuffer_proc<PFNGLCHECKFRAMEBUFFERSTATUSPROC>(
+        "glCheckFramebufferStatus", "glCheckFramebufferStatusEXT");
+    const auto attach_color = framebuffer_proc<PFNGLFRAMEBUFFERTEXTURE2DPROC>(
+        "glFramebufferTexture2D", "glFramebufferTexture2DEXT");
+    const auto attach_depth = framebuffer_proc<PFNGLFRAMEBUFFERRENDERBUFFERPROC>(
+        "glFramebufferRenderbuffer", "glFramebufferRenderbufferEXT");
+    if (!gen_framebuffers || !gen_renderbuffers || !bind_framebuffer_ || !blit_framebuffer_ ||
+        !delete_framebuffers_ || !bind_renderbuffer_ || !delete_renderbuffers_ ||
+        !renderbuffer_storage_ || !framebuffer_status_ || !attach_color || !attach_depth) {
+        std::fputs("GS rendering requires OpenGL framebuffer objects and blit support.\n", stderr);
+        return false;
+    }
+
+    GLint previous_draw = 0, previous_depth = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &previous_draw);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING, &previous_depth);
+    gen_framebuffers(1, &framebuffer_);
+    gen_renderbuffers(1, &depth_);
+    bind_renderbuffer_(GL_RENDERBUFFER, depth_);
+    glGenTextures(1, &color_);
+    glBindTexture(GL_TEXTURE_2D, color_);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    bind_framebuffer_(GL_DRAW_FRAMEBUFFER, framebuffer_);
+    attach_color(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color_, 0);
+    attach_depth(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth_);
+    bind_framebuffer_(GL_DRAW_FRAMEBUFFER, previous_draw);
+    bind_renderbuffer_(GL_RENDERBUFFER, previous_depth);
+    return true;
+}
+
+void Gs::select_target(Surface surface)
+{
+    if (!target_valid_ || target_ != surface || target_width_ != width_ || target_height_ != height_) {
+        sync_target();
+        target_pixels_.resize(width_ * height_ * 4);
+        const unsigned bytes = surface.pixel_bytes();
+        for (unsigned y = 0; y < height_; ++y) {
+            auto* row = target_pixels_.data() + (height_ - 1 - y) * width_ * 4;
+            for (unsigned x = 0; x < width_; ++x) {
+                auto* pixel = row + x * 4;
+                const auto* input = vram_.data() + surface.address(x, y);
+                if (bytes == 2) {
+                    const unsigned value = input[0] | (input[1] << 8);
+                    for (unsigned channel = 0; channel < 3; ++channel)
+                        pixel[channel] = static_cast<std::uint8_t>(bits(value, channel * 5, 31) << 3);
+                    pixel[3] = value & 0x8000 ? 128 : 0;
+                } else {
+                    std::copy_n(input, bytes, pixel);
+                    if (bytes == 3) pixel[3] = 128;
+                }
+            }
+        }
+        glBindTexture(GL_TEXTURE_2D, color_);
+        if (target_width_ == width_ && target_height_ == height_) {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width_, height_, GL_RGBA,
+                            GL_UNSIGNED_BYTE, target_pixels_.data());
+        } else {
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width_, height_, 0, GL_RGBA,
+                         GL_UNSIGNED_BYTE, target_pixels_.data());
+            GLint previous = 0;
+            glGetIntegerv(GL_RENDERBUFFER_BINDING, &previous);
+            bind_renderbuffer_(GL_RENDERBUFFER, depth_);
+            renderbuffer_storage_(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width_, height_);
+            bind_renderbuffer_(GL_RENDERBUFFER, previous);
+        }
+        bind_framebuffer_(GL_FRAMEBUFFER, framebuffer_);
+        if (framebuffer_status_(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            target_valid_ = false;
+            throw std::runtime_error("incomplete GS framebuffer");
+        }
+        glBindTexture(GL_TEXTURE_2D, 0);
+        target_ = surface;
+        target_width_ = width_;
+        target_height_ = height_;
+        target_valid_ = true;
+        clear_depth_ = true;
+    } else {
+        bind_framebuffer_(GL_FRAMEBUFFER, framebuffer_);
+    }
+    glViewport(0, 0, width_, height_);
+    if (clear_depth_) {
+        glDisable(GL_SCISSOR_TEST);
+        glDepthMask(GL_TRUE);
+        glClearDepth(0);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        clear_depth_ = false;
+    }
+}
+
+void Gs::mark_target(unsigned x0, unsigned y0, unsigned x1, unsigned y1) noexcept
+{
+    if (dirty_right_) {
+        dirty_left_ = std::min(dirty_left_, x0);
+        dirty_top_ = std::min(dirty_top_, y0);
+        dirty_right_ = std::max(dirty_right_, x1);
+        dirty_bottom_ = std::max(dirty_bottom_, y1);
+    } else {
+        dirty_left_ = x0;
+        dirty_top_ = y0;
+        dirty_right_ = x1;
+        dirty_bottom_ = y1;
+    }
+    target_drawn_ = true;
+}
+
+bool Gs::target_overlaps(Surface surface, unsigned width, unsigned height) const noexcept
+{
+    return target_valid_ && width && height &&
+           overlaps(target_, std::min(target_width_, target_.stride * 64), target_height_,
+                    surface, width, height);
+}
+
+void Gs::sync_target()
+{
+    if (!dirty_right_) return;
+    const unsigned width = dirty_right_ - dirty_left_;
+    const unsigned height = dirty_bottom_ - dirty_top_;
+    target_pixels_.resize(width * height * 4);
+    bind_framebuffer_(GL_READ_FRAMEBUFFER, framebuffer_);
+    glReadPixels(dirty_left_, target_height_ - dirty_bottom_, width, height, GL_RGBA,
+                 GL_UNSIGNED_BYTE, target_pixels_.data());
+    const unsigned bytes = target_.pixel_bytes();
+    for (unsigned y = 0; y < height; ++y) {
+        const auto* row = target_pixels_.data() + (height - 1 - y) * width * 4;
+        for (unsigned x = 0; x < width; ++x) {
+            auto* output = vram_.data() + target_.address(dirty_left_ + x, dirty_top_ + y);
+            const auto* pixel = row + x * 4;
+            if (bytes == 2) {
+                const unsigned value = (pixel[0] >> 3) | ((pixel[1] >> 3) << 5) |
+                                       ((pixel[2] >> 3) << 10) | ((pixel[3] >> 7) << 15);
+                output[0] = static_cast<std::uint8_t>(value);
+                output[1] = static_cast<std::uint8_t>(value >> 8);
+            } else {
+                std::copy_n(pixel, bytes, output);
+            }
+        }
+    }
+    if (trace_) {
+        std::fprintf(stderr, "GS framebuffer to VRAM FBP=%03x PSM=%02x rect=%u,%u %ux%u\n",
+                     target_.base / (page_bytes / block_bytes), target_.format,
+                     dirty_left_, dirty_top_, width, height);
+    }
+    dirty_right_ = 0;
+    invalidate_transfer_cache();
+}
+
+void Gs::trace_register(unsigned reg, std::uint64_t low, std::uint64_t high) const noexcept
+{
+    if (!trace_) return;
+    const char* name;
+    switch (reg) {
+    case prim: name = "PRIM"; break;
+    case rgbaq: name = "RGBAQ"; break;
+    case st: name = "ST"; break;
+    case uv: name = "UV"; break;
+    case xyzf2: name = "XYZF2"; break;
+    case xyz2: name = "XYZ2"; break;
+    case tex0_1: name = "TEX0_1"; break;
+    case clamp_1: case clamp_2: name = "CLAMP"; break;
+    case bitbltbuf: name = "BITBLTBUF"; break;
+    case trxpos: name = "TRXPOS"; break;
+    case trxreg: name = "TRXREG"; break;
+    case trxdir: name = "TRXDIR"; break;
+    case alpha_1: name = "ALPHA_1"; break;
+    case pabe: name = "PABE"; break;
+    case frame_1: case frame_2: name = reg == frame_1 ? "FRAME_1" : "FRAME_2"; break;
+    case test_1: name = "TEST_1"; break;
+    default: return;
+    }
+    std::fprintf(stderr, "GIF %u %s %s lo=%016llx hi=%016llx\n", trace_index_, trace_source_, name,
+                 static_cast<unsigned long long>(low), static_cast<unsigned long long>(high));
+}
+
+void Gs::gif(Bytes qword, detail::GifPath path)
 {
     const auto low = load<std::uint64_t>(qword);
+    if (trace_) {
+        trace_index_ = stats_->vu1_qwords + stats_->vif1_qwords;
+        switch (path) {
+        case detail::GifPath::vu1: trace_source_ = "PATH1/XGKICK"; break;
+        case detail::GifPath::vif1: trace_source_ = "PATH2/DIRECT"; break;
+        case detail::GifPath::vif1_high: trace_source_ = "PATH2/DIRECTHL"; break;
+        }
+    }
     if (gif_remaining_ == 0) {
         ++stats_->gif_tags;
         gif_regs_ = load<std::uint64_t>(qword, 8);
@@ -452,8 +841,14 @@ void Gs::gif(Bytes qword)
         gif_remaining_ = bits(low, 0, 0x7fff);
         gif_reg_ = 0;
         packed_q_ = 1;
+        if (trace_) {
+            std::fprintf(stderr, "GIF %u %s TAG lo=%016llx regs=%016llx\n", trace_index_, trace_source_,
+                         static_cast<unsigned long long>(low), static_cast<unsigned long long>(gif_regs_));
+        }
         if (gif_format_ == packed && bits(low, 46, 1)) {
-            write(prim, bits(low, 47, 0x7ff));
+            const auto value = bits(low, 47, 0x7ff);
+            trace_register(prim, value, 0);
+            write(prim, value);
         }
         if (gif_format_ <= reglist) {
             gif_remaining_ *= gif_nreg_;
@@ -473,7 +868,9 @@ void Gs::gif(Bytes qword)
         if (gif_format_ == packed) {
             write_packed(reg, qword);
         } else if (reg != ad) {
-            write(reg, load<std::uint64_t>(qword, i * 8));
+            const auto value = load<std::uint64_t>(qword, i * 8);
+            trace_register(reg, value, 0);
+            write(reg, value);
         }
         gif_reg_ = (gif_reg_ + 1) % gif_nreg_;
         --gif_remaining_;
@@ -484,6 +881,7 @@ void Gs::write_packed(unsigned reg, Bytes qword)
 {
     const auto lo = load<std::uint64_t>(qword);
     const auto hi = load<std::uint64_t>(qword, 8);
+    trace_register(reg == ad ? bits(hi, 0, 255) : reg, lo, hi);
     switch (reg) {
     case ad: write(bits(hi, 0, 255), lo); break;
     case rgbaq:
@@ -548,29 +946,38 @@ void Gs::write(unsigned reg, std::uint64_t value)
         break;
     }
     case tex1_1: case tex1_2: contexts_[reg - tex1_1].texture_filter = value; break;
-    case texflush: invalidate_texture(); break;
+    case clamp_1: case clamp_2: contexts_[reg - clamp_1].texture_clamp = value; break;
+    case texflush: invalidate_transfer_cache(); break;
     case alpha_1: case alpha_2: contexts_[reg - alpha_1].alpha = value; break;
     case colclamp: color_clamp_ = (value & 1) != 0; break;
     case pabe: per_pixel_blend_ = (value & 1) != 0; break;
     case fba_1: case fba_2: contexts_[reg - fba_1].force_alpha_bit = (value & 1) != 0; break;
     case xyoffset_1: case xyoffset_2: contexts_[reg - xyoffset_1].xyoffset = value; break;
     case scissor_1: case scissor_2: contexts_[reg - scissor_1].scissor = value; break;
-    case frame_1: case frame_2: contexts_[reg - frame_1].frame = value; break;
+    case frame_1: case frame_2: {
+        auto& frame = contexts_[reg - frame_1].frame;
+        if (target_valid_ && frame_surface(frame, width_) == target_ &&
+            frame_surface(value, width_) != target_) {
+            sync_target();
+        }
+        frame = value;
+        break;
+    }
     case zbuf_1: case zbuf_2: contexts_[reg - zbuf_1].zbuf = value; break;
     case test_1: case test_2: contexts_[reg - test_1].test = value; break;
     case prmodecont: use_prim_attributes_ = (value & 1) != 0; break;
     case prmode: prmode_ = bits(value, 0, 0x7f8); break;
     case texa: texa_ = value; break;
     case texclut: texclut_ = value; break;
-    case bitbltbuf: blit_ = value; break;
+    case bitbltbuf: blit_ = value; invalidate_transfer_cache(); break;
     case trxpos: position_ = value; break;
     case trxreg: rectangle_ = value; break;
-    case trxdir: start_transfer(bits(value, 0, 3)); break;
+    case trxdir: invalidate_transfer_cache(); start_transfer(bits(value, 0, 3)); break;
     default: break;
     }
 }
 
-void Gs::start_transfer(unsigned direction) noexcept
+void Gs::start_transfer(unsigned direction)
 {
     destination_ = {bits(blit_, 32, 0x3fff), bits(blit_, 48, 63), bits(blit_, 56, 63)};
     transfer_x_ = bits(position_, 32, 0x7ff);
@@ -581,17 +988,27 @@ void Gs::start_transfer(unsigned direction) noexcept
     uploading_ = direction == 0 && (destination_.pixel_bytes() || destination_.packed_indices()) &&
                  transfer_width_ && transfer_height_;
 
+    const Surface source{bits(blit_, 0, 0x3fff), bits(blit_, 16, 63), bits(blit_, 24, 63)};
+    const unsigned sx = bits(position_, 0, 0x7ff);
+    const unsigned sy = bits(position_, 16, 0x7ff);
+    if (transfer_width_ && transfer_height_) {
+        const bool writes_target = (uploading_ || direction == 2) &&
+            target_overlaps(destination_, transfer_x_ + transfer_width_, transfer_y_ + transfer_height_);
+        if (writes_target ||
+            (direction == 2 && target_overlaps(source, sx + transfer_width_, sy + transfer_height_))) {
+            sync_target();
+            if (writes_target) target_valid_ = false;
+        }
+    }
+
     // Local-to-local copies use the shared VRAM address space and TRXPOS scan order.
     if (direction != 2 || (!destination_.pixel_bytes() && !destination_.packed_indices())) {
         return;
     }
-    const Surface source{bits(blit_, 0, 0x3fff), bits(blit_, 16, 63), bits(blit_, 24, 63)};
     if (source.pixel_bytes() != destination_.pixel_bytes() ||
         source.packed_indices() != destination_.packed_indices()) {
         return;
     }
-    const unsigned sx = bits(position_, 0, 0x7ff);
-    const unsigned sy = bits(position_, 16, 0x7ff);
     for (unsigned row = 0; row < transfer_height_; ++row) {
         const unsigned y = bits(position_, 59, 1) ? transfer_height_ - 1 - row : row;
         for (unsigned column = 0; column < transfer_width_; ++column) {
@@ -608,7 +1025,7 @@ void Gs::start_transfer(unsigned direction) noexcept
             }
         }
     }
-    invalidate_texture();
+    invalidate_transfer_cache();
 }
 
 void Gs::upload_pixel(const std::uint8_t* value, unsigned shift) noexcept
@@ -653,18 +1070,26 @@ void Gs::image_data(Bytes bytes)
             break; // The rest of the IMAGE quadword is padding.
         }
     }
-    invalidate_texture();
+    invalidate_transfer_cache();
 }
 
-void Gs::load_clut(std::uint64_t tex0) noexcept
+void Gs::load_clut(std::uint64_t tex0)
 {
-    const Surface source{bits(tex0, 0, 0x3fff), bits(tex0, 14, 63), bits(tex0, 20, 63)};
+    const Surface source = texture_surface(tex0);
     const unsigned cpsm = bits(tex0, 51, 15);
     const unsigned cld = bits(tex0, 61, 7);
     if (!source.indexed() || (cpsm != 0 && cpsm != 2 && cpsm != 0x0a) || !cld || cld > 5) {
         return;
     }
     const unsigned cbp = bits(tex0, 37, 0x3fff);
+    const bool csm2 = bits(tex0, 55, 1) != 0;
+    const bool four_bit = source.packed_indices();
+    const Surface palette{cbp, csm2 ? bits(texclut_, 0, 63) : 1, cpsm};
+    const unsigned count = four_bit ? 16 : 256;
+    if (target_overlaps(palette, csm2 ? bits(texclut_, 6, 63) * 16 + count : 16,
+                        csm2 ? bits(texclut_, 12, 0x3ff) + 1 : 16)) {
+        sync_target();
+    }
     if (cld >= 2) {
         auto& previous = clut_base_[(cld - 2) & 1];
         if (cld >= 4 && previous == cbp) {
@@ -673,11 +1098,7 @@ void Gs::load_clut(std::uint64_t tex0) noexcept
         previous = cbp;
     }
 
-    const bool csm2 = bits(tex0, 55, 1) != 0;
-    const bool four_bit = source.packed_indices();
     const unsigned bank = bits(tex0, 56, cpsm ? 31 : 15) * 16;
-    const Surface palette{cbp, csm2 ? bits(texclut_, 0, 63) : 1, cpsm};
-    const unsigned count = four_bit ? 16 : 256;
     const unsigned mask = cpsm ? 511 : 255;
     for (unsigned i = 0; i < count; ++i) {
         unsigned x, y;
@@ -706,11 +1127,7 @@ void Gs::load_clut(std::uint64_t tex0) noexcept
 
 VideoTexture Gs::texture(std::uint64_t tex0)
 {
-    if (texture_ && tex0 == texture_key_ && texa_ == texture_alpha_) {
-        return texture_;
-    }
-    invalidate_texture();
-    const Surface source{bits(tex0, 0, 0x3fff), bits(tex0, 14, 63), bits(tex0, 20, 63)};
+    const Surface source = texture_surface(tex0);
     const unsigned tw = std::min(bits(tex0, 26, 15), 10u), th = std::min(bits(tex0, 30, 15), 10u);
     const unsigned color_format = source.indexed() ? bits(tex0, 51, 15) : source.format;
     if ((!source.pixel_bytes() && !source.packed_indices()) ||
@@ -718,6 +1135,9 @@ VideoTexture Gs::texture(std::uint64_t tex0)
         return 0;
     }
     const unsigned width = 1u << tw, height = 1u << th;
+    if (target_overlaps(source, width, height)) sync_target();
+    if (texture_ && tex0 == texture_key_ && texa_ == texture_alpha_) return texture_;
+    invalidate_texture();
     const unsigned palette_bank = bits(tex0, 56, color_format ? 31 : 15) * 16;
     std::vector<std::uint8_t> pixels(width * height * 4);
     for (unsigned y = 0; y < height; ++y) {
@@ -768,11 +1188,7 @@ void Gs::kick(unsigned x, unsigned y, unsigned z, bool enabled)
     current_.y = y;
     current_.z = z;
     const unsigned mode = prim_ & 7;
-    const unsigned flags = use_prim_attributes_ ? prim_ : prmode_;
-    const auto& context = contexts_[bits(flags, 9, 1)];
     constexpr unsigned required[] = {1, 2, 2, 3, 3, 3, 2};
-    constexpr GLenum gl_modes[] = {GL_POINTS, GL_LINES, GL_LINES, GL_TRIANGLES,
-                                   GL_TRIANGLES, GL_TRIANGLES, GL_QUADS};
     if (mode >= std::size(required)) {
         return;
     }
@@ -780,68 +1196,89 @@ void Gs::kick(unsigned x, unsigned y, unsigned z, bool enabled)
     if (vertex_count_ < required[mode]) {
         return;
     }
-    if (enabled) {
-        if (mode == 6) {
-            // A sprite has two opposite corners and takes color and Z from
-            // the second kick. Project each supplied ST pair before forming
-            // the two synthetic corners so their axes can vary independently.
-            Vertex first = vertices_[0], last = vertices_[1];
-            first.z = last.z;
-            if (bits(flags, 4, 1) && !bits(flags, 8, 1)) {
-                for (auto* corner : {&first, &last}) {
-                    const bool valid = valid_stq(*corner);
-                    corner->s = valid ? corner->s / corner->q : 0;
-                    corner->t = valid ? corner->t / corner->q : 0;
-                    corner->q = 1;
-                }
-            }
-            Vertex top_right = last, bottom_left = last;
-            top_right.y = first.y;
-            top_right.t = first.t;
-            top_right.v = first.v;
-            bottom_left.x = first.x;
-            bottom_left.s = first.s;
-            bottom_left.u = first.u;
-            const std::array quad{first, top_right, last, bottom_left};
-            draw(GL_QUADS, quad, context);
-        } else if (mode == 4 && strip_parity_) {
-            const std::array triangle{vertices_[1], vertices_[0], vertices_[2]};
-            draw(GL_TRIANGLES, triangle, context);
-        } else {
-            draw(gl_modes[mode], std::span(vertices_).first(vertex_count_), context);
-        }
-    }
+    // XYZ3 and packed ADC still advance the GS vertex queue.
+    const auto vertices = std::span(vertices_).first(vertex_count_);
     switch (mode) {
-    case 2: vertices_[0] = vertices_[1]; vertex_count_ = 1; break;
-    case 4:
+    case point:
+        if (enabled) draw(GL_POINTS, vertices);
+        break;
+    case line: case line_strip:
+        if (enabled) draw(GL_LINES, vertices);
+        if (mode == line_strip) {
+            vertices_[0] = vertices_[1];
+            vertex_count_ = 1;
+            return;
+        }
+        break;
+    case triangle:
+        if (enabled) draw(GL_TRIANGLES, vertices);
+        break;
+    case triangle_strip:
+        if (enabled) {
+            // Alternate winding while keeping the newest vertex last for flat shading.
+            const std::array strip_triangle{vertices_[strip_parity_],
+                                            vertices_[strip_parity_ ^ 1], vertices_[2]};
+            draw(GL_TRIANGLES, strip_triangle);
+        }
         vertices_[0] = vertices_[1];
         strip_parity_ ^= 1;
-        [[fallthrough]];
-    case 5: vertices_[1] = vertices_[2]; vertex_count_ = 2; break;
-    default: vertex_count_ = 0; break;
+        vertices_[1] = vertices_[2];
+        vertex_count_ = 2;
+        return;
+    case triangle_fan:
+        if (enabled) draw(GL_TRIANGLES, vertices);
+        vertices_[1] = vertices_[2];
+        vertex_count_ = 2;
+        return;
+    case sprite:
+        if (enabled) draw_sprite();
+        break;
     }
+    vertex_count_ = 0;
 }
 
-void Gs::draw(GLenum mode, std::span<const Vertex> vertices, const Context& context)
+void Gs::draw_sprite()
+{
+    const unsigned flags = use_prim_attributes_ ? prim_ : prmode_;
+    Vertex first = vertices_[0], last = vertices_[1];
+    first.z = last.z;
+    if (bits(flags, 4, 1) && !bits(flags, 8, 1)) {
+        // Project the supplied STQ endpoints before interpolating U and V
+        // independently along the sides of the rectangle.
+        for (auto* corner : {&first, &last}) {
+            const bool valid = valid_stq(*corner);
+            corner->s = valid ? corner->s / corner->q : 0;
+            corner->t = valid ? corner->t / corner->q : 0;
+            corner->q = 1;
+        }
+    }
+    Vertex horizontal = last, vertical = last;
+    horizontal.y = first.y;
+    horizontal.t = first.t;
+    horizontal.v = first.v;
+    vertical.x = first.x;
+    vertical.s = first.s;
+    vertical.u = first.u;
+    // The kicks supply opposite corners. The two triangles share the diagonal
+    // between the generated corners, including when either axis is reversed.
+    const std::array corners{first, horizontal, vertical, last};
+    draw(GL_TRIANGLE_STRIP, corners, true);
+}
+
+void Gs::draw(GLenum mode, std::span<const Vertex> vertices, bool flat)
 {
     if (viewport_[2] <= 0 || viewport_[3] <= 0) {
         return;
     }
     const unsigned flags = use_prim_attributes_ ? prim_ : prmode_;
+    const auto& context = contexts_[bits(flags, 9, 1)];
     const bool textured = bits(flags, 4, 1) != 0;
-    const auto handle = textured ? texture(context.texture) : 0;
-    if (textured && !handle) {
-        return;
-    }
-    if (handle) {
-        glBindTexture(GL_TEXTURE_2D, handle);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, bits(context.texture_filter, 5, 1) ? GL_LINEAR : GL_NEAREST);
-        // The uploaded view is level zero. Honor the texel filter within that level.
-        const auto min_filter = bits(context.texture_filter, 6, 7);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-                        min_filter == 1 || min_filter == 4 || min_filter == 5 ? GL_LINEAR : GL_NEAREST);
-    }
-    const bool gouraud = bits(flags, 3, 1) && mode != GL_QUADS;
+    const bool fixed_uv = bits(flags, 8, 1) != 0;
+    const bool linear_mag = bits(context.texture_filter, 5, 1) != 0;
+    // The uploaded view is level zero. Honor the texel filter within that level.
+    const auto min_filter = bits(context.texture_filter, 6, 7);
+    const bool linear_min = min_filter == 1 || min_filter == 4 || min_filter == 5;
+    const bool gouraud = bits(flags, 3, 1) && !flat;
     glShadeModel(gouraud ? GL_SMOOTH : GL_FLAT);
 
     const auto left = bits(context.scissor, 0, 0x7ff);
@@ -855,32 +1292,53 @@ void Gs::draw(GLenum mode, std::span<const Vertex> vertices, const Context& cont
     }
     const auto scale_x = [&](unsigned x) { return static_cast<GLint>(x * viewport_[2] / width_); };
     const auto scale_y = [&](unsigned y) { return static_cast<GLint>(y * viewport_[3] / height_); };
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(viewport_[0] + scale_x(left), viewport_[1] + viewport_[3] - scale_y(bottom),
-              scale_x(right) - scale_x(left), scale_y(bottom) - scale_y(top));
 
     constexpr GLenum depth_func[]{GL_NEVER, GL_ALWAYS, GL_GEQUAL, GL_GREATER};
     const bool depth_test = bits(context.test, 16, 1) != 0;
-    // GL needs an enabled depth test to update the depth buffer.
-    glEnable(GL_DEPTH_TEST);
-    glDepthFunc(depth_test ? depth_func[bits(context.test, 17, 3)] : GL_ALWAYS);
     const bool write_depth = !bits(context.zbuf, 32, 1);
     const float max_depth = bits(context.zbuf, 24, 15) == 0 ? 4294967295.f :
                             bits(context.zbuf, 24, 15) == 1 ? 16777215.f : 65535.f;
 
-    const float ox = static_cast<float>(bits(context.xyoffset, 0, 0xffff));
-    const float oy = static_cast<float>(bits(context.xyoffset, 32, 0xffff));
+    const unsigned ox = bits(context.xyoffset, 0, 0xffff);
+    const unsigned oy = bits(context.xyoffset, 32, 0xffff);
     const float tw = static_cast<float>(1u << std::min(bits(context.texture, 26, 15), 10u));
     const float th = static_cast<float>(1u << std::min(bits(context.texture, 30, 15), 10u));
     const auto [min_x, max_x] = std::ranges::minmax_element(vertices, {}, &Vertex::x);
     const auto [min_y, max_y] = std::ranges::minmax_element(vertices, {}, &Vertex::y);
-    const auto pixel_x = [&](unsigned x) { return (x - ox) * viewport_[2] / (16 * width_); };
-    const auto pixel_y = [&](unsigned y) { return (y - oy) * viewport_[3] / (16 * height_); };
+    const auto pixel_x = [&](unsigned x) { return window_coordinate(x, ox) * viewport_[2] / width_; };
+    const auto pixel_y = [&](unsigned y) { return window_coordinate(y, oy) * viewport_[3] / height_; };
     const auto x0 = std::max(scale_x(left), static_cast<GLint>(std::floor(pixel_x(min_x->x))) - 1);
     const auto x1 = std::min(scale_x(right), static_cast<GLint>(std::ceil(pixel_x(max_x->x))) + 1);
     const auto y0 = std::max(scale_y(top), static_cast<GLint>(std::floor(pixel_y(min_y->y))) - 1);
     const auto y1 = std::min(scale_y(bottom), static_cast<GLint>(std::ceil(pixel_y(max_y->y))) + 1);
     if (x0 >= x1 || y0 >= y1) return;
+    const auto surface = frame_surface(context.frame, width_);
+    if (!surface.pixel_bytes() || surface.indexed()) return;
+    select_target(surface);
+    const auto handle = textured ? texture(context.texture) : 0;
+    if (textured && !handle) {
+        return;
+    }
+    if (handle) {
+        glBindTexture(GL_TEXTURE_2D, handle);
+        const auto u = bits(context.texture_clamp, 0, 3), v = bits(context.texture_clamp, 2, 3);
+        const bool region = u >= 2 || v >= 2;
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, u == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, v == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, !region && linear_mag ? GL_LINEAR : GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, !region && linear_min ? GL_LINEAR : GL_NEAREST);
+    }
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(viewport_[0] + scale_x(left), viewport_[1] + viewport_[3] - scale_y(bottom),
+              scale_x(right) - scale_x(left), scale_y(bottom) - scale_y(top));
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(depth_test ? depth_func[bits(context.test, 17, 3)] : GL_ALWAYS);
+    if (trace_ && ((prim_ & 7) == 5 || (!textured && bits(flags, 6, 1)))) {
+        std::fprintf(stderr, "GL draw GIF=%u %s PRIM=%03x TEX0=%016llx ALPHA=%016llx A=%u bounds=%d,%d..%d,%d\n",
+                     trace_index_, trace_source_, prim_, static_cast<unsigned long long>(context.texture),
+                     static_cast<unsigned long long>(context.alpha), vertices.back().color[3],
+                     x0, y0, x1, y1);
+    }
     const std::array copy_rect{viewport_[0] + x0, viewport_[1] + viewport_[3] - y1, x1 - x0, y1 - y0};
     fragment_.configure(context, textured, bits(flags, 6, 1), color_clamp_, per_pixel_blend_,
                         viewport_, copy_rect);
@@ -891,14 +1349,15 @@ void Gs::draw(GLenum mode, std::span<const Vertex> vertices, const Context& cont
             // Pass the original GS 8-bit channels. The fragment equation
             // divides the selected blend factor by 128, including TME=0.
             glColor4ub(color[0], color[1], color[2], color[3]);
-            if (textured && bits(flags, 8, 1)) {
-                glTexCoord2f(vertex.u / (16 * tw), vertex.v / (16 * th));
+            if (textured && fixed_uv) {
+                glTexCoord2f(vertex.u / (16.0f * tw), vertex.v / (16.0f * th));
             } else if (textured && valid_stq(vertex)) {
+                // The fragment shader divides the interpolated S and T by Q.
                 glTexCoord4f(vertex.s, vertex.t, 0, vertex.q);
             } else {
                 glTexCoord2f(0, 0);
             }
-            glVertex3f((vertex.x - ox) / 16, (vertex.y - oy) / 16,
+            glVertex3f(window_coordinate(vertex.x, ox), window_coordinate(vertex.y, oy),
                        std::min(vertex.z / max_depth, 1.f) * 2 - 1);
         }
         glEnd();
@@ -923,128 +1382,8 @@ void Gs::draw(GLenum mode, std::span<const Vertex> vertices, const Context& cont
         write_mask(action != 2, action == 1, action == 2);
         emit();
     }
+    mark_target(x0, y0, x1, y1);
     ++stats_->primitives;
-}
-
-class Vif {
-public:
-    explicit Vif(Gs& gs) noexcept : gs_(gs) {}
-
-    bool feed(Bytes bytes)
-    {
-        while (!bytes.empty()) {
-            if (direct_) {
-                const auto take = std::min(bytes.size(), qword_.size() - filled_);
-                std::memcpy(qword_.data() + filled_, bytes.data(), take);
-                bytes = bytes.subspan(take);
-                filled_ += take;
-                if (filled_ == qword_.size()) {
-                    gs_.gif(qword_);
-                    filled_ = 0;
-                    --direct_;
-                }
-                continue;
-            }
-            if (skip_) {
-                const auto take = std::min(bytes.size(), skip_);
-                bytes = bytes.subspan(take);
-                skip_ -= take;
-                continue;
-            }
-            if (bytes.size() < 4) {
-                return false;
-            }
-            const auto code = load<std::uint32_t>(bytes);
-            bytes = bytes.subspan(4);
-            const unsigned op = bits(code, 24, 0x7f);
-            const unsigned imm = bits(code, 0, 0xffff);
-            unsigned count = bits(code, 16, 255);
-            if (!count) count = 256;
-            switch (op) {
-            case 0x01:
-                cycle_ = imm & 255;
-                write_ = imm >> 8;
-                if (!cycle_) cycle_ = 256;
-                if (!write_) write_ = 256;
-                break;
-            case 0x20: skip_ = 4; break;        // STMASK
-            case 0x30: case 0x31: skip_ = 16; break; // STROW, STCOL
-            case 0x4a: skip_ = count * 8; break; // MPG
-            case 0x50: case 0x51: direct_ = imm ? imm : 65536; break;
-            default:
-                if (op >= 0x60) { // UNPACK uploads VU data, not GIF.
-                    const unsigned vn = ((op >> 2) & 3) + 1;
-                    const unsigned vl = op & 3;
-                    if (write_ > cycle_) {
-                        count = count / write_ * cycle_ + std::min(count % write_, cycle_);
-                    }
-                    const unsigned element_bits = vl == 3 ? 16 : vn * (32 >> vl);
-                    skip_ = ((count * element_bits + 31) / 32) * 4;
-                }
-                break; // VIF state/control commands without payload.
-            }
-        }
-        return true;
-    }
-
-    bool complete() const noexcept { return !direct_ && !skip_ && gs_.complete(); }
-
-private:
-    Gs& gs_;
-    unsigned direct_ = 0;
-    unsigned cycle_ = 1, write_ = 1;
-    std::size_t skip_ = 0, filled_ = 0;
-    std::array<std::byte, 16> qword_{};
-};
-
-bool walk_dma(std::uint32_t address, std::uint32_t limit, DmaReader read,
-              const void* memory, Vif& vif)
-{
-    std::array<std::uint32_t, 2> returns{};
-    unsigned depth = 0;
-    // Bound both traversal and payload even if tags form a cycle.
-    std::size_t budget = 32 * 1024 * 1024;
-    const std::uint32_t begin = address;
-    const auto fetch = [&](std::uint32_t at, std::size_t size) -> Bytes {
-        if ((at & 15) || size > budget ||
-            (at >= begin && at <= limit && size > limit - at)) {
-            return {};
-        }
-        budget -= size;
-        return read(at, size, memory);
-    };
-
-    for (unsigned tags = 0; tags < 65536; ++tags) {
-        const auto header = fetch(address, 16);
-        if (header.size() != 16) return false;
-        const auto word = load<std::uint64_t>(header);
-        const auto tag = bits(word, 28, 7);
-        const auto target = bits(word, 32, 0x7fffffff);
-        const auto size = bits(word, 0, 0xffff) * 16u;
-        const auto data = address + 16;
-        const bool external = tag == ref || tag == refs || tag == refe;
-        const auto after = external ? data : data + size;
-        if (bits(word, 63, 1) || !vif.feed(header.last(8))) return false;
-        if (size) {
-            const auto payload = fetch(external ? target : data, size);
-            if (payload.size() != size || !vif.feed(payload)) return false;
-        }
-        switch (tag) {
-        case refe: case end: return vif.complete();
-        case cnt: case ref: case refs: address = after; break;
-        case next: address = target; break;
-        case call:
-            if (depth == returns.size()) return false;
-            returns[depth++] = after;
-            address = target;
-            break;
-        case ret:
-            if (!depth) return vif.complete();
-            address = returns[--depth];
-            break;
-        }
-    }
-    return false;
 }
 
 std::unique_ptr<Gs> gs;
@@ -1058,15 +1397,25 @@ void close_gs() noexcept
 }
 } // namespace detail
 
-bool draw_gs_frame(std::uint32_t begin, std::uint32_t end, unsigned width, unsigned height,
-                   DmaReader read, const void* context, GsFrameStats& stats) noexcept
+namespace {
+bool draw_gs_submission(std::uint32_t begin, std::uint32_t end, unsigned width, unsigned height,
+                        DmaReader read, const void* context, GsFrameStats& stats) noexcept
 {
-    if (!wglGetCurrentContext() || !read || begin >= end || ((begin | end) & 15) ||
-        !width || !height || width > 2048 || height > 2048) {
+    stats = {};
+    if (!wglGetCurrentContext() || !width || !height || width > 2048 || height > 2048) {
         return false;
     }
     glPushAttrib(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_ENABLE_BIT |
-                 GL_SCISSOR_BIT | GL_TEXTURE_BIT | GL_LIGHTING_BIT | GL_TRANSFORM_BIT);
+                 GL_SCISSOR_BIT | GL_TEXTURE_BIT | GL_LIGHTING_BIT | GL_TRANSFORM_BIT | GL_VIEWPORT_BIT);
+    glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
@@ -1074,28 +1423,75 @@ bool draw_gs_frame(std::uint32_t begin, std::uint32_t end, unsigned width, unsig
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();
     glLoadIdentity();
-    glClearDepth(0);
-    glClear(GL_DEPTH_BUFFER_BIT);
-    stats = {};
 
     bool decoded = false;
     try {
         if (!gs) {
             gs = std::make_unique<Gs>();
         }
-        if (gs->begin(width, height, stats)) {
-            Vif vif(*gs);
-            decoded = walk_dma(begin, end, read, context, vif);
+        wchar_t trace_value[2]{};
+        const bool trace = GetEnvironmentVariableW(L"PC_GIF_TRACE", trace_value, 2) == 1 &&
+                           trace_value[0] == L'1';
+        if (gs->begin(width, height, stats, trace)) {
+            if (trace) {
+                std::fprintf(stderr, "GIF frame VIF1 chain=%08x..%08x viewport=%ux%u\n",
+                             begin, end, width, height);
+            }
+            struct GifOutput {
+                Gs& decoder;
+                GsFrameStats& stats;
+                bool from_vu1 = false;
+            } output{*gs, stats};
+            const auto emit = [](Bytes qword, detail::GifPath path, void* context) {
+                auto& output = *static_cast<GifOutput*>(context);
+                const bool from_vu1 = path == detail::GifPath::vu1;
+                if (from_vu1 != output.from_vu1 && !output.decoder.complete()) {
+                    std::fputs("GIF path changed before the current packet completed.\n", stderr);
+                    return false;
+                }
+                output.from_vu1 = from_vu1;
+                output.decoder.gif(qword, path);
+                if (from_vu1) ++output.stats.vu1_qwords;
+                else ++output.stats.vif1_qwords;
+                return true;
+            };
+            decoded = detail::drain_vif1_output(emit, &output) &&
+                      (!read || detail::submit_vif1_chain(begin, end, read, context, emit, &output));
+            if (decoded && !gs->complete()) {
+                std::fputs("GIF submission ended with an incomplete packet.\n", stderr);
+                decoded = false;
+            }
         }
-    } catch (...) {
-        // A texture staging allocation failed. Leave GL state usable.
+    } catch (const std::exception& error) {
+        std::fprintf(stderr, "GS submission failed: %s\n", error.what());
+        decoded = false;
     }
-    if (gs) gs->finish();
+    if (gs) gs->finish(decoded);
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
+    glPopClientAttrib();
     glPopAttrib();
     return decoded;
+}
+} // namespace
+
+bool draw_gs_frame(std::uint32_t begin, std::uint32_t end, unsigned width, unsigned height,
+                   DmaReader read, const void* context, GsFrameStats& stats) noexcept
+{
+    if (!read || begin >= end || ((begin | end) & 15)) {
+        return false;
+    }
+    return draw_gs_submission(begin, end, width, height, read, context, stats);
+}
+
+bool draw_pending_gs(unsigned width, unsigned height, GsFrameStats& stats) noexcept
+{
+    if (!detail::has_pending_vif1_output()) {
+        stats = {};
+        return true;
+    }
+    return draw_gs_submission(0, 0, width, height, nullptr, nullptr, stats);
 }
 
 } // namespace pc_hal

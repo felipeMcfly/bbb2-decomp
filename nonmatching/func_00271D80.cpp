@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_task_record.hpp"
 #include "game_leaf_state_27xx.hpp"
 #include "ee_math.hpp"
@@ -14,7 +15,9 @@ extern "C" int32_t func_0025EE20(GameLeafTaskRecord*);
 extern "C" int32_t func_00124260(sceVu0FVECTOR);
 extern "C" int32_t func_002C6760(uint16_t);
 extern "C" int32_t func_002C6710(uint16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR);
+#endif
 extern "C" void func_00122B70(sceVu0FVECTOR);
 extern "C" void func_00124100(sceVu0FVECTOR,sceVu0FVECTOR,const void*);
 extern "C" void func_00124200(sceVu0FVECTOR,sceVu0FVECTOR);

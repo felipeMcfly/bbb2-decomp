@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
 int32_t func_0027C1A0(void*);
@@ -7,7 +8,9 @@ void* func_00149BF0(void*, uint32_t, uint32_t);
 void func_00124C38(const void*, void*);
 void* func_0016F170(uint32_t, uint32_t);
 void func_0027EC70(void*, void*, uint32_t, const void*, const void*, uint32_t);
+#ifndef _WIN64
 void func_00124C48(float, float, float, void*);
+#endif
 int32_t func_00149F30(void*, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, uint32_t, uint32_t);
 void func_00123F20(void*, const void*, const void*);
 void* func_0013F530(void);

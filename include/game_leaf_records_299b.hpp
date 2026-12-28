@@ -2,6 +2,9 @@
 #define BLEACH_GAME_LEAF_RECORDS_299B_HPP
 
 #include "ee_vu0_types.hpp"
+#ifdef _WIN64
+#include "pc_runtime_memory.hpp"
+#endif
 
 // Partial record views from the exported instructions at 0x00299220, 0x00299840,
 // 0x00299B10, 0x0029A730,
@@ -44,8 +47,30 @@ struct GameLeafObject29FFF0
 struct GameLeafRecord29BCursor
 {
     uint8_t unknown_00_07[8];
-    GameLeafRecord29BCommand* command;
+#ifdef _WIN64
+    ee_address_t command_08;
+
+    GameLeafRecord29BCommand* command() const
+    {
+        return command_08 ? bleach::pc::ee_data_pointer<GameLeafRecord29BCommand>(command_08) : nullptr;
+    }
+
+    void set_command(GameLeafRecord29BCommand* pointer)
+    {
+        command_08 = bleach::pc::ee_address(pointer);
+    }
+#else
+    GameLeafRecord29BCommand* command_08;
+
+    GameLeafRecord29BCommand* command() const { return command_08; }
+    void set_command(GameLeafRecord29BCommand* pointer) { command_08 = pointer; }
+#endif
 };
+
+#ifdef _WIN64
+static_assert(sizeof(GameLeafRecord29BCursor) == 0x0C);
+static_assert(offsetof(GameLeafRecord29BCursor, command_08) == 0x08);
+#endif
 
 // Output halfword accessed by function 0x00299780; surrounding bytes are opaque.
 struct GameLeafObject29OpcodeResult

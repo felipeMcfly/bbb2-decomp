@@ -31,7 +31,7 @@ extern "C" int32_t func_00262EC0(GameTaskObject* task)
 
     if (task->state_27E == 1)
     {
-        if (task->owner_294->state_A5 == 0)
+        if (task->owner()->state_A5 == 0)
             func_0025EE20(task);
         const int32_t timer = static_cast<int32_t>(task->value_A48);
         task->value_A48 = static_cast<uint32_t>(timer - 1);

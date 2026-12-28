@@ -1,4 +1,6 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
+#include "pc_frame_memory.hpp"
 #include "ee_integer_types.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_main_loop_layouts.hpp"
@@ -15,8 +17,12 @@
 extern "C" int32_t func_0012C0C0(void);
 extern "C" void func_0012F390(void);
 extern "C" uint32_t func_0012E8A0(void);
+#ifndef _WIN64
 extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
 extern "C" int32_t func_00135DD0(int32_t);
 extern "C" uint64_t* func_00136290(uint64_t*);
 extern "C" uint64_t* func_00135F80(uint64_t*);
@@ -32,12 +38,12 @@ extern "C" uint32_t* func_00126F10(uint32_t*);
 extern "C" uint32_t* func_00126AD0(uint32_t*);
 extern "C" void func_0012C130(void*);
 extern "C" void func_0012E920(void);
-extern "C" void func_00127700(void);
+extern "C" void* func_00127700(ee_address_t cursor);
 extern "C" void* func_0012A070(void*);
-extern "C" void func_0012A2E0(void);
+extern "C" void* func_0012A2E0(ee_address_t cursor);
 extern "C" void func_00127C50(void);
 extern "C" void func_002E96A0(void);
-extern "C" void func_0012A560(void);
+extern "C" void* func_0012A560(ee_address_t cursor);
 extern "C" uint32_t func_0012A960(uint32_t);
 extern "C" uint32_t func_0012A950(uint32_t);
 extern "C" uint32_t func_0012A940(uint32_t);
@@ -121,8 +127,7 @@ static void* dispatch_frame_callback(const game_main_loop::FrameCallbackNode& no
         case 0x00127700u:
         case 0x0012A2E0u:
         case 0x0012A560u:
-            native();
-            return cursor;
+            return reinterpret_cast<void* (*)(ee_address_t)>(native)(address);
         case 0x0012A940u:
         case 0x0012A950u:
         case 0x0012A960u:
@@ -136,12 +141,12 @@ static void* dispatch_frame_callback(const game_main_loop::FrameCallbackNode& no
         if (bleach::pc::fallback::run_entry(node.callback, address, node.context, end)) {
             return bleach::pc::ee_data_pointer<std::byte>(static_cast<ee_address_t>(end));
         }
-        std::abort();
+        return nullptr;
     }
 #endif
     std::fprintf(stderr, "No compatible frame callback for EE address 0x%08X.\n",
                  static_cast<unsigned int>(node.callback));
-    std::abort();
+    return nullptr;
 #endif
 }
 
@@ -158,7 +163,11 @@ static uint64_t* begin_packet(void* cursor)
 
 } // namespace
 
+#ifdef _WIN64
+extern "C" bool func_0012ABD0(int32_t param_1)
+#else
 extern "C" void func_0012ABD0(int32_t param_1)
+#endif
 {
     game_main_loop::FrameBufferRecord* frame;
     game_main_loop::FrameBufferPrefix* prefix;
@@ -181,6 +190,14 @@ extern "C" void func_0012ABD0(int32_t param_1)
 
     if (frame != 0)
     {
+#ifdef _WIN64
+        if (frame->buffer_begin < bleach::pc::image_start || frame->buffer_limit <= frame->buffer_begin ||
+            !bleach::pc::is_ee_ram_range(frame->buffer_begin, frame->buffer_limit - frame->buffer_begin)) {
+            std::fputs("Invalid EE frame buffer range.\n", stderr);
+            global_003406BC = 0;
+            return false;
+        }
+#endif
         func_0012F390();
         frame->frame_with_interval = static_cast<uint32_t>(param_1 + global_00340644);
         frame->value_14 = func_0012E8A0();
@@ -193,10 +210,10 @@ extern "C" void func_0012ABD0(int32_t param_1)
         {
             global_00340214 = 0;
             prefix = reinterpret_cast<game_main_loop::FrameBufferPrefix*>(static_cast<uintptr_t>(frame->buffer_begin));
-            prefix->quadword_count = static_cast<uint16_t>((0x00328000u - 0x0031B900u) >> 4);
+            prefix->quadword_count = static_cast<uint16_t>((0x0031B900u - 0x00318000u) >> 4);
             prefix->value_02 = 0;
             prefix->opcode = 0x30;
-            prefix->source = 0x00328000u;
+            prefix->source = 0x00318000u;
             prefix->cleared_08 = 0;
             prefix->cleared_0C = 0;
             cursor = prefix + 1;
@@ -269,7 +286,21 @@ extern "C" void func_0012ABD0(int32_t param_1)
             {
                 if (remaining > 0x80000u)
                 {
+#ifdef _WIN64
+                    const auto* callback_cursor = cursor;
+#endif
                     cursor = dispatch_frame_callback(*node, cursor);
+#ifdef _WIN64
+                    const auto next = bleach::pc::try_ee_address(cursor);
+                    if (!next || *next % 16 ||
+                        !bleach::pc::frame_contains(bleach::pc::ee_address(callback_cursor),
+                                                    frame->buffer_limit, *next, 0)) {
+                        std::fprintf(stderr, "EE frame callback 0x%08X returned an invalid packet cursor.\n",
+                                     static_cast<unsigned int>(node->callback));
+                        global_003406BC = 0;
+                        return false;
+                    }
+#endif
                     remaining = static_cast<uint32_t>(global_00340640 -
                                                       reinterpret_cast<uintptr_t>(cursor));
                     global_003406C0 = remaining;
@@ -313,4 +344,7 @@ extern "C" void func_0012ABD0(int32_t param_1)
         queues[7].head = queues[7].tail = 0;
     }
     global_003406BC = 0;
+#ifdef _WIN64
+    return true;
+#endif
 }

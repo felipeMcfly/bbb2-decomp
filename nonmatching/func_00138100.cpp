@@ -1,5 +1,9 @@
 #include "pc_runtime_memory.hpp"
 
+#if !defined(__MWERKS__) && !defined(__mips__)
+#include <cstdio>
+#endif
+
 struct GameRequest138100
 {
     uint32_t previous_00;
@@ -58,6 +62,8 @@ extern "C" void func_00138100(void)
 #if !defined(__MWERKS__) && !defined(__mips__)
         constexpr uint32_t index_entries = 0x6000 / sizeof(GameResourceInfo138100);
         if (!global_00340788 || request->resource_index_0A >= index_entries) {
+            std::fprintf(stderr, "Invalid CFC.DIG resource index 0x%04X.\n",
+                         static_cast<unsigned>(request->resource_index_0A));
             return;
         }
 #endif
@@ -70,6 +76,9 @@ extern "C" void func_00138100(void)
             (info->compressed_0A == 0 &&
              ((info->packed_size_04 + 0x7ffu) & ~0x7ffu) >
              ((info->unpacked_size_0C + 0x7ffu) & ~0x7ffu))) {
+            std::fprintf(stderr, "Invalid CFC.DIG record 0x%04X (sector %u, packed %u, unpacked %u, compression %u).\n",
+                         static_cast<unsigned>(request->resource_index_0A), info->sector_00,
+                         info->packed_size_04, info->unpacked_size_0C, static_cast<unsigned>(info->compressed_0A));
             return;
         }
 #endif
@@ -98,6 +107,11 @@ extern "C" void func_00138100(void)
 
                 if (allocation == 0)
                 {
+#if !defined(__MWERKS__) && !defined(__mips__)
+                    std::fprintf(stderr, "Cannot allocate %u bytes for CFC.DIG resource 0x%04X (arena %u).\n",
+                                 size, static_cast<unsigned>(request->resource_index_0A),
+                                 static_cast<unsigned>(request->mode_09));
+#endif
                     return;
                 }
 

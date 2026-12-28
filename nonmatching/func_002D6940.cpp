@@ -1,9 +1,12 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void* func_0013F9F0(const void* name, uint32_t size,
                                 uint32_t pool, uint32_t type,
                                 uint32_t argument, uint32_t alignment);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 extern "C" int32_t func_00161A00(uint32_t first, uint32_t second);
 extern "C" const uint8_t global_002D67D0[];
 

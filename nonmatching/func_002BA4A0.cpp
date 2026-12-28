@@ -1,4 +1,5 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafState2BA4A0
 {
@@ -16,14 +17,16 @@ extern "C" void func_0025EE30(GameTaskObject* object, uint32_t command);
 extern "C" void func_0025EE20(GameTaskObject* object);
 extern "C" void func_00292A00(GameTaskObject* object, void* destination, int32_t color,
                                 int32_t enabled, int32_t red, int32_t green, int32_t blue);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* output);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR* destination, const sceVu0FVECTOR* first,
                                 const sceVu0FVECTOR* second);
 extern "C" void func_002789A0(float duration, GameTaskObject* object);
 
 extern "C" uint32_t func_002BA4A0(GameTaskObject* object)
 {
-    GameLeafState2BA4A0* state = (GameLeafState2BA4A0*)(uintptr_t)object->owner_294;
+    GameLeafState2BA4A0* state = (GameLeafState2BA4A0*)(uintptr_t)object->owner();
     uint32_t result;
     if (object->state_27E == 2) {
         result = func_00278670(1.0f, 1.0f, object, 1);

@@ -8,14 +8,14 @@ extern "C" void func_00257BE0(float value, GameLeafRecord257B* record);
 
 extern "C" uint32_t func_00299E20(GameLeafRecord29BCursor* cursor)
 {
-    GameLeafRecord29BCommand* command = cursor->command;
+    GameLeafRecord29BCommand* command = cursor->command();
     GameLeafRecord257B* record = func_002CB040(command->value_04);
     if (record != 0) {
         func_00257BE0(static_cast<float>(*reinterpret_cast<float*>(
                           reinterpret_cast<uint8_t*>(command) + 8)), record);
     }
-    cursor->command = reinterpret_cast<GameLeafRecord29BCommand*>(
-        reinterpret_cast<uint8_t*>(cursor->command) +
-        static_cast<uint32_t>(command->word_count_02) * 4);
+    cursor->set_command(reinterpret_cast<GameLeafRecord29BCommand*>(
+        reinterpret_cast<uint8_t*>(cursor->command()) +
+        static_cast<uint32_t>(command->word_count_02) * 4));
     return 1;
 }

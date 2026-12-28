@@ -23,6 +23,6 @@ extern "C" void func_0026CB70(GameLeafTaskRecord* object, int32_t value)
 
     if ((flags & 0x01) != 0)
     {
-        func_00142800(0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->next_004)));
+        func_00142800(0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->next())));
     }
 }

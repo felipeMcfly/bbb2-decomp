@@ -1,3 +1,4 @@
+#include "pc_native_abi.hpp"
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -14,6 +15,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -26,9 +28,18 @@ thread_local uint32_t ee_interrupt_status = ee_interrupt_enable;
 
 } // namespace
 
-extern "C" [[noreturn]] void bleach_pc_missing_entry(const char* symbol) noexcept
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+namespace bleach::pc::fallback {
+void fail_missing_native_entry(const char* symbol);
+}
+#endif
+
+extern "C" [[noreturn]] void bleach_pc_missing_entry(const char* symbol)
 {
     std::fprintf(stderr, "Unimplemented native EE call: %s\n", symbol);
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+    bleach::pc::fallback::fail_missing_native_entry(symbol);
+#endif
     std::abort();
 }
 
@@ -55,6 +66,87 @@ extern "C" void func_00124090(float* output, const float* left, const float* rig
         }
     }
     std::copy(result.begin(), result.end(), output);
+}
+
+extern "C" void func_00124100(void* output, const void* vector, const void* matrix)
+{
+    std::array<float, 4> result;
+    std::array<float, 12> columns;
+    std::memcpy(result.data(), vector, sizeof(result));
+    std::memcpy(columns.data(), matrix, sizeof(columns));
+    const auto [x, y, z, w] = result;
+    for (std::size_t lane = 0; lane < 3; ++lane) {
+        result[lane] = columns[lane] * x + columns[4 + lane] * y + columns[8 + lane] * z;
+    }
+    std::memcpy(output, result.data(), sizeof(result));
+}
+
+extern "C" void func_001240D0(void* output, const void* vector, const void* matrix)
+{
+    std::array<float, 4> input;
+    std::array<float, 16> columns;
+    std::array<float, 4> result;
+    std::memcpy(input.data(), vector, sizeof(input));
+    std::memcpy(columns.data(), matrix, sizeof(columns));
+    const auto [x, y, z, w] = input;
+    for (std::size_t lane = 0; lane < result.size(); ++lane) {
+        result[lane] = columns[lane] * x + columns[4 + lane] * y +
+                       columns[8 + lane] * z + columns[12 + lane] * w;
+    }
+    std::memcpy(output, result.data(), sizeof(result));
+}
+
+extern "C" void func_00122B50(void* output, const void* left, const void* right)
+{
+    std::array<float, 3> a;
+    std::array<float, 3> b;
+    std::memcpy(a.data(), left, sizeof(a));
+    std::memcpy(b.data(), right, sizeof(b));
+    const std::array result{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+                            a[0] * b[1] - a[1] * b[0], 1.0f};
+    std::memcpy(output, result.data(), sizeof(result));
+}
+
+extern "C" void func_00123EF0(void* output, const void* left, const void* right)
+{
+    std::array<float, 4> result;
+    std::array<float, 4> subtract;
+    std::memcpy(result.data(), left, sizeof(result));
+    std::memcpy(subtract.data(), right, sizeof(subtract));
+    for (std::size_t lane = 0; lane < 3; ++lane) result[lane] -= subtract[lane];
+    std::memcpy(output, result.data(), sizeof(result));
+}
+
+extern "C" float func_00122B70(const void* vector)
+{
+    std::array<float, 3> xyz;
+    std::memcpy(xyz.data(), vector, sizeof(xyz));
+    const auto [x, y, z] = xyz;
+    return std::sqrt(x * x + y * y + z * z);
+}
+
+extern "C" float func_00123128(const void* first, const void* second)
+{
+    std::array<float, 3> delta;
+    std::array<float, 3> origin;
+    std::memcpy(delta.data(), second, sizeof(delta));
+    std::memcpy(origin.data(), first, sizeof(origin));
+    for (std::size_t lane = 0; lane < delta.size(); ++lane) {
+        delta[lane] -= origin[lane];
+    }
+    return func_00122B70(delta.data());
+}
+
+extern "C" float func_00124200(void* output, const void* vector)
+{
+    std::array<float, 4> result;
+    std::memcpy(result.data(), vector, sizeof(result));
+    const float length = func_00122B70(result.data());
+    if (length != 0.0f) {
+        for (std::size_t lane = 0; lane < 3; ++lane) result[lane] /= length;
+    }
+    std::memcpy(output, result.data(), sizeof(result));
+    return length;
 }
 
 extern "C" void func_001241C8(uint32_t* output)
@@ -138,6 +230,7 @@ std::array<AudioBuffer, 8> audio_buffers;
 std::size_t next_audio_buffer = 0;
 HWAVEOUT audio_device = nullptr;
 bool audio_ready = false;
+bool audio_trace = false;
 
 } // namespace
 
@@ -176,7 +269,11 @@ void open_audio() noexcept
     format.nBlockAlign = audio_channels * sizeof(std::int16_t);
     format.nAvgBytesPerSec = format.nSamplesPerSec * format.nBlockAlign;
     HWAVEOUT device = nullptr;
-    if (waveOutOpen(&device, WAVE_MAPPER, &format, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR) {
+    const char* trace = std::getenv("PC_AUDIO_TRACE");
+    audio_trace = trace && std::strcmp(trace, "1") == 0;
+    const auto result = waveOutOpen(&device, WAVE_MAPPER, &format, 0, 0, CALLBACK_NULL);
+    if (audio_trace) std::fprintf(stderr, "WaveOut open result=%u\n", result);
+    if (result == MMSYSERR_NOERROR) {
         audio_device = device;
         audio_ready = true;
     }
@@ -244,7 +341,13 @@ bool queue_audio_pcm(std::span<const std::int16_t> samples) noexcept
     }
 
     buffer.prepared = true;
-    if (waveOutWrite(audio_device, &buffer.header, sizeof(buffer.header)) != MMSYSERR_NOERROR) {
+    const auto result = waveOutWrite(audio_device, &buffer.header, sizeof(buffer.header));
+    if (audio_trace) {
+        const auto [minimum, maximum] = std::ranges::minmax_element(samples);
+        std::fprintf(stderr, "WaveOut write frames=%zu min=%d max=%d result=%u\n",
+                     samples.size() / audio_channels, *minimum, *maximum, result);
+    }
+    if (result != MMSYSERR_NOERROR) {
         pump_audio();
         return false;
     }
@@ -369,6 +472,9 @@ void update_ee_pads() noexcept
         record.pressed = held & ~record.previous;
         record.released = record.previous & ~held;
         record.previous = held;
+        if (slot == 0 && (record.pressed || record.released) && audio_trace) {
+            std::fprintf(stderr, "EE pad pressed=%04x released=%04x\n", record.pressed, record.released);
+        }
         record.repeat = record.pressed;
         for (unsigned bit = 0; bit < record.held_frames.size(); ++bit) {
             const auto mask = 1u << bit;
@@ -409,3 +515,6 @@ std::size_t CallbackQueue::drain()
 }
 
 } // namespace pc_hal
+
+BLEACH_PC_EE_BRIDGE(00109600, func_00109600)
+BLEACH_PC_EE_BRIDGE(00125A40, func_00125A40)

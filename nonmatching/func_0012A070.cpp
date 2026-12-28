@@ -1,10 +1,15 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_00135DD0(int32_t);
 extern "C" uint32_t func_0012E8C0(void);
+#ifndef _WIN64
 extern "C" uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
 extern "C" uint64_t* func_001365B0(uint64_t* state, uint64_t tag);
 extern "C" uint64_t* func_00136610(uint64_t* state, uint64_t kind);
 extern "C" uint64_t* func_001365E0(uint64_t* destination, uint64_t flags);

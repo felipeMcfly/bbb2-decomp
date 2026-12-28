@@ -1,7 +1,10 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void* func_00125CB0(uint32_t size);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 extern "C" void* func_00137D70(uint32_t resource_id);
 extern "C" void func_00305A20(void* destination, void* source, uint32_t offset,
                                 uint32_t size, uint32_t stride);

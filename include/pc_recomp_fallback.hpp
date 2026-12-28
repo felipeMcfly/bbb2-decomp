@@ -2,11 +2,13 @@
 #define BLEACH_PC_RECOMP_FALLBACK_HPP
 
 #include "ee_integer_types.hpp"
+#include "pc_gs.hpp"
 
 #include <array>
 #include <bit>
 #include <cstddef>
 #include <cstring>
+#include <type_traits>
 
 namespace bleach::pc::fallback {
 
@@ -32,6 +34,8 @@ struct State {
 };
 
 using Block = ee_address_t (*)(State&, ee_address_t);
+extern "C" Block bleach_pc_resolve_lifted(ee_address_t address) noexcept;
+extern "C" Block bleach_pc_resolve_ee_bridge(ee_address_t address) noexcept;
 struct Entry {
     ee_address_t address;
     Block block;
@@ -40,6 +44,8 @@ struct Entry {
 Block find_lifted(ee_address_t address) noexcept;
 bool run_entry(ee_address_t address, ee_address_t argument, int32_t& result) noexcept;
 bool run_entry(ee_address_t address, ee_address_t argument, uint32_t context, int32_t& result) noexcept;
+bool initialize_audio_stream_requests(uint64_t archive_size) noexcept;
+bool service_audio_stream_requests() noexcept;
 void call(State& state, ee_address_t target, ee_address_t return_address);
 void checkpoint(State& state, ee_address_t pc);
 [[noreturn]] void fault(ee_address_t pc, const char* reason);
@@ -72,6 +78,9 @@ template <class T>
 T load(ee_address_t pc, ee_address_t address)
 {
     static_assert(std::endian::native == std::endian::little);
+    if constexpr (std::is_integral_v<T> && sizeof(T) == 4) {
+        if (pc_hal::is_vif1_dma_register(address)) return static_cast<T>(pc_hal::read_vif1_dma(address));
+    }
     T result;
     std::memcpy(&result, ram(pc, address, sizeof(T), sizeof(T)), sizeof(T));
     return result;
@@ -81,6 +90,14 @@ template <class T>
 void store(ee_address_t pc, ee_address_t address, T value)
 {
     static_assert(std::endian::native == std::endian::little);
+    if constexpr (std::is_integral_v<T> && sizeof(T) == 4) {
+        if (pc_hal::is_vif1_dma_register(address)) {
+            if (!pc_hal::write_vif1_dma(address, static_cast<uint32_t>(value))) {
+                fault(pc, "VIF1 source DMA failed");
+            }
+            return;
+        }
+    }
     std::memcpy(ram(pc, address, sizeof(T), sizeof(T)), &value, sizeof(T));
 }
 

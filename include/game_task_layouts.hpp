@@ -2,6 +2,9 @@
 #define BLEACH_GAME_TASK_LAYOUTS_HPP
 
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
+
+struct GameTaskOwnerState;
 
 // Both task setup routines load the halfword at 0x27A. The listing
 // for func_00222580 also shows a word store at 0xA48.
@@ -18,7 +21,7 @@ struct GameTaskObject
     int16_t value_018; // read and updated by function 0x00258760
     uint8_t unknown_01A_01B[2];
     uint32_t value_01C; // cleared by function 0x001E20E0
-    void* resource_020; // allocator result stored by function 0x001E20E0
+    ee_address_t resource_020; // allocator result stored by function 0x001E20E0
     uint8_t unknown_024_047[0x24];
     uint8_t flags_048; // bit 7 tested by function 0x00258760
     uint8_t unknown_049_0AF[0x67];
@@ -49,7 +52,7 @@ struct GameTaskObject
     uint8_t unknown_281_28B[0x0B];
     uint32_t value_28C; // subobject passed by function 0x0024C680
     uint32_t value_290;
-    struct GameTaskOwnerState* owner_294;
+    ee_address_t owner_294;
     uint8_t unknown_298_2DB[0x44];
     uint32_t value_2DC; // word read by function 0x002599A0
     uint32_t value_2E0; // word read by function 0x002798B0
@@ -121,7 +124,7 @@ struct GameTaskObject
     uint8_t unknown_8E1_8EA[0x0A];
     uint8_t flags_8EB;
     uint8_t flags_8EC;
-    uint8_t unknown_8ED_A42[0x1B6];
+    uint8_t unknown_8ED_A42[0x156];
     uint8_t flag_A43; // cleared by function 0x00282530
     uint8_t unknown_A44;
     uint8_t flag_A45;
@@ -136,6 +139,8 @@ struct GameTaskObject
     uint16_t value_A74; // read by functions 0x00260B40 and 0x0023AD70
     uint8_t unknown_A76_A87[0x12];
     uint32_t value_A88; // used by function 0x001EC070
+
+    GameTaskOwnerState* owner() const;
 };
 
 // Partial task-state view used by 0x001E5F00. Offsets and widths follow its
@@ -175,6 +180,21 @@ struct GameTaskOwnerState
     uint8_t unknown_A6;
     int8_t state_A7;
 };
+
+inline GameTaskOwnerState* GameTaskObject::owner() const
+{
+    return owner_294 ? bleach::pc::ee_data_pointer<GameTaskOwnerState>(owner_294) : 0;
+}
+
+#ifdef _WIN64
+static_assert(offsetof(GameTaskObject, resource_020) == 0x020);
+static_assert(offsetof(GameTaskObject, flags_048) == 0x048);
+static_assert(offsetof(GameTaskObject, state_27E) == 0x27E);
+static_assert(offsetof(GameTaskObject, owner_294) == 0x294);
+static_assert(offsetof(GameTaskObject, value_498) == 0x498);
+static_assert(offsetof(GameTaskObject, value_A48) == 0xA48);
+static_assert(offsetof(GameTaskObject, value_A88) == 0xA88);
+#endif
 
 // Partial task object accessed by function 0x00288CE0. Field offsets and
 // widths follow its exported instruction listing; meanings remain provisional.

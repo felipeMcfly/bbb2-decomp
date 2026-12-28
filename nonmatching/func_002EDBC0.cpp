@@ -1,8 +1,11 @@
 #include "game_leaf_wave_slice.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_002DB0B0(sceVu0FVECTOR* output, int16_t first,
                                   int16_t second, int16_t third);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* output);
+#endif
 extern "C" void func_00123FF0(float scale, const sceVu0FVECTOR* input,
                                sceVu0FVECTOR* output);
 extern "C" void func_00123EF0(sceVu0FVECTOR* output,

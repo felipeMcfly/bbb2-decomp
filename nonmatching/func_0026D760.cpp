@@ -1,11 +1,14 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" void* func_0013F9F0(const char* name, uint32_t requested_size,
                                  uint32_t alignment, uint32_t heap,
                                  uint32_t options, uint32_t priority);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, uint32_t value,
                                 uint32_t size);
+#endif
 extern "C" uint32_t func_00161A00(uint16_t value, uint8_t mode);
 extern "C" const char global_0026D3D0[];
 

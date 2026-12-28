@@ -22,8 +22,8 @@ extern "C" uint32_t func_00288BF0(GameLeafRecord29BCursor* cursor,
         object->value_239 = 0x1E;
     }
 
-    cursor->command = reinterpret_cast<GameLeafRecord29BCommand*>(
-        reinterpret_cast<uint8_t*>(cursor->command) +
-        static_cast<uint32_t>(cursor->command->word_count_02) * 4u);
+    cursor->set_command(reinterpret_cast<GameLeafRecord29BCommand*>(
+        reinterpret_cast<uint8_t*>(cursor->command()) +
+        static_cast<uint32_t>(cursor->command()->word_count_02) * 4u));
     return 1;
 }

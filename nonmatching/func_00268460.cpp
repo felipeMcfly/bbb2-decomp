@@ -1,9 +1,12 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void* func_002CB350(uint32_t resource);
 extern "C" void* func_00249880(void* destination, uint32_t resource);
 extern "C" void func_00123FF0(float scale, const void* source, void* destination);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR out, float x, float y, float z);
+#endif
 extern "C" void func_00124100(void* destination, const void* left, const void* right);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
 extern "C" void* func_00149BF0(void* object, uint32_t index, uint32_t subindex);

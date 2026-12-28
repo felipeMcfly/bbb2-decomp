@@ -1,8 +1,11 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002C8230-0x002C8297; boundary remains provisional.
 #include "game_state_389d70.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 
 extern "C" void func_002C8230(void)
 {

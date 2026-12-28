@@ -1,6 +1,7 @@
 // Provisional C++98 reconstruction from the exported instruction listing.
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 typedef uint8_t undefined1;
 typedef uint16_t undefined2;
@@ -22,7 +23,9 @@ struct DecompilerVector {
 
 extern "C" uint32_t func_00123918(...);
 extern "C" uint32_t func_00124C38(...);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" uint64_t func_00137D70(...);
 extern "C" uint32_t func_0013F570(...);
 extern "C" uint32_t func_0013F590(...);

@@ -1,4 +1,5 @@
 #include "ee_math.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_state_27xx.hpp"
 
@@ -19,7 +20,9 @@ void func_0025B6C0(GameLeafActorTaskWave*, sceVu0FVECTOR);
 uint32_t func_00160E40(uint16_t);
 void func_00123FF0(sceVu0FVECTOR, const sceVu0FVECTOR, float);
 void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
+#ifndef _WIN64
 void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00123360(sceVu0FVECTOR, int32_t);

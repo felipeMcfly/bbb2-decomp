@@ -20,7 +20,7 @@ extern "C" int32_t func_002C24E0(GameTaskObject* task)
             task->state_27E = static_cast<int8_t>(task->state_27E + 1);
         }
         int32_t ready = func_0025EE20(task);
-        uint8_t* owner = reinterpret_cast<uint8_t*>(task->owner_294);
+        uint8_t* owner = reinterpret_cast<uint8_t*>(task->owner());
         if (owner[0xA5] == 1) {
             task->flags_A70 = static_cast<uint8_t>((task->flags_A70 & 0x7F) | 0x80);
         }

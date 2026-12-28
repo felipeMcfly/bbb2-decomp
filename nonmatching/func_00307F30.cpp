@@ -2,7 +2,9 @@
 #include "game_leaf_wave_layouts.hpp"
 
 extern "C" int32_t func_001319B0();
-extern "C" void func_00309940(float, float, float, float, float*, const uint8_t*, int32_t, uint8_t, uint8_t, uint64_t);
+struct Record2D09940;
+extern "C" void func_00309940(float, float, float, float, float*,
+                              const Record2D09940*, uint64_t, uint32_t, uint32_t, int8_t);
 
 extern "C" void func_00307F30(const GameLeafAnimationRenderDescriptor307F30* descriptor,
                                int32_t* out_left, int32_t* out_top,
@@ -68,7 +70,7 @@ extern "C" void func_00307F30(const GameLeafAnimationRenderDescriptor307F30* des
     if (descriptor->frame_selector_08 == (int16_t)sequence) {
         resource_index = (uint16_t)(*reinterpret_cast<const uint16_t*>(section + 0x1C) +
             *reinterpret_cast<const uint16_t*>(base + material_offset +
-                                               (uint32_t)section_index * 0x0C));
+                                               (uint32_t)sequence * 0x0C));
     } else {
         resource_index = *reinterpret_cast<const uint16_t*>(base + material_offset +
                                                              (uint32_t)sequence * 0x0C);
@@ -116,7 +118,8 @@ extern "C" void func_00307F30(const GameLeafAnimationRenderDescriptor307F30* des
     }
 
     const uint16_t item_sequence = *reinterpret_cast<const uint16_t*>(section);
-    const uint8_t* item_entry = base + material_offset + (uint32_t)item_sequence * 0x0C;
+    const uint32_t geometry_index_offset = *reinterpret_cast<const uint32_t*>(base + 0x10);
+    const uint8_t* item_entry = base + geometry_index_offset + (uint32_t)item_sequence * 0x0C;
     if (*reinterpret_cast<const uint16_t*>(item_entry + 2) != 0) {
         uint32_t count = *reinterpret_cast<const uint16_t*>(item_entry + 2);
         const uint8_t* item = base + model->item_table_offset_1C +
@@ -125,9 +128,10 @@ extern "C" void func_00307F30(const GameLeafAnimationRenderDescriptor307F30* des
         min_y = max_y = 0.0f;
         for (i = 0; i < count; ++i) {
             float box[8];
-            func_00309940(left, top, right, bottom, box, item,
-                          (int32_t)first_x + (delta >> 10), *(item + 0x14), mode,
-                          active);
+            func_00309940(right, bottom, left, top, box,
+                          reinterpret_cast<const Record2D09940*>(item),
+                          (int32_t)first_x + (delta >> 10), item[0x14], mode,
+                          active != 0);
             if (i == 0) {
                 min_x = max_x = box[0];
                 min_y = max_y = box[1];

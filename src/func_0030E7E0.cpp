@@ -1,7 +1,10 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_record_30e8.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 
 extern "C" void func_0030E7E0(
     GameLeafObject30E7E0* object, uint32_t value_68, uint16_t value_0E, uint32_t value_10)

@@ -1,7 +1,10 @@
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                                 sceVu0FVECTOR result);
+#endif
 
 extern "C" int32_t func_002A5160(const GameLeafPointTable2A3250* table,
                                   const sceVu0FVECTOR position)

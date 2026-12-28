@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 struct GameLeafObject2FA4F0
@@ -16,7 +17,9 @@ struct GameLeafObject2FA4F0
 extern "C" int32_t func_0026D880(void* resource);
 extern "C" void func_002F9C50(void* output);
 extern "C" void func_002F95A0(GameLeafObject2FA4F0* object, uint32_t a, uint32_t b, void* output);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR output);
+#endif
 extern "C" uint32_t func_002D7D10(uint32_t resource, int32_t unknown, int32_t index);
 extern "C" void func_002F9F80(float amount, sceVu0FVECTOR position, uint32_t frame,
                                 sceVu0FVECTOR offset);

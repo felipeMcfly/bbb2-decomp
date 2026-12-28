@@ -41,7 +41,7 @@ extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
         }
         else
         {
-            GameTaskOwnerState* const owner = object->owner_294;
+            GameTaskOwnerState* const owner = object->owner();
             if (owner->state_A5 == 1)
                 func_002789A0(object, 0.38f);
             return 0;
@@ -51,7 +51,7 @@ extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
     value = func_0025EE20(object);
     if (object->unknown_27F != 0)
     {
-        GameTaskOwnerState* const owner = object->owner_294;
+        GameTaskOwnerState* const owner = object->owner();
         uint8_t* const owner_bytes = reinterpret_cast<uint8_t*>(owner);
         const int32_t state = static_cast<int8_t>(owner_bytes[0xA4]);
         if (static_cast<uint32_t>(state - 1) < 2u)
@@ -63,7 +63,7 @@ extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
         }
     }
     object->unknown_27F = 1;
-    GameTaskOwnerState* const owner = object->owner_294;
+    GameTaskOwnerState* const owner = object->owner();
     uint8_t* const owner_bytes = reinterpret_cast<uint8_t*>(owner);
     if (object->value_A4C == 0 && owner_bytes[0xA6] == 1)
     {

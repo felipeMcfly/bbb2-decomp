@@ -1,7 +1,10 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_00122468(float dz, float dx);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, float* out);
+#endif
 extern "C" float func_00123128(const float* point, const float* target);
 extern "C" volatile uint8_t global_00340384;
 

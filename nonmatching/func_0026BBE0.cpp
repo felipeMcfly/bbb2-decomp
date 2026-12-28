@@ -1,10 +1,13 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x0026BBE0-0x0026BCEB; not independently validated.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" volatile float global_00340308;
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR*, float, float, float);
+#endif
 extern "C" float func_00123128(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_00123EF0(const sceVu0FVECTOR*, const sceVu0FVECTOR*, sceVu0FVECTOR*);
 extern "C" void func_00124200(sceVu0FVECTOR*, const sceVu0FVECTOR*);

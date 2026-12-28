@@ -21,7 +21,7 @@ struct DecompilerVector {
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
 extern "C" uint32_t func_00122B70(...);
-extern "C" uint32_t func_00123128(...);
+extern "C" float func_00123128(const void*, const void*);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00124C48(...);
 extern "C" uint32_t func_001319B0(...);
@@ -52,9 +52,6 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
   DecompilerVector auVar13;
   undefined1 auStack_20 [4];
   undefined4 uStack_1c;
-  undefined4 uStack_10;
-  undefined4 uStack_c;
-  undefined8 uStack_8;
   
   iVar2 = *(int *)(param_1 + 8);
   bVar3 = true;
@@ -100,10 +97,11 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
           bVar3 = false;
           auVar13 = _lqc2(*(DecompilerVector*)(iVar8 + 0x8c0));
           auVar13 = _sqc2(auVar13);
-          uStack_8 = auVar13._8_8_;
-          uStack_10 = auVar13._0_4_;
-          uStack_c = *(undefined4 *)(iVar8 + 0xf4);
-          fVar9 = (float)func_00123128(&uStack_10,iVar8 + 0xf0);
+          const uint32_t point[4] = {
+              auVar13._0_4_, *(undefined4 *)(iVar8 + 0xf4), auVar13._8_4_, auVar13._12_4_
+          };
+          fVar9 = func_00123128(point, reinterpret_cast<const void*>(
+              static_cast<uintptr_t>(iVar8 + 0xf0)));
           if (fVar9 <= *(float *)(iVar2 + 4) + fVar10) {
             fVar10 = *(float *)(iVar8 + 0x8c4) - *(float *)(iVar8 + 0xf4);
             if (fVar10 < 0.0f) {

@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafCallbackRegistry2CBEE0
 {
@@ -12,7 +13,9 @@ struct GameLeafCallbackRegistry2CBEE0
 };
 
 extern "C" GameLeafCallbackRegistry2CBEE0* func_0024C610();
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 
 extern "C" void func_002CBEE0(void* callback)
 {

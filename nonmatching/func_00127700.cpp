@@ -1,23 +1,29 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
-extern "C" uint32_t* func_00135DD0();
+extern "C" int32_t func_00135DD0(int32_t address);
 extern "C" uint32_t* func_001365B0(uint32_t*, uint64_t);
 extern "C" uint32_t* func_00136610(uint32_t*, uint32_t);
 extern "C" uint32_t* func_001365E0(uint32_t*, uint32_t);
 extern "C" uint32_t* func_00135F20(uint32_t*, uint64_t, uint32_t, uint64_t, uint32_t);
-extern "C" uint32_t* func_00135D90(uint32_t*);
+extern "C" uint32_t func_00135D90(uint32_t address);
 extern "C" int32_t func_0012E8C0();
-extern "C" int32_t func_0012E890();
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" int32_t func_0012E900();
+#ifndef _WIN64
 extern "C" int32_t func_0012E880();
+#endif
 
 extern "C" BLEACH_EE_GLOBAL(volatile uint16_t, 00340690);
 extern "C" BLEACH_EE_GLOBAL(volatile int16_t, 00340694);
 
-extern "C" void func_00127700()
+extern "C" void* func_00127700(ee_address_t cursor)
 {
-    uint32_t* command = func_00135DD0();
+    uint32_t* command = reinterpret_cast<uint32_t*>(
+        static_cast<uintptr_t>(func_00135DD0(static_cast<int32_t>(cursor))));
     int32_t value = func_0012E8C0();
     command = func_001365B0(command, static_cast<uint32_t>(value) | 0x130000000ULL);
     command = func_00136610(command, 0x44);
@@ -119,5 +125,6 @@ extern "C" void func_00127700()
     uint32_t* tail = func_001365E0(vertex, 0x517fd);
     int32_t framebuffer = func_0012E8C0();
     tail = func_001365B0(tail, static_cast<uint32_t>(framebuffer) | 0x30000000ULL);
-    func_00135D90(tail);
+    func_00135D90(bleach::pc::ee_address(tail));
+    return tail;
 }

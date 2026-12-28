@@ -26,7 +26,7 @@ extern "C" uint32_t func_001ECBC0(GameTaskObject* object)
         return func_002600F0(object, 9);
     }
 
-    GameLeafState1ECBC0* state = (GameLeafState1ECBC0*)(uintptr_t)object->owner_294;
+    GameLeafState1ECBC0* state = (GameLeafState1ECBC0*)(uintptr_t)object->owner();
     if (object->state_27E == 0) {
         object->flags_48C &= (uint8_t)~1;
         func_0025EE30(object, 0x4006);

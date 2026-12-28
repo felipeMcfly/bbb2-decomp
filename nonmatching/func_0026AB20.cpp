@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafPayload26AB20
 {
@@ -14,7 +15,9 @@ struct GameLeafPayload26AB20
     uint8_t unknown_22_5F[0x3E];
 };
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 extern "C" void func_0026AB20(GameLeafPayload26AB20* payload, uint32_t value08,
                                uint32_t value0C, float first, float second);
 

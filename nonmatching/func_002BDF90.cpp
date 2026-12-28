@@ -1,10 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_leaf_types.hpp"
 
 extern "C" {
 void* func_0013F470(void);
 void func_00123360(void*, int32_t);
+#ifndef _WIN64
 void func_00124C48(float, float, float, void*);
+#endif
 void func_00124100(void*, void*, void*);
 float func_00122FD8(float);
 void func_00123F20(void*, void*, void*);

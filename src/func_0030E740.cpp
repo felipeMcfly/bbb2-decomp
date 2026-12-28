@@ -1,7 +1,10 @@
 #include "game_leaf_record_30e8.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, uint32_t value,
                                 uint32_t size);
+#endif
 
 extern "C" void func_0030E740(const GameLeafObject30E7E0* source,
                                 GameLeafObject30E7E0* destination,

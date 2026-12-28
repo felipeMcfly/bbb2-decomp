@@ -18,7 +18,7 @@ extern "C" void func_002789A0(uint32_t, GameTaskObject*);
 extern "C" int32_t func_001F4B70(GameTaskObject* task, uint32_t event)
 {
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(task);
-    GameTaskOwnerState* const owner = task->owner_294;
+    GameTaskOwnerState* const owner = task->owner();
     uint8_t* const ownerBytes = reinterpret_cast<uint8_t*>(owner);
     sceVu0FVECTOR matrix[4];
     int32_t state;

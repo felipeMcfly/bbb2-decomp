@@ -1,4 +1,5 @@
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_00124200(void* destination, const void* source);
 extern "C" float func_0030C0D0(const void* vector);
@@ -7,7 +8,9 @@ extern "C" void func_00123E10(void* matrix, const void* vector);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
 extern "C" void func_00123EF0(void* destination, const void* left, const void* right);
 extern "C" void func_00124100(void* destination, const void* left, const void* right);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR out, float x, float y, float z);
+#endif
 
 extern "C" uint32_t func_00290520(GameLeafBoundsOutput90520* output,
                                      const GameLeafBoundsInput90520* input,

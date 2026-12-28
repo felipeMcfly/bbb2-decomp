@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafCommand27E1B0
 {
@@ -23,8 +24,10 @@ struct GameLeafOwner27E1B0
 
 extern "C" void func_001236E8(sceVu0FMATRIX* matrix, int16_t x,
                                 int16_t y, int16_t z);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FMATRIX* matrix, float x, float y,
                                 float z);
+#endif
 extern "C" int32_t func_00149D00(GameLeafOwner27E1B0* owner,
                                   int16_t entry, uint16_t selector);
 extern "C" uint32_t func_00145960(uint32_t resource);

@@ -1,7 +1,10 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123FF0(sceVu0FVECTOR, float, const sceVu0FVECTOR);
 extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);

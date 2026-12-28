@@ -1,10 +1,13 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_0014ACF0(const void*, uint32_t);
 extern "C" int32_t func_0027C160(const void*);
 extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" void func_00124C38(sceVu0FMATRIX, const sceVu0FVECTOR);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" uint64_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027EC70(uint64_t, uint64_t, int32_t, const sceVu0FMATRIX, int32_t, int32_t);
 extern "C" void func_00123818(float, sceVu0FMATRIX, const sceVu0FVECTOR);

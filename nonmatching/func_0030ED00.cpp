@@ -1,11 +1,11 @@
 #include "game_leaf_wave_slice.hpp"
 
-extern "C" void* func_00149BE0();
+extern "C" void* func_00149BE0(const void*);
 
 extern "C" uint32_t func_0030ED00(uint8_t* owner, uint8_t* descriptor)
 {
     if (descriptor == 0) {
-        descriptor = static_cast<uint8_t*>(func_00149BE0());
+        descriptor = static_cast<uint8_t*>(func_00149BE0(owner));
         if (descriptor == 0)
             return -1;
     }

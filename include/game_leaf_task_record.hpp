@@ -1,12 +1,19 @@
 #ifndef BLEACH_GAME_LEAF_TASK_RECORD_HPP
 #define BLEACH_GAME_LEAF_TASK_RECORD_HPP
 #include "ee_vu0_types.hpp"
+#ifdef _WIN64
+#include "pc_runtime_memory.hpp"
+#endif
 // Partial task record from the 0x0025B3xx-0x00260Cxx instruction listings.
 // Meanings are provisional; field offsets and widths follow the exported INS.
 struct GameLeafTaskRecord
 {
     uint32_t unknown_000;
+#ifdef _WIN64
+    ee_address_t next_004;
+#else
     GameLeafTaskRecord* next_004;
+#endif
     uint32_t value_008;
     uint16_t value_00C;
     int16_t value_00E;
@@ -42,7 +49,11 @@ struct GameLeafTaskRecord
     uint32_t value_28C;
     int32_t value_290;
     uint8_t unknown_294_2DB[0x48];
+#ifdef _WIN64
+    ee_address_t resource_2DC;
+#else
     void* resource_2DC;
+#endif
     uint32_t value_2E0;
     uint8_t unknown_2E4_483[0x1A0];
     uint8_t flags_484;
@@ -78,7 +89,40 @@ struct GameLeafTaskRecord
     uint8_t value_A76;
     uint8_t value_A77;
     uint8_t value_A78;
+
+#ifdef _WIN64
+    GameLeafTaskRecord* next() const
+    {
+        return next_004 ? bleach::pc::ee_data_pointer<GameLeafTaskRecord>(next_004) : nullptr;
+    }
+    void* resource() const
+    {
+        return resource_2DC ? bleach::pc::ee_data_pointer<std::byte>(resource_2DC) : nullptr;
+    }
+    void set_resource(void* pointer) { resource_2DC = bleach::pc::ee_address(pointer); }
+#else
+    GameLeafTaskRecord* next() const { return next_004; }
+    void* resource() const { return resource_2DC; }
+    void set_resource(void* pointer) { resource_2DC = pointer; }
+#endif
 };
 
+#ifdef _WIN64
+static_assert(offsetof(GameLeafTaskRecord, next_004) == 0x004);
+static_assert(offsetof(GameLeafTaskRecord, resource_2DC) == 0x2DC);
+static_assert(offsetof(GameLeafTaskRecord, value_A78) == 0xA78);
+extern "C" volatile ee_address_t global_003409C8;
+#else
 extern "C" GameLeafTaskRecord* volatile global_003409C8;
+#endif
+
+inline GameLeafTaskRecord* game_leaf_task_head()
+{
+#ifdef _WIN64
+    const auto head = global_003409C8;
+    return head ? bleach::pc::ee_data_pointer<GameLeafTaskRecord>(head) : nullptr;
+#else
+    return global_003409C8;
+#endif
+}
 #endif

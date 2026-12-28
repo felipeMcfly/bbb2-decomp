@@ -1,4 +1,5 @@
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" GameLeafActorTaskWave* func_0013F470(void);
@@ -10,7 +11,9 @@ extern "C" void func_00123EF0(void* destination, const void* left, const void* r
 extern "C" void func_00123FF0(float scale, const void* source, void* destination);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
 extern "C" void func_00123360(void* matrix, uint16_t angle);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR out, float x, float y, float z);
+#endif
 extern "C" void func_00124100(void* destination, const void* left, const void* right);
 extern "C" void func_00124C38(void* destination, const void* source);
 extern "C" void func_0027DC60(void* object, const void* matrix);

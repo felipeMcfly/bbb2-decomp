@@ -34,7 +34,7 @@ extern "C" int32_t func_001EBCD0(GameTaskObject* object)
     int32_t status = func_00277AC0();
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(object);
     uint32_t* const extra = reinterpret_cast<uint32_t*>(bytes + 0xA8C);
-    GameTaskOwnerState* const owner = object->owner_294;
+    GameTaskOwnerState* const owner = object->owner();
     uint8_t* const owner_bytes = reinterpret_cast<uint8_t*>(owner);
 
     if (status != 0) return func_002600F0(object, 9);

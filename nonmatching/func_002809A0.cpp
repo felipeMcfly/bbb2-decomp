@@ -1,4 +1,5 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_00277AC0(GameLeafActorTaskWave* actor);
 extern "C" uint32_t func_002600F0(GameLeafActorTaskWave* actor, uint32_t mode);
@@ -12,7 +13,9 @@ extern "C" uint32_t func_0016F170(uint32_t size, uint32_t kind);
 extern "C" uint32_t func_00149BF0(void* object, uint32_t a, uint32_t b);
 extern "C" void func_0027E7E0(uint32_t first, uint32_t second, uint32_t flags,
                               uint32_t third, uint32_t fourth, uint32_t fifth);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, float* out);
+#endif
 extern "C" uint32_t func_0030C0D0(void* object);
 extern "C" void func_00123408(uint32_t value, float* matrix);
 extern "C" void func_00124100(float* a, float* b, float* c);

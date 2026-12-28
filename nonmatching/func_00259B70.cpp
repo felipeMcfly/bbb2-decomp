@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafFloatRecord259B70
 {
@@ -18,7 +19,9 @@ struct GameLeafOwner259B70
     const GameLeafFloatRecord259B70* records_514;
 };
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* out, float x, float y, float z);
+#endif
 extern "C" float func_00122B70(const sceVu0FVECTOR* vector);
 
 extern "C" float func_00259B70(const GameLeafOwner259B70* owner)

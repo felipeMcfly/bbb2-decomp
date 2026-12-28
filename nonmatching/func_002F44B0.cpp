@@ -1,8 +1,11 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" void func_001236E8(sceVu0FMATRIX, int16_t, int16_t, int16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" uint32_t* func_002D7D10(void*, int16_t, uint16_t);
 extern "C" void func_00124048(sceVu0FMATRIX, const uint32_t*, const sceVu0FVECTOR*);
 extern "C" void* func_00137D70(uint32_t);

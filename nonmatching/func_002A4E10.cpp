@@ -1,7 +1,10 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* output, float x, float y, float z);
+#endif
 extern "C" float func_00123128(const sceVu0FVECTOR* first,
                                 const sceVu0FVECTOR* second);
 

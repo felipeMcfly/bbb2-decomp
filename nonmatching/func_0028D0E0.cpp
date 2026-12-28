@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x0028D0E0-0x0028D1B7; boundary remains provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafObject28D0E0
 {
@@ -23,7 +24,9 @@ struct GameLeafObject28D0E0
 
 extern "C" void func_00285EC0(void);
 extern "C" int32_t func_0028CA30(void* object);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, void* destination);
+#endif
 extern "C" uint64_t func_0028FF90(void* object, uint32_t event);
 extern "C" void func_0030C070(sceVu0FVECTOR* vector);
 

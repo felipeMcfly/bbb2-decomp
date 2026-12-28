@@ -1,4 +1,5 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_integer_types.hpp"
 
 extern "C" int32_t func_00277AC0(GameTaskObject*);
@@ -9,7 +10,9 @@ extern "C" void func_0025A2A0(GameTaskObject*, uint32_t);
 extern "C" void func_00292A00(GameTaskObject*, void*, int32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" float func_002599A0(GameTaskObject*, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" void func_00257190(GameTaskObject*, uint32_t);
 extern "C" void func_002789A0(float, GameTaskObject*);
@@ -29,7 +32,7 @@ extern "C" int32_t func_002AFD80(GameTaskObject* actor)
     if (stage == 2) {
         if (func_00277AC0(actor) == 0) return func_002600F0(actor, 8);
         func_0025EE20(actor);
-        state_address = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner_294));
+        state_address = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner()));
         if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state_address) + 0xA5) != 0) {
             func_00292A00(actor, raw + 0x780,
                 *reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state_address) + 0xA5),
@@ -61,7 +64,7 @@ extern "C" int32_t func_002AFD80(GameTaskObject* actor)
         }
         if (func_00277AC0(actor) != 0) return func_002600F0(actor, 9);
         func_0025EE20(actor);
-        state_address = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner_294));
+        state_address = static_cast<int32_t>(reinterpret_cast<uintptr_t>(actor->owner()));
         if (*reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state_address) + 0xA7) == 1) {
             *reinterpret_cast<int8_t*>(reinterpret_cast<uint8_t*>(state_address) + 0xA7) = 2;
             func_00257190(actor, 0xC);

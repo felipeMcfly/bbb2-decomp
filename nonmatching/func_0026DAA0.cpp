@@ -1,10 +1,13 @@
 #include "ee_memory.hpp"
+#include "pc_native_primitives.hpp"
 
 #include "ee_integer_types.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_task_layouts.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void*, uint32_t, uint32_t);
+#endif
 extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t);

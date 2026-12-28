@@ -3,6 +3,8 @@
 import csv
 import io
 import re
+import struct
+import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +27,202 @@ BRANCHES = {
 }
 BRANCHES |= {op + "l": cmp for op, cmp in BRANCHES.items()}
 CONTROL = set(BRANCHES) | set("b j jal jr jalr bc1f bc1t bc1fl bc1tl".split())
+# These entries call lifted code or register EE callbacks. The native drafts
+# use direct C++ calls for those edges, which cannot dispatch lifted entries.
+EE_CALLBACK_RANGES = {
+    0x0023A400: 0x0023A408,
+    0x0023A410: 0x0023A418,
+    0x0023A420: 0x0023A564,
+    0x0023A570: 0x0023A5AC,
+    0x0023A5C0: 0x0023A600,
+}
+EE_TITLE_CALLBACK_RANGES = {
+    0x001B3820: 0x001B3828,
+    0x001B3830: 0x001B388C,
+}
+# Battle task callbacks, its resource descriptor at 0x00333650 + 4 * 0x1C,
+# and the task transition triggered by Start during the demo.
+EE_BATTLE_CALLBACK_RANGES = {
+    0x0014B000: 0x0014B04C,
+    0x0015AF20: 0x0015AF28,
+    0x001AECB0: 0x001AECB8,
+    0x001AECC0: 0x001AECF8,
+    0x001AEE80: 0x001AEE88,
+    0x001AEE90: 0x001AEF2C,
+    0x001C1E80: 0x001C1E88,
+    0x0023C9C0: 0x0023CB08,
+    0x0023CB10: 0x0023CB70,
+    0x0023CB70: 0x0023CBD4,
+    0x00248790: 0x002487D0,
+    0x0024A540: 0x0024A548,
+    0x002915F0: 0x00291720,
+    0x002A16D0: 0x002A16D8,
+    0x002A1730: 0x002A17D8,
+    0x002A5540: 0x002A5548,
+    0x002D48A0: 0x002D48C0,
+    0x002D82A0: 0x002D8370,
+    0x002DBC10: 0x002DBCB0,
+    0x002DEE20: 0x002DEF74,
+    0x002DF010: 0x002DF018,
+    0x002ED360: 0x002ED368,
+    0x002ED370: 0x002EDBC0,
+    0x002EDBC0: 0x002EDDC8,
+    0x002EDDD0: 0x002EDE10,
+    # The EE intrusive lists use adjacent 32-bit links and heads.
+    0x0030C2B0: 0x0030C308,
+    0x0030D290: 0x0030D2A4,
+    0x003103A0: 0x00310404,
+    0x00310410: 0x0031043C,
+}
+# The export omits the indirect case bodies between the jump and the return.
+EE_JUMP_TABLE_RANGES = {
+    0x0014EA60: 0x0014EE10,
+    0x0015A7B0: 0x0015A874,
+    0x0015A880: 0x0015A944,
+    0x001AD680: 0x001AD6FC,
+    0x001C7DA0: 0x001C7E64,
+    0x001C7E70: 0x001C7F34,
+}
+# Steps registered by 0x00244A30 and the associated menu-resource helpers.
+EE_MENU_SCENE_RANGES = {
+    0x00137690: 0x00137718,
+    0x001E5730: 0x001E576C,
+    0x001EB000: 0x001EB058,
+    0x001EB060: 0x001EB068,
+    0x001EB070: 0x001EB3F0,
+    0x001EB3F0: 0x001EB928,
+    0x001EB930: 0x001EBA54,
+    0x001ED840: 0x001ED8D8,
+    0x001ED8E0: 0x001ED9EC,
+    0x001EE2F0: 0x001EE62C,
+    0x001EE7C0: 0x001EE828,
+    0x00234EB0: 0x00234EB8,
+    0x00234EC0: 0x00234ED8,
+    0x00234EE0: 0x00234F30,
+    0x00243890: 0x00243940,
+    0x00243940: 0x00243B40,
+    0x00244100: 0x002441B4,
+    0x002441C0: 0x0024428C,
+    0x00244290: 0x00244354,
+    0x00244360: 0x002443C8,
+    0x00244860: 0x002449F8,
+    0x00244A00: 0x00244A24,
+    0x002461C0: 0x002461FC,
+    0x00246200: 0x0024623C,
+    0x00246240: 0x00246278,
+    0x00246860: 0x00246BB0,
+    0x00247590: 0x00247690,
+    0x00247F50: 0x00247F6C,
+    0x00247F90: 0x00247FB0,
+    0x00247FF0: 0x00247FF8,
+    0x00248010: 0x00248088,
+    0x00248110: 0x00248140,
+    0x00248140: 0x002481B0,
+    0x0024B710: 0x0024B784,
+    # Menu command registration stores EE addresses in the EE registry.
+    0x00261B90: 0x00261BF4,
+    0x00261C00: 0x00261C08,
+    0x00261C10: 0x00261C54,
+    0x00261C60: 0x00261C98,
+    0x00261CA0: 0x00261CA8,
+    0x00261CB0: 0x00261CEC,
+    0x00261CF0: 0x00261CF8,
+    0x00261D00: 0x00261D64,
+    0x00261D70: 0x00261E0C,
+    0x00261E10: 0x00261EA4,
+    0x0026F1C0: 0x0026F2B8,
+    0x0027D5B0: 0x0027D5DC,
+    # Animation-script dispatch entries in the table at 0x0032FE00.
+    0x002853D0: 0x002853EC,
+    0x002853F0: 0x0028542C,
+    0x00285430: 0x00285518,
+    0x00285520: 0x00285608,
+    0x00285610: 0x00285664,
+    0x00285670: 0x002856C8,
+    0x002856D0: 0x0028571C,
+    0x00285720: 0x0028573C,
+    0x00285740: 0x0028575C,
+    0x00285820: 0x00285850,
+    0x00285850: 0x00285888,
+    0x00285890: 0x002858AC,
+    0x00285950: 0x0028596C,
+    0x00285970: 0x002859F4,
+    0x00285A00: 0x00285A1C,
+    0x00285A20: 0x00285A3C,
+    0x00285A40: 0x00285A98,
+    0x00285AA0: 0x00285ABC,
+    0x00285B60: 0x00285B7C,
+    0x00285B80: 0x00285B9C,
+    0x00285BC0: 0x00285BDC,
+    0x00285D20: 0x00285D28,
+    0x00285D30: 0x00285D38,
+    0x00285D50: 0x00285DA4,
+    0x00291940: 0x00291AE4,
+    0x00298BB0: 0x00298C40,
+    0x00298C40: 0x00298CB4,
+    0x00298CC0: 0x00298D34,
+    0x00298D40: 0x00298DB4,
+    0x00298DC0: 0x00298E34,
+    0x00298E40: 0x00298EB0,
+    0x00298EB0: 0x00298F14,
+    # Scene commands installed through 0x003304F0.
+    0x0029A610: 0x0029A65C,
+    0x0029A660: 0x0029A6D4,
+    0x0029A6E0: 0x0029A72C,
+    0x0029A730: 0x0029A78C,
+    0x0029AAA0: 0x0029AAC8,
+    0x0029AAD0: 0x0029AB1C,
+    0x0029AB20: 0x0029AB74,
+    0x0029AB80: 0x0029ABA8,
+    0x002A5490: 0x002A54C0,
+    # Callbacks from the mode-4 object table at 0x003312C0.
+    0x002B1B60: 0x002B1B6C,
+    0x002B1B70: 0x002B1BFC,
+    0x002B1C00: 0x002B1C08,
+    0x002B1C10: 0x002B1C18,
+    0x002B1CC0: 0x002B1DA4,
+    0x002C6A50: 0x002C6C14,
+    0x00303770: 0x0030379C,
+    0x00303960: 0x00303990,
+    0x00307840: 0x003078EC,
+    0x00307B30: 0x00307F24,
+    0x0030A670: 0x0030A6A8,
+    # Script callbacks from the table at 0x00339620.
+    0x0030AD40: 0x0030ADA0,
+    0x0030ADA0: 0x0030AE14,
+    0x0030AE20: 0x0030AE70,
+    0x0030AE70: 0x0030AEFC,
+    0x0030AF00: 0x0030AF28,
+    0x0030AF30: 0x0030AFA0,
+    0x0030AFA0: 0x0030AFD0,
+    0x0030AFD0: 0x0030AFF8,
+    0x0030B000: 0x0030B054,
+    0x0030B060: 0x0030B0B0,
+    0x0030B0B0: 0x0030B0E4,
+    0x0030B0F0: 0x0030B188,
+    0x0030B190: 0x0030B1F8,
+    0x0030B200: 0x0030B298,
+    0x0030B2A0: 0x0030B2BC,
+    0x0030B2C0: 0x0030B2DC,
+    0x0030B2E0: 0x0030B2E8,
+    0x0030E8C0: 0x0030E8E0,
+    0x0030EA10: 0x0030EA50,
+    0x0030EA50: 0x0030EAC0,
+    # The pose cache mixes word-sized EE pointers and VU0 vectors.
+    0x0030F790: 0x0030F9B0,
+}
+# Scene GS initialization and its VU0 helpers use the EE FPRs and register file.
+EE_GS_SETUP_RANGES = {
+    0x00123DA0: 0x00123E0C,
+    0x00123F20: 0x00123F34,
+    0x00123FF0: 0x00124008,
+    0x00124048: 0x00124090,
+    0x001241C8: 0x00124200,
+    0x0012CA50: 0x0012CA5C,
+    0x0012CA60: 0x0012CA6C,
+    0x0012CA70: 0x0012CA7C,
+    0x0012CA80: 0x0012D650,
+}
 MEMORY = re.compile(r"([+-]?(?:0x[0-9a-f]+|\d+))\(([a-z][a-z0-9]*)\)")
 VREG = re.compile(r"vf(\d+)([xyzw])?")
 VECTOR_OP = re.compile(r"v(add|sub|mul|madd|msub|min(?:i)?|max|opmula|opmsub|move)(a?)([xyzwq]?)\.([xyzw]+)")
@@ -114,6 +312,66 @@ class Function:
     code: dict
 
 
+def load_disassembled_blocks(elf, ranges):
+    objdump = ROOT / "tools/ps2dev/ee/bin/mips64r5900el-ps2-elf-objdump.exe"
+    if not elf.is_file() or not objdump.is_file():
+        return {}
+    start = min(ranges)
+    stop = max(ranges.values())
+    listing = subprocess.check_output(
+        [str(objdump), "-Dz", f"--start-address={start:#x}", f"--stop-address={stop:#x}", str(elf)],
+        text=True,
+    )
+    instructions = {}
+    delay_slot = False
+    for line in listing.splitlines():
+        match = re.fullmatch(r"\s*([\da-f]+):\s+[\da-f]{8}\s+([\w.]+)\s*(.*)", line)
+        if not match:
+            continue
+        address_text, op, operands = match.groups()
+        operands = operands.lower().replace("$", "")
+        # Objdump annotates vector operands with a lane mask that is already
+        # encoded in the mnemonic. The single lane on broadcast sources stays.
+        operands = re.sub(r"\b(vf\d+)[xyzw]{2,4}\b", r"\1", operands)
+        args = tuple(arg.strip() for arg in operands.split(",")) if operands else ()
+        if op in {"beqz", "bnez", "beqzl", "bnezl"}:
+            op = op.replace("z", "")
+            args = (args[0], "zero", args[1])
+        elif op == "negu":
+            op = "subu"
+            args = (args[0], "zero", args[1])
+        instructions[int(address_text, 16)] = Instruction(op, args, delay_slot)
+        delay_slot = op in CONTROL
+    return {
+        entry: Function(entry, {pc: instructions[pc] for pc in range(entry, limit, 4)})
+        for entry, limit in ranges.items()
+    }
+
+
+def load_registry_thunks(elf):
+    if not elf.is_file():
+        return {}
+
+    # These object-table entries share two identical tail calls throughout
+    # the target. Match the jump and delay slot together and require a pointer
+    # to the aligned entry in the file-backed data region.
+    image_base = 0x00100000
+    data_offset = 0x0031F000 - image_base
+    image = elf.read_bytes()[0x80:0x240680]
+    references = {value for (value,) in struct.iter_unpack("<I", image[data_offset:])}
+    thunks = {}
+    for target, argument in ((0x00160220, 75), (0x001609C0, 38)):
+        words = struct.pack("<II", 0x08000000 | (target >> 2), 0x24050000 | argument)
+        for address in sorted(references):
+            offset = address - image_base
+            if 0 <= offset <= data_offset - len(words) and address % 16 == 0 and image[offset:offset + 8] == words:
+                thunks[address] = Function(address, {
+                    address: Instruction("j", (hex(target),), False),
+                    address + 4: Instruction("li", ("a1", str(argument)), True),
+                })
+    return thunks
+
+
 def load_export():
     blocks = {}
     block = None
@@ -147,6 +405,39 @@ def load_export():
                     operands = re.sub(r"\s+(?=\()", ",", operands)
                 args = tuple(operand.strip() for operand in operands.split(",")) if operands else ()
                 block.code[address] = Instruction(op, args, parts[0].startswith("_"))
+    # This address was exported independently after the candidate inventory.
+    detail = WORK / "lead_1b32b0_detailed.tsv"
+    entry = 0x001B32B0
+    if entry not in blocks and detail.is_file():
+        code = {}
+        for line in detail.read_text(encoding="utf-8-sig").splitlines():
+            match = re.fullmatch(r"([0-9A-F]{8})\t(_?\w+)(?: (.*))?", line)
+            if match:
+                address, op, operands = match.groups()
+                args = tuple(operand.strip() for operand in operands.lower().split(",")) if operands else ()
+                code[int(address, 16)] = Instruction(op.lstrip("_").lower(), args, op.startswith("_"))
+        if set(code) != set(range(entry, 0x001B35E8, 4)):
+            raise ValueError(f"Incomplete detailed listing for {entry:#010x}")
+        blocks[entry] = Function(entry, code)
+    # The companion frame thunk is registered by 0x001B35F0. Check its two
+    # words against the local target's first PT_LOAD before adding its edge.
+    thunk = 0x001B32A0
+    elf = WORK / "elf" / "SCPS_151.19"
+    if entry in blocks and thunk not in blocks and elf.is_file():
+        with elf.open("rb") as stream:
+            stream.seek(0x80 + thunk - 0x00100000)
+            if stream.read(8) != bytes.fromhex("345a05080000848c"):
+                raise ValueError(f"Unexpected frame thunk at {thunk:#010x}")
+        blocks[thunk] = Function(thunk, {
+            thunk: Instruction("j", ("0x001568d0",), False),
+            thunk + 4: Instruction("lw", ("a0", "0(a0)"), True),
+        })
+    blocks.update(load_disassembled_blocks(elf, EE_CALLBACK_RANGES))
+    blocks.update(load_disassembled_blocks(elf, EE_TITLE_CALLBACK_RANGES))
+    blocks.update(load_disassembled_blocks(elf, EE_BATTLE_CALLBACK_RANGES))
+    blocks.update(load_disassembled_blocks(elf, EE_JUMP_TABLE_RANGES))
+    blocks.update(load_disassembled_blocks(elf, EE_GS_SETUP_RANGES))
+    blocks.update(load_disassembled_blocks(elf, EE_MENU_SCENE_RANGES))
     return blocks
 
 
@@ -557,6 +848,9 @@ def make_registry(blocks, owners):
         "std::span<const EeTaskBinding<EeTaskStep>> task_steps() noexcept\n"
         "{\n    return steps;\n}\n\n"
         "Block find_lifted(ee_address_t address) noexcept\n{\n"
+        "    if (const auto block = bleach_pc_resolve_lifted(address)) {\n"
+        "        return block;\n"
+        "    }\n"
         "    const auto entry = std::lower_bound(std::begin(entries), std::end(entries), address,\n"
         "        [](const Entry& candidate, ee_address_t key) { return candidate.address < key; });\n"
         "    return entry != std::end(entries) && entry->address == address ? entry->block : nullptr;\n"
@@ -583,6 +877,9 @@ def is_generated(path):
 
 def main():
     export = load_export()
+    registry_thunks = load_registry_thunks(WORK / "elf" / "SCPS_151.19")
+    for address, thunk in registry_thunks.items():
+        export.setdefault(address, thunk)
     path = WORK / "function_inventory.tsv"
     original = path.read_bytes()
     inventory = csv.DictReader(io.StringIO(original.decode("utf-8-sig"), newline=""), delimiter="\t")
@@ -598,13 +895,16 @@ def main():
         if re.fullmatch(r"func_[0-9a-fA-F]{8}", source.stem)
     }
 
+    lifted_over_source = (EE_CALLBACK_RANGES.keys() | EE_TITLE_CALLBACK_RANGES.keys() |
+                          EE_BATTLE_CALLBACK_RANGES.keys() |
+                          EE_GS_SETUP_RANGES.keys() | EE_MENU_SCENE_RANGES.keys() | registry_thunks.keys())
     excluded = Counter()
     blocks = {}
     for entry, block in sorted(export.items()):
-        row = by_address[entry]
-        if entry in canonical:
+        row = by_address.get(entry)
+        if entry in canonical and entry not in lifted_over_source:
             excluded["existing source"] += 1
-        elif row["module"].strip().startswith(LIBRARY_PREFIXES):
+        elif row and entry not in EE_GS_SETUP_RANGES and row["module"].strip().startswith(LIBRARY_PREFIXES):
             excluded["library"] += 1
         else:
             blocks[entry] = block

@@ -34,7 +34,7 @@ extern "C" uint32_t func_0026BD50(GameTaskObject* self, uint32_t arg1,
         ++self->state_27E;
     }
 
-    if (self->owner_294->unknown_A6 != 0 && self->value_A48 != 0) {
+    if (self->owner()->unknown_A6 != 0 && self->value_A48 != 0) {
         uint32_t result_words[2];
         uint32_t status = func_00279210(self, &result_words[0], &result_words[1]);
         if (status == 2 || status == 1 || status == 0)

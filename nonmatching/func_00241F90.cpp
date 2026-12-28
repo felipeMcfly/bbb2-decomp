@@ -7,8 +7,8 @@ extern "C" void func_0024C5B0(int32_t);
 extern "C" void* func_002CA700();
 extern "C" void* func_002CA690();
 extern "C" void func_0013ED30(uint32_t);
-extern "C" void func_0013ECC0(uint64_t);
-extern "C" void func_0013ECA0(uint64_t);
+extern "C" void func_0013ECC0(uint32_t);
+extern "C" void func_0013ECA0(uint32_t);
 extern "C" void func_0013ED10(uint32_t);
 extern "C" uint32_t func_0013EC90();
 extern "C" uint32_t func_0013EC80();
@@ -89,12 +89,12 @@ extern "C" int32_t func_00241F90(void* param_1)
                     *reinterpret_cast<uint16_t*>(state + 6) = static_cast<uint16_t>(frame + 1);
                     if ((frame & 1) == 0) func_0013ED30(0x001F7442);
                     else {
-                        func_0013ECC0(~static_cast<uint64_t>(0));
+                        func_0013ECC0(~uint32_t{0});
                         func_0013ED30(*reinterpret_cast<uint32_t*>(state + 0x2C4));
                     }
                 } else {
-                    func_0013ECC0(~static_cast<uint64_t>(0));
-                    func_0013ECA0(~static_cast<uint64_t>(0));
+                    func_0013ECC0(~uint32_t{0});
+                    func_0013ECA0(~uint32_t{0});
                     func_0013ED30(*reinterpret_cast<uint32_t*>(state + 0x2C4));
                     func_0013ED10(*reinterpret_cast<uint32_t*>(state + 0x2C8));
                     *reinterpret_cast<uint32_t*>(state + 0x2C4) = 0;

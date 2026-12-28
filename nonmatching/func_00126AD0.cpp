@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_00135DD0(int32_t);
 extern "C" uint64_t* func_00136640(uint64_t*);
@@ -6,11 +7,15 @@ extern "C" uint64_t* func_00135E90(uint64_t*, uint64_t);
 extern "C" uint64_t* func_00135E10(uint64_t*, uint64_t);
 extern "C" uint64_t* func_00135E40(uint64_t*, uint32_t, uint64_t);
 extern "C" uint64_t* func_00135F20(uint64_t*, uint64_t, uint64_t, uint64_t, uint64_t);
+#ifndef _WIN64
 extern "C" uint16_t func_0012E890();
+#endif
 extern "C" uint32_t func_0012E8C0();
 extern "C" uint32_t func_0012E8E0();
 extern "C" uint32_t func_0012E8A0();
+#ifndef _WIN64
 extern "C" int32_t func_0012E880();
+#endif
 extern "C" uint32_t func_00135D90(uint32_t);
 
 extern "C" uint32_t* func_00126AD0(uint32_t* cursor_start)

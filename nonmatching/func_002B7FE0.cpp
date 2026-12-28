@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002B7FE0-0x002B84CF; not independently validated.
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 struct GameWaveObject2B7FE0
@@ -39,7 +40,9 @@ extern "C" int32_t func_0027C1A0(void* object);
 extern "C" void func_0013F530(void);
 extern "C" void* func_0013F470(void);
 extern "C" void* func_00149BF0(void* object, uint32_t index, uint32_t count);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* result, float x, float y, float z);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR* result, const sceVu0FVECTOR* source,
                                const void* resource);
 extern "C" void func_00123F20(void* destination, const void* source,

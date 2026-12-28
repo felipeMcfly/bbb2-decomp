@@ -1,6 +1,7 @@
 #include "game_leaf_lookup_2ea.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" uint16_t func_002EA800(int16_t id, int32_t index)
+extern "C" int16_t func_002EA800(int16_t id, int32_t index)
 {
     uint32_t row;
     for (row = 0; row < 0x26; ++row)
@@ -9,10 +10,10 @@ extern "C" uint16_t func_002EA800(int16_t id, int32_t index)
             break;
     }
     if (row == 0x26)
-        return 0;
+        return -1;
 
     GameLeafLookupEntry2EA* entry = &global_00335830[row];
     if (index < entry->count_02)
-        return entry->halfwords_04[index];
-    return 0xFFFF;
+        return bleach::pc::ee_data_pointer<const int16_t>(entry->halfwords_04)[index];
+    return -1;
 }

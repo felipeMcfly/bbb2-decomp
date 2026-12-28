@@ -1,10 +1,15 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
 uint32_t func_00135DD0(void);
 int32_t func_0012E8C0(void);
-int32_t func_0012E890(void);
+#ifndef _WIN64
+uint16_t func_0012E890(void);
+#endif
+#ifndef _WIN64
 int32_t func_0012E880(void);
+#endif
 void* func_001365B0(void*, uint32_t);
 void* func_00136610(void*, uint32_t);
 uint32_t* func_001365E0(void*, uint32_t);

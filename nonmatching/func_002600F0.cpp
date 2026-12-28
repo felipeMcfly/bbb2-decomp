@@ -1,9 +1,12 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void func_00148530(uint32_t resource);
 extern "C" void func_002C62E0(uint16_t value);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 extern "C" void func_0024B940(int32_t value);
 extern "C" void func_0024B980();
 

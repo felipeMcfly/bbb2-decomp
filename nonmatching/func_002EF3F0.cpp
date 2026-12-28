@@ -1,10 +1,13 @@
 #include "game_leaf_records_299b.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_002DB0B0(void* output, int16_t resource_id,
                                    int16_t resource_arg_3E,
                                    int16_t resource_arg_40);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* result, float x, float y,
                                float z);
+#endif
 extern "C" void func_00123F20(sceVu0FVECTOR* result,
                                const sceVu0FVECTOR* input,
                                sceVu0FVECTOR* auxiliary);

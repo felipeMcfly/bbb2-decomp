@@ -1,11 +1,15 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 extern "C" void func_0013F530(); extern "C" int32_t func_0027C1A0(void*); extern "C" int32_t func_0027C130(void*); extern "C" int32_t func_0027C120(void*);
 extern "C" uint32_t func_0016F170(uint32_t,uint32_t); extern "C" void* func_0013F9F0(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);
 extern "C" int32_t func_0030C270(uint32_t,uint32_t); extern "C" uint32_t func_0012C520();
 extern "C" void func_0027FFA0(uint32_t,void*,sceVu0FVECTOR,uint32_t,uint32_t); extern "C" void func_00124200(sceVu0FVECTOR,sceVu0FVECTOR);
 extern "C" void func_00123FF0(float,sceVu0FVECTOR,sceVu0FVECTOR); extern "C" void func_00123F20(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR);
-extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR); extern "C" void func_00123918(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR); extern "C" void func_00124C38(sceVu0FVECTOR,void*);
+#ifndef _WIN64
+extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR);
+#endif
+ extern "C" void func_00123918(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR); extern "C" void func_00124C38(sceVu0FVECTOR,void*);
 struct GameLeafObject297B40 { sceVu0FVECTOR position_00; sceVu0FVECTOR position_10; sceVu0FVECTOR position_20; uint32_t resource_30; uint32_t resource_34; uint8_t unknown_38_136[0xFF]; uint8_t flags_137; uint8_t unknown_138_27F[0x148]; uint8_t active_280; };
 extern "C" int32_t func_00297B40(GameLeafObject297B40* self)
 {

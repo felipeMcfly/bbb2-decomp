@@ -1,11 +1,14 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" GameLeafOwner303AA0* func_0013F470(void);
 extern "C" void* func_00149BF0(void*, uint32_t, uint32_t);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, uint32_t, void*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_001240D0(void*, void*, void*);
 extern "C" void func_0027EC70(void*, void*, uint32_t, void*, uint32_t, uint32_t);
 extern "C" void func_00279840(GameLeafOwner303AA0*);

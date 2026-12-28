@@ -1,11 +1,14 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice_candidates.hpp"
 #include "pc_runtime_memory.hpp"
 
 extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A8C);
 extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A90);
 extern "C" BLEACH_EE_GLOBAL(volatile uint32_t, 00340A94);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(uint32_t, int32_t, uint32_t);
+#endif
 extern "C" int32_t func_001A0EF0();
 extern "C" uint32_t func_001A14D0();
 extern "C" uint32_t func_001A14C0();

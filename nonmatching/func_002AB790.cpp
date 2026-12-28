@@ -1,9 +1,12 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
 extern "C" int32_t func_0013F530(void);
 extern "C" int32_t func_0027C1A0(const uint8_t* subobject);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" void func_00123918(sceVu0FMATRIX, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" void func_00124C38(sceVu0FMATRIX, sceVu0FVECTOR);
 extern "C" uint32_t func_0027DC60(sceVu0FMATRIX, sceVu0FMATRIX);

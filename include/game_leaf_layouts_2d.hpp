@@ -42,7 +42,7 @@ struct GameLeafOwner2DFE90
 // offsets follow its exported instruction listing; meanings remain unknown.
 struct GameLeafNode2DEC60
 {
-    GameLeafNode2DEC60* next_00;
+    ee_address_t next_00;
     uint32_t value_04;
     uint32_t value_08;
     uint8_t unknown_0C_21[0x16];
@@ -51,7 +51,7 @@ struct GameLeafNode2DEC60
 
 struct GameLeafOwner2DEC60
 {
-    GameLeafNode2DEC60* first_00;
+    ee_address_t first_00;
     uint32_t unknown_04;
     uint32_t value_08;
     uint32_t value_0C;
@@ -199,7 +199,7 @@ struct GameRecordDA9D0Entry
 // Field meanings beyond the link and comparison key remain unknown.
 struct GameRecordDA990Node
 {
-    GameRecordDA990Node* next;
+    ee_address_t next;
     int32_t key_04;
     uint8_t unknown_08_0F[8];
     int16_t values_10[6];
@@ -208,7 +208,7 @@ struct GameRecordDA990Node
 struct GameRecordDA990Owner
 {
     uint8_t unknown_00_13[0x14];
-    GameRecordDA990Node* first_14;
+    ee_address_t first_14;
     int32_t count_18;
 };
 
@@ -221,7 +221,7 @@ extern "C" void func_002DBCB0(GameRecordDA990Owner* owner, GameRecordDA990Node**
 // follow its stores; field meanings remain provisional.
 struct GameLeafNodeDAC10
 {
-    GameLeafNodeDAC10* next_00;
+    ee_address_t next_00;
     uint32_t value_04;
     uint32_t value_08;
     uint32_t value_0C;
@@ -236,8 +236,8 @@ struct GameLeafNodeDAC10
 
 struct GameLeafListDAC10
 {
-    GameLeafNodeDAC10* first_00;
-    GameLeafNodeDAC10** tail_04;
+    ee_address_t first_00;
+    ee_address_t tail_04;
 };
 
 // Relative-offset descriptor data consumed by the loader at 0x002DEAD0.
@@ -269,7 +269,7 @@ struct GameLeafOwnerDBEF0
     uint32_t unknown_00;
     int32_t base_04;
     uint8_t unknown_08_13[0x0C];
-    GameRecordDA990Node* first_14;
+    ee_address_t first_14;
     int32_t count_18;
 };
 

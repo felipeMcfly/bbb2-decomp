@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent recorded in leaf_drafts; not independently validated.
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_record_3104.hpp"
 
 extern "C" uint8_t global_00330B00[];
@@ -12,8 +13,10 @@ extern "C" uint32_t func_0028C950(uint8_t value);
 extern "C" void func_00310440(GameLeafRecord310440* record, int32_t value,
                                void* pointer);
 extern "C" void* func_00125CB0(uint32_t size);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                                sceVu0FVECTOR vector);
+#endif
 extern "C" void func_00310410(GameLeafRecord310440* record);
 extern "C" void func_0013F5A0(uint32_t resource);
 extern "C" void func_0013F570(uint32_t resource);

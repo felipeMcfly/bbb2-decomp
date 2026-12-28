@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_integer_types.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
@@ -6,7 +7,9 @@ extern "C" void func_00291940(float, uint32_t, void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, uint32_t, uint32_t, uint32_t, void*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_0027C990(void*, void*, void*, uint32_t);
 extern "C" void func_0027C980(void*, const void*, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, const void*, uint32_t, uint32_t);

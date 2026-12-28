@@ -1,8 +1,13 @@
 #include "pc_runtime_memory.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
+#ifndef _WIN64
 extern "C" int32_t func_0012E880(void);
+#endif
+#ifndef _WIN64
 extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" uint32_t func_0012E8E0(void);
 
 extern "C" BLEACH_EE_GLOBAL(volatile uint8_t, 00340768);

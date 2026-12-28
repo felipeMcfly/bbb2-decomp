@@ -20,7 +20,7 @@ extern "C" int32_t func_0029B740(GameTaskObject* task)
 {
     sceVu0FMATRIX temporary;
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(task);
-    GameTaskOwnerState* const owner = task->owner_294;
+    GameTaskOwnerState* const owner = task->owner();
     uint8_t* const ownerBytes = reinterpret_cast<uint8_t*>(owner);
     int32_t state = task->state_27E;
     int32_t result;

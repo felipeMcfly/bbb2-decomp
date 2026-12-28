@@ -1,15 +1,15 @@
 #include "ee_leaf_types.hpp"
 
-extern "C" void* func_002CB350(void);
+extern "C" void* func_002CB350(uint32_t key);
 
-extern "C" void func_002456E0(void)
+extern "C" void func_002456E0(uint32_t key)
 {
     GameContextState* state = global_00340928;
     if (state == 0 || state->unknown_204_263[0x40] >= 8)
         return;
 
     uint8_t* bytes = reinterpret_cast<uint8_t*>(state);
-    void* record = func_002CB350();
+    void* record = func_002CB350(key);
     if (record == 0)
         return;
 

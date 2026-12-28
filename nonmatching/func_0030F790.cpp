@@ -1,10 +1,13 @@
 #include "game_leaf_wave_slice.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" GameLeafPoseSource30F790* func_00149BE0(
     GameLeafPoseLookup30F790* lookup);
 extern "C" uint32_t func_00125D40(uint32_t byte_count);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* output,
                                float x, float y, float z);
+#endif
 extern "C" void func_00123EF0(sceVu0FVECTOR* output,
                               const sceVu0FVECTOR* input,
                               const sceVu0FMATRIX* transform);

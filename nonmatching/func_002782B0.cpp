@@ -1,4 +1,5 @@
 #include "ee_math.hpp"
+#include "pc_native_primitives.hpp"
 // Provisional C++98 reconstruction from the exported instruction listing.
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
@@ -27,7 +28,9 @@ extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124260(...);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" uint64_t func_0024B790(...);
 extern "C" float func_002599A0(uint64_t, int32_t);
 extern "C" uint32_t func_0025B6C0(...);

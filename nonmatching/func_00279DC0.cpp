@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x00279DC0-0x0027A0F3; boundary is provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 #include "game_leaf_state_27xx.hpp"
 
@@ -14,7 +15,9 @@ extern "C" uint32_t func_002CB350(uint32_t);
 extern "C" uint32_t func_00292A00(GameLeafActorTaskWave*, uint32_t, int32_t,
                                     uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_00278670(uint32_t, uint32_t, GameLeafActorTaskWave*, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" void func_0025C150(GameLeafActorTaskWave*, sceVu0FVECTOR, uint32_t,
                                 uint32_t, uint32_t);
 extern "C" void func_002903B0(uint16_t, int32_t);

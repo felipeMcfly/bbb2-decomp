@@ -23,7 +23,7 @@ extern "C" uint32_t func_002808A0(GameTaskObject* object)
     }
 
     const int32_t ready = func_0025EE20(object);
-    if (object->owner_294->state_A7 != 1)
+    if (object->owner()->state_A7 != 1)
     {
         if (ready == 0)
             return 0;

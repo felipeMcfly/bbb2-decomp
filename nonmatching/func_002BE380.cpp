@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 struct GameLeafObject2BE380 {
@@ -7,7 +8,10 @@ struct GameLeafObject2BE380 {
     uint32_t value_7C; uint16_t counter_80; uint8_t unk82[0x0E]; uint8_t render_90[0x80];
 };
 extern "C" void func_001241C8(void*); extern "C" void func_00124C38(void*, const void*);
-extern "C" void func_00124C48(float,float,float,void*); extern "C" int32_t func_001319B0();
+#ifndef _WIN64
+extern "C" void func_00124C48(float,float,float,void*);
+#endif
+ extern "C" int32_t func_001319B0();
 extern "C" float func_00131960(); extern "C" void func_00291940(float,int32_t,void*,int32_t,int32_t);
 extern "C" uint32_t func_0016F170(uint16_t,int32_t); extern "C" void func_0027E7E0(uint32_t,uint32_t,int32_t,void*,int32_t,int32_t);
 extern "C" void func_0027C990(void*,void*,void*,int32_t); extern "C" void func_0027C8B0(void*,uint32_t,const void*,int32_t,int32_t);

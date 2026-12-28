@@ -3,6 +3,9 @@
 #if !defined(__MWERKS__) && !defined(__mips__)
 
 #include "pc_tasks.hpp"
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+#include "pc_recomp_fallback.hpp"
+#endif
 
 #include <algorithm>
 #include <cstddef>
@@ -26,6 +29,15 @@ static_assert(offsetof(TaskRecord, child_status) == 0x2C);
 constexpr EeAddress payload_offset = 0x40;
 
 EeTaskBindings bindings{};
+EeTaskDispatchFailure failure{};
+
+bool dispatch_failed(const char* phase, EeAddress task, int state = -1,
+                     EeAddress callback = 0, EeAddress child = 0, int child_state = -1,
+                     std::optional<int32_t> callback_result = std::nullopt) noexcept
+{
+    failure = {phase, task, child, callback, state, child_state, callback_result};
+    return false;
+}
 
 template <typename Callback>
 Callback resolve(std::span<const EeTaskBinding<Callback>> table, EeAddress address) noexcept
@@ -37,11 +49,10 @@ Callback resolve(std::span<const EeTaskBinding<Callback>> table, EeAddress addre
     return entry != table.end() && entry->address == address ? entry->callback : nullptr;
 }
 
-bool missing(const char* kind, EeAddress address) noexcept
+void missing(const char* kind, EeAddress address) noexcept
 {
     std::fprintf(stderr, "Missing native EE task %s at 0x%08X.\n", kind,
                  static_cast<unsigned>(address));
-    return false;
 }
 
 template <typename T>
@@ -58,44 +69,96 @@ struct ChildLink {
     uint16_t priority, auxiliary;
 };
 
+struct ChildCleanup {
+    EeAddress next, callback, argument;
+};
+
 static_assert(offsetof(ChildLink, auxiliary) == 0x12);
 constexpr EeAddress child_payload_offset = 0x50;
 
-bool service_children(TaskRecord& task) noexcept
+std::optional<int32_t> run_ee_callback(const char* kind, EeAddress address, EeAddress payload) noexcept
+{
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+    if (fallback::find_lifted(address) || fallback::bleach_pc_resolve_ee_bridge(address)) {
+        int32_t result;
+        if (fallback::run_entry(address, payload, result)) return result;
+        return std::nullopt;
+    }
+#endif
+    missing(kind, address);
+    return std::nullopt;
+}
+
+std::optional<int32_t> run_child_callback(const char* kind, EeAddress address, EeAddress payload) noexcept
+{
+    if (const auto callback = resolve(bindings.child_steps, address)) {
+        const auto result = callback(payload);
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+        if (fallback::take_child_failure()) return std::nullopt;
+#endif
+        return result;
+    }
+    return run_ee_callback(kind, address, payload);
+}
+
+std::optional<EeAddress> unlink_child(TaskRecord& task, EeAddress address) noexcept
+{
+    const auto* link = task_data<ChildLink>(address);
+    if (!link) return std::nullopt;
+
+    auto* before = task_data<ChildLink>(link->previous);
+    auto* following = task_data<ChildLink>(link->next);
+    if ((link->previous ? !before || before->next != address : task.children != address) ||
+        (link->next && (!following || following->previous != address))) {
+        return std::nullopt;
+    }
+    if (before) before->next = link->next;
+    else task.children = link->next;
+    if (following) following->previous = link->previous;
+    return link->next;
+}
+
+bool service_children(EeAddress parent, TaskRecord& task) noexcept
 {
     if (bindings.service_children) {
         bindings.service_children();
         return true;
     }
 
-    // Dispatch the unlinked boot children using their EE callback slots.
+    // Dispatch children using the EE callback slots in each list entry.
     auto& current = *ee_data_pointer<EeAddress>(0x00340828);
-    for (EeAddress address = task.children, previous = 0; address;) {
+    for (EeAddress address = task.children; address;) {
         auto* link = task_data<ChildLink>(address);
-        if (!link || link->previous != previous ||
-            !task_data<uint32_t>(link->task) || link->task >= ram_end - child_payload_offset) {
-            return false;
+        if (!link || !task_data<uint32_t>(link->task) || link->task >= ram_end - child_payload_offset) {
+            return dispatch_failed("validate child link", parent, task.state, 0,
+                                   link ? link->task : 0);
+        }
+        const auto* predecessor = task_data<ChildLink>(link->previous);
+        if (link->previous ? !predecessor || predecessor->next != address : task.children != address) {
+            return dispatch_failed("validate child backlink", parent, task.state, link->step, link->task);
         }
         auto* child = ee_data_pointer<std::byte>(link->task);
-        const auto next = link->next;
+        auto next = link->next;
         const auto payload = link->task + child_payload_offset;
+        std::optional<int32_t> completion_result;
         auto& state = *reinterpret_cast<uint8_t*>(child + 0x1C);
         auto& flags = *reinterpret_cast<uint8_t*>(child + 0x1D);
         const auto mask = *ee_data_pointer<uint32_t>(link->task + 0x18);
-        if (state > 3 || (flags & 2) || link->auxiliary) {
-            return missing("child dispatcher", 0x0013F6A0);
+        if (state > 3) {
+            return dispatch_failed("validate child state", parent, task.state, link->step, link->task, state);
         }
-        if (state <= 1 && !(mask & task.child_status[0])) {
+        if (state == 0) state = 1;
+        if (state == 1 && !(flags & 2u) && !(mask & task.child_status[0])) {
             current = address;
             for (;;) {
-                const auto step = resolve(bindings.child_steps, link->step);
-                if (!step) {
-                    current = 0;
-                    return missing("child step callback", link->step);
-                }
-                state = 1;
                 flags |= 4;
-                if (!step(payload) || state != 1) {
+                const auto callback = link->step;
+                const auto result = run_child_callback("child step callback", callback, payload);
+                if (!result) {
+                    current = 0;
+                    return dispatch_failed("child step", parent, task.state, callback, link->task, state);
+                }
+                if (!*result || state != 1) {
                     break;
                 }
             }
@@ -103,15 +166,13 @@ bool service_children(TaskRecord& task) noexcept
         }
         if (state == 2) {
             if (const auto callback = *ee_data_pointer<EeAddress>(link->task)) {
-                const auto cleanup = resolve(bindings.child_steps, callback);
-                if (!cleanup) {
-                    return missing("child completion callback", callback);
-                }
                 current = address;
-                const auto waiting = cleanup(payload);
+                completion_result = run_child_callback("child completion callback", callback, payload);
                 current = 0;
-                if (waiting) {
-                    previous = address;
+                if (!completion_result) {
+                    return dispatch_failed("child completion", parent, task.state, callback, link->task, state);
+                }
+                if (*completion_result) {
                     address = next;
                     continue;
                 }
@@ -119,27 +180,65 @@ bool service_children(TaskRecord& task) noexcept
             state = 3;
         }
         if (state == 3) {
-            if (*ee_data_pointer<uint16_t>(link->task + 0x10) ||
-                *ee_data_pointer<EeAddress>(link->task + 0x0C) ||
-                *ee_data_pointer<EeAddress>(link->task + 0x14) ||
-                *ee_data_pointer<EeAddress>(link->task + 0x3C) || !bindings.release) {
-                return missing("child cleanup", 0x0013F6A0);
+            const auto child_address = link->task;
+            if (*ee_data_pointer<uint16_t>(child_address + 0x10)) {
+                address = next;
+                continue;
             }
-            auto* following = task_data<ChildLink>(next);
-            if (next && (!following || following->previous != address)) {
-                return false;
+            if (!bindings.release) {
+                return dispatch_failed("release child", parent, task.state, 0x00125F20,
+                                       child_address, state, completion_result);
             }
-            if (previous) {
-                task_data<ChildLink>(previous)->next = next;
-            } else {
-                task.children = next;
+
+            current = address;
+            if (const auto callback = *ee_data_pointer<EeAddress>(child_address + 4)) {
+                if (!run_child_callback("child teardown callback", callback, payload)) {
+                    current = 0;
+                    return dispatch_failed("child teardown", parent, task.state, callback, child_address, state);
+                }
             }
-            if (following) {
-                following->previous = previous;
+            auto& cleanup = *ee_data_pointer<EeAddress>(child_address + 0x14);
+            while (cleanup) {
+                const auto* entry = task_data<ChildCleanup>(cleanup);
+                if (!entry || !entry->callback || cleanup == entry->next) {
+                    current = 0;
+                    return dispatch_failed("validate child cleanup", parent, task.state, 0, child_address, state);
+                }
+                const auto callback = entry->callback;
+                const auto argument = entry->argument;
+                cleanup = entry->next;
+                if (!run_child_callback("child cleanup callback", callback, argument)) {
+                    current = 0;
+                    return dispatch_failed("child cleanup callback", parent, task.state, callback, child_address, state);
+                }
             }
-            bindings.release(task.arenas[flags & 1], link->task);
-        } else {
-            previous = address;
+            current = 0;
+
+            if (const auto owner = *ee_data_pointer<EeAddress>(child_address + 0x0C)) {
+                auto* references = task_data<uint16_t>(owner + 0x10);
+                if (!references || !*references) {
+                    return dispatch_failed("validate child owner", parent, task.state, 0, child_address, state);
+                }
+                --*references;
+            }
+
+            // The child can be linked twice through the records at +0x20 and
+            // +0x34. Keep the original successor unless it is also removed.
+            const auto sibling_address = address == child_address + 0x20
+                ? child_address + 0x34 : child_address + 0x20;
+            const auto* sibling = task_data<ChildLink>(sibling_address);
+            if (sibling && sibling->step && sibling->task == child_address) {
+                const auto following = unlink_child(task, sibling_address);
+                if (!following) {
+                    return dispatch_failed("unlink secondary child", parent, task.state, 0, child_address, state);
+                }
+                if (next == sibling_address) next = *following;
+            }
+            if (!unlink_child(task, address)) {
+                return dispatch_failed("unlink child", parent, task.state, 0, child_address, state,
+                                       completion_result);
+            }
+            bindings.release(task.arenas[flags & 1], child_address);
         }
         address = next;
     }
@@ -149,17 +248,20 @@ bool service_children(TaskRecord& task) noexcept
     for (EeAddress address = task.children; address;) {
         const auto* link = task_data<ChildLink>(address);
         if (!link || !task_data<uint32_t>(link->task) || link->task >= ram_end - child_payload_offset) {
-            return false;
+            return dispatch_failed("validate child frame link", parent, task.state, 0,
+                                   link ? link->task : 0);
         }
         if (!link->auxiliary && *ee_data_pointer<uint8_t>(link->task + 0x1C) == 1 &&
             !(*ee_data_pointer<uint32_t>(link->task + 0x18) & task.child_status[1])) {
             const auto frame_step = *ee_data_pointer<EeAddress>(link->task + 0x08);
             if (frame_step) {
-                const auto step = resolve(bindings.child_steps, frame_step);
-                if (!step) return missing("child frame callback", frame_step);
                 current = address;
-                step(link->task + child_payload_offset);
+                const auto result = run_child_callback("child frame callback", frame_step,
+                                                       link->task + child_payload_offset);
                 current = 0;
+                if (!result) {
+                    return dispatch_failed("child frame", parent, task.state, frame_step, link->task, 1);
+                }
             }
         }
         address = link->next;
@@ -167,17 +269,15 @@ bool service_children(TaskRecord& task) noexcept
     return true;
 }
 
-bool stop_children(TaskRecord& task) noexcept
+bool stop_children(EeAddress parent, TaskRecord& task) noexcept
 {
-    if (!bindings.service_children) {
-        return missing("child dispatcher", 0x0013F6A0);
-    }
     task.child_status[0] = task.child_status[1] = 0;
     for (EeAddress address = task.children, previous = 0; address;) {
         auto* link = task_data<ChildLink>(address);
         if (!link || link->previous != previous ||
             link->task < image_start || link->task >= ram_end - 0x1C) {
-            return false;
+            return dispatch_failed("validate child stop link", parent, task.state, 0,
+                                   link ? link->task : 0);
         }
         auto& state = *task_data<uint8_t>(link->task + 0x1C);
         if (state < 2) {
@@ -186,8 +286,7 @@ bool stop_children(TaskRecord& task) noexcept
         previous = address;
         address = link->next;
     }
-    bindings.service_children();
-    return true;
+    return service_children(parent, task);
 }
 
 } // namespace
@@ -195,6 +294,11 @@ bool stop_children(TaskRecord& task) noexcept
 void bind_ee_tasks(EeTaskBindings table) noexcept
 {
     bindings = table;
+}
+
+EeTaskDispatchFailure ee_task_dispatch_failure() noexcept
+{
+    return failure;
 }
 
 std::optional<bool> ee_task_has_children_with_tag(uint16_t tag) noexcept
@@ -226,12 +330,13 @@ extern "C" bool func_0013EF50() noexcept
     const auto heap = *ee_data_pointer<EeAddress>(0x0034081C);
     auto* arena_bytes = ee_data_pointer<uint32_t[2]>(0x0034082C);
     current = 0;
+    failure = {};
     (*arena_bytes)[0] = (*arena_bytes)[1] = 0;
 
     for (EeAddress address = head, previous = 0; address;) {
         auto* task = task_data<TaskRecord>(address);
         if (!task || address >= ram_end - payload_offset || task->previous != previous) {
-            return false;
+            return dispatch_failed("validate task list", address, task ? task->state : -1);
         }
         if (task->state == 0) {
             task->state = 1;
@@ -244,27 +349,33 @@ extern "C" bool func_0013EF50() noexcept
         current = address;
         auto* record = task_data<TaskRecord>(address);
         if (!record || address >= ram_end - payload_offset) {
-            return false;
+            return dispatch_failed("validate task", address, record ? record->state : -1);
         }
         auto& task = *record;
         address = task.next;
         const EeAddress payload = current + payload_offset;
 
         if (task.state == 3) {
-            auto cleanup = resolve(bindings.cleanups, task.cleanup);
-            if (task.cleanup && !cleanup) {
-                cleanup = bleach_pc_resolve_native(task.cleanup);
+            const auto cleanup_address = task.cleanup;
+            auto cleanup = resolve(bindings.cleanups, cleanup_address);
+            if (cleanup_address && !cleanup) {
+                cleanup = bleach_pc_resolve_native(cleanup_address);
             }
-            if (task.cleanup && !cleanup) {
-                return missing("cleanup callback", task.cleanup);
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+            const bool lifted_cleanup = cleanup_address && !cleanup && fallback::find_lifted(cleanup_address);
+#else
+            const bool lifted_cleanup = false;
+#endif
+            if (cleanup_address && !cleanup && !lifted_cleanup) {
+                return dispatch_failed("resolve task cleanup", current, task.state, cleanup_address);
             }
             if (!bindings.release) {
-                return missing("allocator release", 0x00125F20);
+                return dispatch_failed("release task", current, task.state, 0x00125F20);
             }
             auto* previous = task_data<TaskRecord>(task.previous);
             auto* next = task_data<TaskRecord>(task.next);
             if ((task.previous && !previous) || (task.next && !next)) {
-                return false;
+                return dispatch_failed("unlink task", current, task.state);
             }
             if (previous) {
                 previous->next = task.next;
@@ -278,25 +389,31 @@ extern "C" bool func_0013EF50() noexcept
             if (cleanup) {
                 cleanup();
             }
+#ifdef BLEACH_HAS_RECOMP_FALLBACK
+            if (lifted_cleanup) {
+                int32_t result;
+                if (!fallback::run_entry(cleanup_address, 0, result)) {
+                    return dispatch_failed("task cleanup", current, 3, cleanup_address);
+                }
+            }
+#endif
             continue;
         }
 
         if (task.state == 1) {
             do {
-                const auto step = resolve(bindings.steps, task.step);
-                if (!step) {
-                    return missing("step callback", task.step);
-                }
-                const auto result = step(payload);
+                const auto callback = task.step;
+                const auto step = resolve(bindings.steps, callback);
+                const auto result = step ? step(payload) : run_ee_callback("step callback", callback, payload);
                 if (!result) {
-                    return false;
+                    return dispatch_failed("task step", current, task.state, callback);
                 }
                 if (!*result) {
                     break;
                 }
             } while (task.state == 1);
             if (task.state == 1 && task.children) {
-                if (!service_children(task)) {
+                if (!service_children(current, task)) {
                     return false;
                 }
             }
@@ -304,7 +421,7 @@ extern "C" bool func_0013EF50() noexcept
                 for (unsigned i = 0; i < 2; ++i) {
                     if (task.arenas[i]) {
                         if (!bindings.available) {
-                            return missing("allocator query", 0x00125E70);
+                            return dispatch_failed("query task arena", current, task.state, 0x00125E70);
                         }
                         (*arena_bytes)[i] = bindings.available(task.arenas[i]);
                     }
@@ -315,7 +432,7 @@ extern "C" bool func_0013EF50() noexcept
         if (task.state != 2) {
             continue;
         }
-        if (task.children && !stop_children(task)) {
+        if (task.children && !stop_children(current, task)) {
             return false;
         }
         if (task.children) {
@@ -323,12 +440,9 @@ extern "C" bool func_0013EF50() noexcept
         }
         if (task.poll) {
             const auto poll = resolve(bindings.steps, task.poll);
-            if (!poll) {
-                return missing("poll callback", task.poll);
-            }
-            const auto result = poll(payload);
+            const auto result = poll ? poll(payload) : run_ee_callback("poll callback", task.poll, payload);
             if (!result) {
-                return false;
+                return dispatch_failed("task poll", current, task.state, task.poll);
             }
             if (*result) {
                 continue;
@@ -337,7 +451,7 @@ extern "C" bool func_0013EF50() noexcept
         for (auto& arena : task.arenas) {
             if (arena) {
                 if (!bindings.release) {
-                    return missing("allocator release", 0x00125F20);
+                    return dispatch_failed("release task arena", current, task.state, 0x00125F20);
                 }
                 bindings.release(heap, arena);
                 arena = 0;

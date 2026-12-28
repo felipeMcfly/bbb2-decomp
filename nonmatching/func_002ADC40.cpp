@@ -1,10 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_layouts_2a.hpp"
 
 extern "C" uint32_t* func_0013F470();
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" float func_0030C0D0(void*);
 extern "C" void func_00123408(float, sceVu0FVECTOR);
 extern "C" void func_00124C38(sceVu0FVECTOR, sceVu0FVECTOR);

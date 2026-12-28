@@ -1,6 +1,9 @@
 #include "game_effect_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* out, float x, float y, float z);
+#endif
 extern "C" void func_00124260(sceVu0FVECTOR* out);
 extern "C" void func_001241C8(sceVu0FMATRIX* out);
 

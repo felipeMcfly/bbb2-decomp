@@ -1,11 +1,14 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_0027C1A0(uint32_t*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" int32_t func_00122990(uint16_t);
 extern "C" int32_t func_001227D0(uint16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00124C38(void*, const sceVu0FVECTOR*);
 extern "C" int32_t func_001319B0();
 extern "C" int32_t func_00131960();

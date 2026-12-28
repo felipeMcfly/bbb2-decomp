@@ -1,7 +1,10 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_002600F0(GameTaskObject*, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR*, float, float, float);
+#endif
 extern "C" float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123FF0(float, sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
@@ -30,7 +33,7 @@ extern "C" int32_t func_002632B0(GameTaskObject* task)
         ++task->state_27E;
     }
     if (func_00276BD0(task) != 0) return func_002600F0(task, 0x13);
-    if (reinterpret_cast<uint8_t*>(task->owner_294)[0xA5] == 0) { func_0025EE20(task); task->value_A4C = 0; }
+    if (reinterpret_cast<uint8_t*>(task->owner())[0xA5] == 0) { func_0025EE20(task); task->value_A4C = 0; }
     else task->value_A4C = 0;
     uint8_t b = task->flags_48C;
     if ((b & 1) == 0) { if ((b & 0x80) != 0) task->flags_48C = (b & 0xFE) | 1; }

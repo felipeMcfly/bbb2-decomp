@@ -1,6 +1,9 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(void* object, float x, float y, float z);
+#endif
 
 extern "C" void func_002A5370(const uint8_t* table, void* object, int16_t index)
 {

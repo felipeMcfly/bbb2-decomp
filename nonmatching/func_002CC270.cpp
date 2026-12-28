@@ -1,9 +1,12 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_object_2c.hpp"
 
 extern "C" GameLeafOwner2CC040* func_0024C610();
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, uint32_t value,
                                uint32_t size);
+#endif
 
 extern "C" void func_002CC270(uint32_t key)
 {

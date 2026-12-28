@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafPaletteOutput30EAC0
 {
@@ -27,9 +28,11 @@ struct GameLeafPaletteEntry30EAC0
 };
 
 extern "C" GameLeafPaletteRecord30EAC0* func_00149BE0(const void* asset);
-extern "C" void* func_00145960(void);
+extern "C" void* func_00145960(uint32_t resource);
 extern "C" uint32_t func_00149D00(const void* asset, uint32_t zero, uint16_t key);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* destination);
+#endif
 extern "C" void func_001240D0(sceVu0FVECTOR* destination,
                                 const sceVu0FVECTOR* source,
                                 const sceVu0FVECTOR* transform);
@@ -68,7 +71,7 @@ extern "C" uint16_t func_0030EAC0(GameLeafPaletteOutput30EAC0* output,
         const uint32_t fallback = *reinterpret_cast<const uint32_t*>(
             static_cast<const uint8_t*>(asset) + 4);
         if (fallback != 0) {
-            palette = func_00145960();
+            palette = func_00145960(fallback);
             if (palette == 0)
                 source = reinterpret_cast<const sceVu0FVECTOR*>(
                     static_cast<uintptr_t>(fallback) + 0x10);

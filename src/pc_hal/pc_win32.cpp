@@ -4,15 +4,22 @@
 #ifndef UNICODE
 #define UNICODE
 #endif
+#define NOMINMAX
 #include <windows.h>
 #include <GL/gl.h>
 
 #include "pc_win32.hpp"
 #include "pc_hal_stubs.hpp"
+#include "pc_vif1.hpp"
+#include "pc_runtime_memory.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstdio>
+#include <cstring>
 #include <utility>
+#include <vector>
 
 namespace pc_hal {
 namespace detail {
@@ -23,6 +30,263 @@ void close_gs() noexcept;
 
 } // namespace detail
 namespace {
+
+using Bytes = std::span<const std::byte>;
+using detail::GifPath;
+using detail::GifSink;
+using detail::Vu1;
+
+template <typename T>
+T read_word(Bytes bytes, std::size_t offset = 0)
+{
+    T value;
+    std::memcpy(&value, bytes.data() + offset, sizeof(value));
+    return value;
+}
+
+class Vif1 {
+public:
+    bool feed(Bytes bytes, GifSink gif, void* context)
+    {
+        while (!bytes.empty()) {
+            if (pending_ != 0) {
+                const auto take = std::min(bytes.size(), pending_ - filled_);
+                std::memcpy(payload_.data() + filled_, bytes.data(), take);
+                bytes = bytes.subspan(take);
+                filled_ += take;
+                if (filled_ != pending_) continue;
+                const auto payload = Bytes{payload_}.first(filled_);
+                filled_ = pending_ = 0;
+                if (!consume(payload, gif, context)) return false;
+                continue;
+            }
+            if (bytes.size() < 4) return false;
+            const auto code = read_word<std::uint32_t>(bytes);
+            bytes = bytes.subspan(4);
+            op_ = (code >> 24) & 0x7f;
+            imm_ = code & 0xffff;
+            const auto count = (code >> 16) & 255;
+            count_ = count ? count : 256;
+            switch (op_) {
+            case 0x01: // STCYCL
+                cycle_ = imm_ & 255;
+                write_ = imm_ >> 8;
+                if (!cycle_) cycle_ = 256;
+                if (!write_) write_ = 256;
+                break;
+            case 0x02: // OFFSET resets double buffering.
+                offset_ = imm_ & Vu1::data_mask;
+                top_ = base_;
+                double_buffer_ = false;
+                break;
+            case 0x03: base_ = imm_ & Vu1::data_mask; break;
+            case 0x04: itop_ = imm_ & Vu1::data_mask; break;
+            case 0x05: mode_ = imm_ & 3; break;
+            case 0x14: case 0x15: case 0x17: { // MSCAL, MSCALF, MSCNT
+                const auto top = top_;
+                double_buffer_ = !double_buffer_;
+                top_ = (base_ + (double_buffer_ ? offset_ : 0)) & Vu1::data_mask;
+                const auto entry = op_ == 0x17 ? vu_.next_pc() : imm_;
+                if (!vu_.run(entry, top, itop_, gif, context)) return false;
+                break;
+            }
+            case 0x20: pending_ = 4; break; // STMASK
+            case 0x30: case 0x31: pending_ = 16; break; // STROW, STCOL
+            case 0x4a: pending_ = count_ * 8; break; // MPG
+            case 0x50: case 0x51: // DIRECT, DIRECTHL
+                direct_ = imm_ ? imm_ : 65536;
+                pending_ = 16;
+                break;
+            default:
+                // Flushes are synchronous here. Other no-payload words have
+                // no effect on these two GIF paths.
+                if (op_ >= 0x60) {
+                    const auto input = write_ > cycle_
+                        ? count_ / write_ * cycle_ + std::min(count_ % write_, cycle_) : count_;
+                    const auto format = op_ & 3;
+                    const auto lanes = ((op_ >> 2) & 3) + 1;
+                    if (format == 3 && lanes != 4) return false;
+                    const auto width = format == 3 ? 16 : lanes * (32 >> format);
+                    pending_ = ((input * width + 31) / 32) * 4;
+                }
+                break;
+            }
+        }
+        return true;
+    }
+
+    bool complete() const noexcept { return pending_ == 0; }
+
+private:
+    bool consume(Bytes payload, GifSink gif, void* context)
+    {
+        switch (op_) {
+        case 0x20: mask_ = read_word<std::uint32_t>(payload); break;
+        case 0x30: row_ = read_word<Vu1::Quad>(payload); break;
+        case 0x31: col_ = read_word<Vu1::Quad>(payload); break;
+        case 0x4a:
+            for (unsigned i = 0; i < count_; ++i) vu_.upload(imm_ + i, read_word<std::uint64_t>(payload, i * 8));
+            break;
+        case 0x50: case 0x51:
+            if (--direct_) pending_ = 16;
+            return gif(payload, op_ == 0x51 ? GifPath::vif1_high : GifPath::vif1, context);
+        default: unpack(payload); break;
+        }
+        return true;
+    }
+
+    void unpack(Bytes payload)
+    {
+        const auto format = op_ & 3;
+        const auto lanes = ((op_ >> 2) & 3) + 1;
+        const bool use_mask = (op_ & 16) != 0;
+        const bool unsigned_data = (imm_ & 0x4000) != 0;
+        unsigned address = (imm_ & Vu1::data_mask) + ((imm_ & 0x8000) ? top_ : 0);
+        const unsigned lane_bytes = format == 3 ? 2 : 4u >> format;
+        std::size_t cursor = 0;
+        const auto read_lane = [&](std::size_t at) -> std::uint32_t {
+            if (at + lane_bytes > payload.size()) return 0;
+            if (lane_bytes == 4) return read_word<std::uint32_t>(payload, at);
+            if (lane_bytes == 2) {
+                const auto value = read_word<std::uint16_t>(payload, at);
+                return unsigned_data ? value : static_cast<std::uint32_t>(std::int16_t(value));
+            }
+            const auto value = read_word<std::uint8_t>(payload, at);
+            return unsigned_data ? value : static_cast<std::uint32_t>(std::int8_t(value));
+        };
+        for (unsigned i = 0; i < count_; ++i, ++address) {
+            const unsigned cycle_index = i % write_;
+            const auto mask_row = std::min(cycle_index, 3u);
+            const bool fill = cycle_index >= cycle_;
+            Vu1::Quad value = row_;
+            if (!fill) {
+                if (format == 3) { // V4-5: expand 5:5:5:1.
+                    const auto packed = read_word<std::uint16_t>(payload, cursor);
+                    value = {(packed & 31u) << 3, ((packed >> 5) & 31u) << 3,
+                             ((packed >> 10) & 31u) << 3, (packed & 0x8000u) >> 8};
+                    cursor += 2;
+                } else {
+                    for (unsigned lane = 0; lane < 4; ++lane) {
+                        const unsigned source = lanes == 3 ? lane : lane % lanes;
+                        value[lane] = read_lane(cursor + source * lane_bytes);
+                    }
+                    cursor += lanes * lane_bytes;
+                }
+            }
+            auto& dest = vu_.data(address);
+            for (unsigned lane = 0; lane < 4; ++lane) {
+                unsigned select = use_mask ? (mask_ >> (8 * mask_row + 2 * lane)) & 3 : 0;
+                switch (select) {
+                case 0:
+                    if (!fill && format != 3) {
+                        if (mode_ == 1 || mode_ == 2) value[lane] += row_[lane];
+                        if (mode_ >= 2) row_[lane] = value[lane];
+                    }
+                    dest[lane] = value[lane];
+                    break;
+                case 1: dest[lane] = row_[lane]; break;
+                case 2: dest[lane] = col_[mask_row]; break;
+                case 3: break; // Protect the existing lane.
+                }
+            }
+            if (cycle_index + 1 == write_ && cycle_ > write_) address += cycle_ - write_;
+        }
+    }
+
+    Vu1 vu_{};
+    Vu1::Quad row_{}, col_{};
+    std::uint32_t mask_{};
+    unsigned cycle_ = 1, write_ = 1, base_ = 0, offset_ = 0, top_ = 0, itop_ = 0, mode_ = 0;
+    bool double_buffer_ = false;
+    unsigned op_{}, imm_{}, count_{}, direct_{};
+    std::size_t pending_{}, filled_{};
+    std::array<std::byte, 4096> payload_{};
+};
+
+Vif1 vif1;
+
+enum DmaTag { refe, cnt, next, ref, refs, call, ret, end };
+
+struct QueuedGif {
+    std::array<std::byte, 16> qword;
+    GifPath path;
+};
+
+std::vector<QueuedGif> vif1_output;
+std::array<std::uint32_t, 6> vif1_registers{};
+
+constexpr std::uint32_t dma_source_address(std::uint32_t value) noexcept
+{
+    return value & 0x80000000u
+        ? bleach::pc::scratchpad_start + (value & (bleach::pc::scratchpad_size - 1))
+        : value;
+}
+
+Bytes read_vif1_source(std::uint32_t address, std::size_t size, const void*) noexcept
+{
+    if (!bleach::pc::is_ee_ram_range(address, size)) return {};
+    return bleach::pc::map_bytes(address, size);
+}
+
+bool walk_vif1_chain(std::uint32_t address, std::uint32_t limit, DmaReader read,
+                     const void* memory, GifSink gif, void* context, bool tag_transfer = true)
+{
+    std::array<std::uint32_t, 2> returns{};
+    unsigned depth = 0;
+    std::size_t budget = 32 * 1024 * 1024;
+    const auto begin = address;
+    const auto fetch = [&](std::uint32_t at, std::size_t size) -> Bytes {
+        if ((at & 15) || size > budget ||
+            (at >= begin && at <= limit && size > limit - at)) {
+            return {};
+        }
+        budget -= size;
+        return read(at, size, memory);
+    };
+    for (unsigned tags = 0; tags < 65536; ++tags) {
+        const auto header = fetch(address, 16);
+        if (header.size() != 16) {
+            std::fprintf(stderr, "VIF1 DMA could not read tag at %08X.\n", address);
+            return false;
+        }
+        const auto word = read_word<std::uint64_t>(header);
+        const auto tag = (word >> 28) & 7;
+        const auto target = dma_source_address(static_cast<std::uint32_t>(word >> 32));
+        const auto size = (word & 0xffff) * 16u;
+        const auto data = address + 16;
+        const bool external = tag == ref || tag == refs || tag == refe;
+        const auto after = external ? data : data + static_cast<std::uint32_t>(size);
+        if (word >> 63 || (tag_transfer && !vif1.feed(header.last(8), gif, context))) {
+            std::fprintf(stderr, "VIF1 DMA tag data failed at %08X (tag %u, source %08X).\n",
+                         address, static_cast<unsigned>(tag), target);
+            return false;
+        }
+        if (size) {
+            const auto source = external ? target : data;
+            const auto payload = fetch(source, size);
+            if (payload.size() != size || !vif1.feed(payload, gif, context)) {
+                std::fprintf(stderr, "VIF1 DMA payload failed at %08X (tag %08X, size %llu).\n",
+                             source, address, static_cast<unsigned long long>(size));
+                return false;
+            }
+        }
+        switch (tag) {
+        case refe: case end: return true;
+        case cnt: case ref: case refs: address = after; break;
+        case next: address = target; break;
+        case call:
+            if (depth == returns.size()) return false;
+            returns[depth++] = after;
+            address = target;
+            break;
+        case ret:
+            if (!depth) return true;
+            address = returns[--depth];
+            break;
+        }
+    }
+    return false;
+}
 
 constexpr wchar_t window_class_name[] = L"PcHalWindow";
 
@@ -229,6 +493,82 @@ void draw_primitives(VideoPrimitive primitive, std::span<const VideoVertex> vert
 
 } // namespace
 
+std::uint32_t read_vif1_dma(std::uint32_t address) noexcept
+{
+    return is_vif1_dma_register(address) ? vif1_registers[(address >> 4) & 15] : 0;
+}
+
+bool write_vif1_dma(std::uint32_t address, std::uint32_t value) noexcept
+{
+    if (!is_vif1_dma_register(address)) return false;
+    const unsigned reg = (address >> 4) & 15;
+    vif1_registers[reg] = value;
+    constexpr unsigned start = 1 << 8;
+    constexpr unsigned tag_transfer = 1 << 6;
+    if (reg || !(value & start)) return true;
+
+    // Execute the transfer before the EE can reuse its source buffer. The
+    // copied GIF output is drained by the GS on the frame thread.
+    const auto queue = [](Bytes qword, GifPath path, void*) {
+        if (vif1_output.size() == 262144) return false;
+        QueuedGif entry{{}, path};
+        std::memcpy(entry.qword.data(), qword.data(), qword.size());
+        vif1_output.push_back(entry);
+        return true;
+    };
+    const std::size_t previous = vif1_output.size();
+    const unsigned mode = (value >> 2) & 3;
+    bool ok = false;
+    try {
+        if ((value & 1) && mode == 0) {
+            const auto size = (vif1_registers[2] & 0xffffu) * 16u;
+            const auto source = vif1_registers[1] & ~15u;
+            const auto payload = read_vif1_source(dma_source_address(source), size, nullptr);
+            ok = payload.size() == size && vif1.feed(payload, queue, nullptr);
+            if (ok) vif1_registers[1] = source + size;
+        } else if ((value & 1) && mode == 1) {
+            ok = walk_vif1_chain(dma_source_address(vif1_registers[3] & ~15u), 0, read_vif1_source,
+                                 nullptr, queue, nullptr, (value & tag_transfer) != 0);
+        }
+    } catch (...) {
+        ok = false;
+    }
+    vif1_registers[0] &= ~start;
+    if (ok) {
+        vif1_registers[2] = 0;
+    } else {
+        vif1_output.resize(previous);
+        vif1 = {};
+    }
+    return ok;
+}
+
+bool detail::has_pending_vif1_output() noexcept
+{
+    return !vif1_output.empty();
+}
+
+bool detail::drain_vif1_output(GifSink gif, void* context)
+{
+    auto pending = std::exchange(vif1_output, {});
+    for (const auto& entry : pending) {
+        if (!gif(entry.qword, entry.path, context)) return false;
+    }
+    return true;
+}
+
+bool detail::submit_vif1_chain(std::uint32_t begin, std::uint32_t limit, DmaReader read,
+                              const void* memory, GifSink gif, void* context)
+{
+    if (walk_vif1_chain(begin, limit, read, memory, gif, context)) {
+        if (vif1.complete()) return true;
+        std::fputs("VIF1 DMA ended with an incomplete command.\n", stderr);
+    }
+    // A malformed submission cannot leave a partially consumed command active.
+    vif1 = {};
+    return false;
+}
+
 std::uint16_t keyboard_pad_buttons() noexcept
 {
     return keyboard_buttons;
@@ -273,6 +613,9 @@ int run_window(const wchar_t* title, int client_width, int client_height,
                 exit_code = run_message_loop(window, input, on_frame, context);
                 keyboard_buttons = 0;
                 detail::close_gs();
+                vif1 = {};
+                vif1_registers = {};
+                vif1_output.clear();
                 detail::close_audio();
             }
         }

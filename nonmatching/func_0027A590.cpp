@@ -1,5 +1,6 @@
 // Provisional C draft from work/current_wave_slice.tsv; exported extent 0x0027A590-0x0027A92B includes the return delay slot. Boundary remains provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_00277AC0();
@@ -21,8 +22,10 @@ extern "C" void* func_00149BF0(uint32_t* owner, uint32_t index,
                                  uint32_t kind);
 extern "C" void func_0027EF30(uint32_t id, void* resource,
                                uint32_t first, uint32_t second);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                                sceVu0FVECTOR* output);
+#endif
 extern "C" void* func_0030C0D0(const sceVu0FVECTOR* input);
 extern "C" void func_00123408(const void* input, sceVu0FMATRIX output);
 extern "C" void func_00124100(sceVu0FMATRIX output,
@@ -103,7 +106,7 @@ extern "C" int32_t func_0027A590(GameTaskObject* object)
         ++object->state_27E;
     }
     if (object->state_27E == 3) {
-        GameTaskOwnerState* owner = object->owner_294;
+        GameTaskOwnerState* owner = object->owner();
         uint8_t* owner_bytes = reinterpret_cast<uint8_t*>(owner);
         if (owner_bytes[0xA6] != 0) {
             sceVu0FVECTOR position;
@@ -133,7 +136,7 @@ extern "C" int32_t func_0027A590(GameTaskObject* object)
     }
     func_00278990(object);
     if (func_0025EE20(object) == 0) {
-        GameTaskOwnerState* owner = object->owner_294;
+        GameTaskOwnerState* owner = object->owner();
         if (reinterpret_cast<uint8_t*>(owner)[0xA4] == 2 &&
             object->value_A48 != 0)
             func_002600F0(object, object->value_A48 & 0xFFFFu);

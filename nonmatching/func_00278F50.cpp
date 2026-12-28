@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct Func00278F50Object
 {
@@ -15,7 +16,9 @@ struct Func00278F50Object
 extern "C" void* func_002CB350(uint32_t);
 extern "C" void func_0025CFA0(Func00278F50Object*);
 extern "C" void func_00123EF0(float*, const float*, const float*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float*, float, float, float);
+#endif
 extern "C" float func_00124200(const float*, const float*);
 extern "C" float func_00122C80(const float*, const float*);
 extern "C" void func_00123360(sceVu0FMATRIX*, int32_t);

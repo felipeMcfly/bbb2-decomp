@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 struct GameLeafVectorRequest2EC120
@@ -12,7 +13,9 @@ struct GameLeafVectorRequest2EC120
 extern "C" void* func_0012D8D0(int32_t index);
 extern "C" void func_001241C8(sceVu0FMATRIX matrix);
 extern "C" void func_00123788(sceVu0FVECTOR destination, float x, float y, float z);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR destination, float x, float y, float z);
+#endif
 extern "C" void func_00124100(void* destination, void* source, sceVu0FMATRIX matrix);
 
 extern "C" void func_002EC120(void*, void*, const GameLeafVectorRequest2EC120* request)

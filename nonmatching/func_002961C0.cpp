@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" uint32_t func_0013F470();
@@ -6,7 +7,9 @@ extern "C" uint32_t func_0027C1A0(void*);
 extern "C" uint32_t func_0027C130(void*);
 extern "C" uint32_t func_0027C120(void*);
 extern "C" uint32_t func_0030C270(uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" uint32_t func_0012C520();
 extern "C" void func_0027FFA0(uint16_t, void*, void*, uint32_t, uint16_t);
 extern "C" void func_0013F530();

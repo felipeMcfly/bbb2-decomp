@@ -1,10 +1,13 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int func_00149CA0(const void* first, const void* second);
 extern "C" void func_00123238(sceVu0FMATRIX* matrix, int16_t angle);
 extern "C" void func_00123360(sceVu0FMATRIX* matrix, int16_t angle);
 extern "C" void func_00124090(sceVu0FMATRIX* out, const sceVu0FMATRIX* first, const sceVu0FMATRIX* second);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* out);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR* out, const sceVu0FVECTOR* first, const sceVu0FMATRIX* second);
 extern "C" int func_00131920();
 extern "C" int func_001319B0();

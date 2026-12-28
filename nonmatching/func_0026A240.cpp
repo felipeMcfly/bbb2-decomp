@@ -5,7 +5,7 @@ extern "C" uint32_t func_002C67B0();
 
 extern "C" int32_t func_0026A240(GameTaskObject* object, int32_t limit)
 {
-    uint8_t* owner = reinterpret_cast<uint8_t*>(object->owner_294);
+    uint8_t* owner = reinterpret_cast<uint8_t*>(object->owner());
     *reinterpret_cast<int16_t*>(owner + 0x24) = static_cast<int16_t>(object->value_A4C);
     func_0025EE20(object);
     int32_t increment = 1;

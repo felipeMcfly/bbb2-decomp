@@ -1,4 +1,4 @@
-"""Index the EE C-linkage functions whose COFF archive dependencies can link."""
+"""Index linkable native EE functions and lifted blocks by address and ABI."""
 
 import argparse
 from collections import defaultdict, deque
@@ -8,10 +8,34 @@ import subprocess
 
 
 EE_CODE = re.compile(r"func_([0-9a-fA-F]{8})$")
+EE_BRIDGE = re.compile(r"bleach_pc_ee_bridge_([0-9a-fA-F]{8})$")
+EE_LIFTED = re.compile(
+    r"(?:_ZN6bleach2pc8fallback13func_([0-9a-fA-F]{8})ERNS1_5StateEj"
+    r"|\?func_([0-9a-fA-F]{8})@fallback@pc@bleach@@YAIAEAUState@123@I@Z)$"
+)
 EE_GLOBAL = re.compile(r"(bleach_pc_)?global_([0-9a-fA-F]{8})$")
 EE_LEGACY_DATA = re.compile(r"(?:DAT_|PTR_DAT_|PTR_PTR_|s_Infinity_|iRam)([0-9a-fA-F]{8})$")
 EE_LEGACY_CODE = re.compile(r"(?:_Z\d+)?(?:FUN_[0-9a-fA-F]{8}|GetThreadId|WaitSema|SignalSema)\w*$")
 NM_LINE = re.compile(r"^(.+\[[^\]]+\]): (\S+) (\S)(?: |$)")
+NATIVE_OBJECT = re.compile(r"\[(func_[0-9A-Fa-f]{8})\.ee\.cpp\.obj\]$")
+NATIVE_LINKAGE = re.compile(r'extern\s+"C"\s+(?:\{([^{}]*)\}|([^;{}]+;))')
+NATIVE_DECLARATION = re.compile(r'\s*([^;{}()]+?)\b(func_[0-9A-Fa-f]{8})\s*\(([^;{}()]*)\)\s*;')
+SCALAR_TYPES = {
+    "bool", "float", "double", "void",
+    "int8_t", "int16_t", "int32_t", "int64_t",
+    "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+}
+TYPE_ALIASES = {
+    "int": "uint32_t",
+    "int32_t": "uint32_t",
+    "int64_t": "uint64_t",
+    "unsigned": "uint32_t",
+    "unsigned int": "uint32_t",
+    "ee_address_t": "uint32_t",
+    "uintptr_t": "uint64_t",
+    "size_t": "uint64_t",
+}
+ARRAY_PARAMETERS = {"sceVu0FVECTOR", "sceVu0FMATRIX"}
 
 
 def archive_symbols(nm, archive):
@@ -31,7 +55,7 @@ def archive_symbols(nm, archive):
                 required.add(name)
         else:
             defined.add((name, kind))
-    return list(members.values())
+    return members
 
 
 def linkable_members(members, available):
@@ -59,12 +83,97 @@ def linkable_members(members, available):
     return rejected
 
 
-def gas_support(members, available):
+def abi_type(declaration, parameter=False):
+    declaration = " ".join(declaration.replace(" *", "*").split())
+    declaration = declaration.removeprefix("extern ")
+    pointer = re.fullmatch(
+        r"(?:const |volatile )?(?:struct |class )?\w+(?:::\w+)*(?: const| volatile)?\*+"
+        + (r"(?:\s*\w+)?" if parameter else ""),
+        declaration,
+    )
+    if pointer:
+        return "void*"
+    declaration = re.sub(r"^const ", "", declaration)
+    candidates = [declaration]
+    if parameter and " " in declaration:
+        candidates.append(declaration.rsplit(" ", 1)[0])
+    for candidate in candidates:
+        candidate = candidate.removeprefix("std::")
+        candidate = TYPE_ALIASES.get(candidate, candidate)
+        if parameter and candidate in ARRAY_PARAMETERS:
+            return "void*"
+        if candidate in SCALAR_TYPES:
+            return candidate
+    return None
+
+
+def native_lifted_bindings(objects, native_dirs, defined, lifted):
+    sources = {path.stem: path for directory in native_dirs for path in directory.glob("func_*.cpp")}
+    users = defaultdict(list)
+    for name, (_, required) in objects.items():
+        for symbol in required - defined:
+            match = EE_CODE.fullmatch(symbol)
+            if match and int(match[1], 16) in lifted:
+                users[symbol].append(name)
+
+    declarations = {}
+    for name in sorted({name for names in users.values() for name in names}):
+        match = NATIVE_OBJECT.search(name)
+        if not match or match[1] not in sources:
+            continue
+        source = sources[match[1]].read_text(encoding="utf-8-sig", errors="replace")
+        source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.DOTALL)
+        by_symbol = defaultdict(set)
+        for block, single in NATIVE_LINKAGE.findall(source):
+            for result, symbol, parameters in NATIVE_DECLARATION.findall(block or single):
+                result = abi_type(result)
+                parameters = parameters.strip()
+                args = tuple(abi_type(arg, parameter=True) for arg in parameters.split(",")) \
+                    if parameters not in ("void", "") else ()
+                by_symbol[symbol].add((result, args))
+        declarations[name] = by_symbol
+
+    bindings = {}
+    for symbol, names in sorted(users.items()):
+        signatures = [declarations.get(name, {}).get(symbol) for name in names]
+        if not all(signatures):
+            continue
+        agreed = set.union(*signatures)
+        if len(agreed) == 2:
+            # A Win64 void caller discards an otherwise compatible scalar result.
+            for result, parameters in agreed:
+                if result in SCALAR_TYPES - {"void"} and ("void", parameters) in agreed:
+                    agreed = {(result, parameters)}
+                    break
+        if len(agreed) != 1:
+            continue
+        result, parameters = agreed.pop()
+        # Reject ellipses, unrecognized types and conflicting call layouts.
+        if result is not None and all(arg not in (None, "void") for arg in parameters):
+            bindings[symbol] = result, parameters
+    return bindings
+
+
+def write_native_lifted(output, bindings):
+    lines = ['#include "pc_native_abi.hpp"', "", "using bleach::pc::fallback::abi::invoke_lifted_from_native;"]
+    for symbol, (result, args) in bindings.items():
+        parameters = ", ".join(f"{value} arg{index}" for index, value in enumerate(args))
+        arguments = "".join(f", arg{index}" for index in range(len(args)))
+        lines.extend(("", f'extern "C" {result} {symbol}({parameters})',
+                      "{", f"    return invoke_lifted_from_native<{result}>(0x{symbol[5:]}u{arguments});",
+                      "}"))
+    output.with_suffix(".native-lifted.cpp").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
+def gas_support(members, available, native_lifted):
     defined = available | {name for symbols, _ in members for name, _ in symbols}
     unresolved = {name for _, required in members for name in required} - defined
+    # Generated bridges are checked by COFF spelling. Another spelling may
+    # have incompatible callers even when it denotes the same EE address.
     code_by_address = {int(EE_CODE.fullmatch(name)[1], 16): name
-                       for name in sorted(defined) if EE_CODE.fullmatch(name)}
+                       for name in sorted(defined - native_lifted.keys()) if EE_CODE.fullmatch(name)}
     lines = []
+    stubs = set()
     for name in sorted(unresolved):
         global_symbol = EE_GLOBAL.fullmatch(name)
         legacy_data = EE_LEGACY_DATA.fullmatch(name)
@@ -76,6 +185,8 @@ def gas_support(members, available):
                 lines.extend(('.section .rdata,"dr"', ".p2align 3", f".globl {name}",
                               f"{name}:", f"    .quad 0x{address}"))
             else:
+                # Direct declarations use the fixed RAM view. Scratchpad and
+                # MMIO symbols retain their architectural addresses.
                 lines.extend((f".globl {name}", f".set {name}, 0x{address}"))
         elif legacy_data:
             lines.extend((f".globl {name}", f".set {name}, 0x{legacy_data[1]}"))
@@ -86,13 +197,35 @@ def gas_support(members, available):
             # Win64 guarantees return address and shadow space on entry. This
             # tail jump reports an unsupported call regardless of its signature.
             label = f".Lmissing_{name}"
+            stubs.add(name)
             lines.extend(('.section .rdata,"dr"', f'{label}: .asciz "{name}"',
                           ".text", f".globl {name}", f"{name}:",
                           f"    leaq {label}(%rip), %rcx", "    jmp bleach_pc_missing_entry"))
         else:
             continue
         available.add(name)
-    return lines
+    return lines, stubs
+
+
+def write_stub_report(output, stubs, entries_by_key, objects):
+    rows = ["symbol\tee_entry\tobject"]
+    statuses = {}
+    for symbol in stubs:
+        match = EE_CODE.fullmatch(symbol)
+        address = int(match[1], 16) if match else None
+        if match is None:
+            statuses[symbol] = "unidentified"
+        elif (address, 1) in entries_by_key:
+            statuses[symbol] = "lifted"
+        elif (address, 2) in entries_by_key:
+            statuses[symbol] = "typed"
+        else:
+            statuses[symbol] = "missing"
+    for name, (_, required) in sorted(objects.items()):
+        rows.extend(f"{symbol}\t{statuses[symbol]}\t{name}"
+                    for symbol in sorted(required & stubs))
+    output.with_suffix(".abort-stubs.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return sum(status == "lifted" for status in statuses.values())
 
 
 def main():
@@ -102,56 +235,116 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--project", nargs="+", required=True)
     parser.add_argument("--host", nargs="*", default=[])
+    parser.add_argument("--native-dir", nargs="+", type=Path, default=[])
+    parser.add_argument("--lifted-dir", type=Path)
     args = parser.parse_args()
 
-    members = [member for archive in args.project
-               for member in archive_symbols(args.nm, archive)]
-    available = {name for archive in args.host
-                 for symbols, _ in archive_symbols(args.nm, archive) for name, _ in symbols}
-    available.add("bleach_pc_resolve_native")
-    support = gas_support(members, available) if args.format == "gas" else []
+    project_objects = {}
+    host_objects = {}
+    for archive in args.project:
+        project_objects.update(archive_symbols(args.nm, archive))
+    for archive in args.host:
+        host_objects.update(archive_symbols(args.nm, archive))
+    members = list(project_objects.values())
+    available = {name for symbols, _ in host_objects.values() for name, _ in symbols}
+    available.update(("bleach_pc_code_table", "bleach_pc_code_count"))
+    native_lifted = {}
+    if args.format == "gas":
+        defined = available | {name for symbols, _ in members for name, _ in symbols}
+        lifted = {int(match[1] or match[2], 16) for name in defined if (match := EE_LIFTED.fullmatch(name))}
+        native_lifted = native_lifted_bindings(project_objects, args.native_dir, defined, lifted)
+        available.update(native_lifted)
+    write_native_lifted(args.output, native_lifted)
+    support, stubs = gas_support(members, available, native_lifted) if args.format == "gas" else ([], set())
     rejected = linkable_members(members, available)
-    all_entries = set()
-    linked = set()
+    all_entries = {}
+    linked = {}
     for index, (defined, _) in enumerate(members):
         for name, kind in defined:
-            if kind == "T" and EE_CODE.fullmatch(name):
-                all_entries.add(name)
-                if index not in rejected:
-                    linked.add(name)
-    # Address order must be numeric, independent of spelling in the archive.
-    entries_by_address = {int(name[5:], 16): name for name in sorted(linked, reverse=True)}
-    entries = [name for _, name in sorted(entries_by_address.items())]
-    if args.format == "gas" and all_entries != linked:
-        unavailable = ", ".join(sorted(all_entries - linked)[:12])
+            if kind != "T":
+                continue
+            native = EE_CODE.fullmatch(name)
+            lifted = EE_LIFTED.fullmatch(name)
+            bridge = EE_BRIDGE.fullmatch(name)
+            if native:
+                key = (int(native[1], 16), 0)
+            elif bridge:
+                key = (int(bridge[1], 16), 2)
+            elif lifted:
+                key = (int(lifted[1] or lifted[2], 16), 1)
+            else:
+                continue
+            all_entries[name] = key
+            if index not in rejected:
+                linked[name] = key
+    entries_by_key = {linked[name]: name for name in sorted(linked, reverse=True)}
+    wrappers = {}
+    for name, (address, abi) in sorted(linked.items()):
+        if abi == 1 and EE_LIFTED.fullmatch(name):
+            wrapper = f"bleach_pc_lifted_bridge_{address:08X}"
+            wrappers[wrapper] = name
+            entries_by_key[address, abi] = wrapper
+    entries = sorted(entries_by_key.items())
+    missing = all_entries.keys() - linked.keys()
+    if args.format == "gas" and missing:
+        unavailable = ", ".join(sorted(missing)[:12])
         unknown = {name for _, required in members for name in required} - available - {
             name for defined, _ in members for name, _ in defined}
         raise SystemExit(f"Native EE entries omitted: {unavailable}. Unresolved: {sorted(unknown)}")
     if not entries:
         raise SystemExit("No linkable native EE functions detected")
+    native_bridges = {address for address, abi in entries_by_key if abi == 2}
+    expected_native = {int(match[1], 16) for directory in args.native_dir
+                       for path in directory.glob("func_*.cpp")
+                       if (match := EE_CODE.fullmatch(path.stem))}
+    absent = expected_native - native_bridges
+    if absent:
+        raise SystemExit("Missing typed EE bridges: " +
+                         ", ".join(f"0x{address:08X}" for address in sorted(absent)))
+    if args.lifted_dir:
+        expected = {int(EE_CODE.fullmatch(path.stem)[1], 16)
+                    for path in args.lifted_dir.glob("func_*.cpp") if EE_CODE.fullmatch(path.stem)}
+        absent = expected - {int(name.rsplit("_", 1)[1], 16) for name in wrappers}
+        if absent:
+            raise SystemExit("Missing lifted EE entries: " +
+                             ", ".join(f"0x{address:08X}" for address in sorted(absent)[:12]))
 
-    # Emit COFF relocations to the original linker symbols. The C++ side
-    # associates the proper signature only at the point of invocation.
+    # Lifted bridges preserve Win64 RCX (State&) and EDX (incoming EE PC).
+    # The tail jump also preserves shadow space and exception unwinding.
     if args.format == "gas":
         lines = ['.section .rdata,"dr"', ".p2align 3", ".globl bleach_pc_code_table",
                  "bleach_pc_code_table:"]
-        for name in entries:
-            lines.extend((f"    .long 0x{name[5:]}, 0", f"    .quad {name}"))
+        for (address, abi), name in entries:
+            lines.extend((f"    .long 0x{address:08X}, {abi}", f"    .quad {name}"))
         lines.extend((".globl bleach_pc_code_count", "bleach_pc_code_count:",
                       f"    .long {len(entries)}"))
         lines.extend(support)
+        lines.append(".text")
+        for wrapper, target in wrappers.items():
+            lines.extend((f".globl {wrapper}", f"{wrapper}:", f"    jmp {target}"))
     else:
-        lines = [f"EXTERN {name}:PROC" for name in entries]
+        externs = {name for _, name in entries} - wrappers.keys() | set(wrappers.values())
+        lines = [f"EXTERN {name}:PROC" for name in sorted(externs)]
+        lines.append(".code")
+        for wrapper, target in wrappers.items():
+            lines.extend((f"PUBLIC {wrapper}", f"{wrapper} PROC",
+                          f"    jmp {target}", f"{wrapper} ENDP"))
         lines.extend((".const", "ALIGN 8", "PUBLIC bleach_pc_code_table",
                       "bleach_pc_code_table LABEL BYTE"))
-        for name in entries:
-            lines.extend((f"    DD 0{name[5:]}h, 0", f"    DQ {name}"))
+        for (address, abi), name in entries:
+            lines.extend((f"    DD 0{address:08X}h, {abi}", f"    DQ {name}"))
         lines.extend(("PUBLIC bleach_pc_code_count", "bleach_pc_code_count LABEL DWORD",
                       f"    DD {len(entries)}", "END"))
     args.output.write_text("\n".join(lines) + "\n", encoding="ascii")
     args.output.with_suffix(".unlinked.txt").write_text(
-        "\n".join(sorted(all_entries - linked)) + "\n", encoding="ascii")
-    print(f"EE native table: {len(entries)} linked, {len(all_entries - linked)} unavailable")
+        "\n".join(sorted(missing)) + "\n", encoding="ascii")
+    lifted_stubs = write_stub_report(args.output, stubs, entries_by_key, project_objects | host_objects)
+    print(f"EE native table: {len(entries)} linked ({len(wrappers)} lifted bridges, "
+          f"{len(native_bridges)} typed adapters), {len(missing)} unavailable")
+    if native_lifted:
+        print(f"EE native-to-lifted bindings: {len(native_lifted)}")
+    if stubs:
+        print(f"EE native abort stubs: {len(stubs)} ({lifted_stubs} with a lifted entry)")
 
 
 if __name__ == "__main__":

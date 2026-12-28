@@ -1,9 +1,12 @@
 #include "game_leaf_wave_slice_drafts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_001319B0(void);
 extern "C" float func_00131960(void);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* destination,
                                float x, float y, float z);
+#endif
 extern "C" void func_00123918(GameLeafCallback2BED70* object,
                                const sceVu0FVECTOR* source,
                                sceVu0FVECTOR* destination);

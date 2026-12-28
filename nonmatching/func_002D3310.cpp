@@ -1,6 +1,7 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002D3310-0x002D364F; boundary is provisional.
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 #include "game_leaf_wave_slice_followup.hpp"
 
@@ -8,7 +9,9 @@ extern "C" int32_t func_00161A00(uint32_t, uint32_t);
 extern "C" uint32_t func_00149BF0(uint32_t, uint32_t, uint32_t);
 extern "C" GameLeafEntry2D3310* func_0013F9F0(uint32_t, uint32_t, uint32_t,
                                                uint32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(uint32_t, uint32_t, uint32_t);
+#endif
 extern "C" void func_0026D830(uint32_t);
 extern "C" void func_0026D920(uint32_t);
 extern "C" void func_0013F5A0(uint32_t);

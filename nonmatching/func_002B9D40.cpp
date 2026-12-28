@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_00277AC0(GameTaskObject*);
@@ -10,7 +11,9 @@ extern "C" void func_0027EC40(uint64_t, uint64_t, int32_t, uint32_t, int32_t, in
 extern "C" uint32_t func_00291940(float, int32_t, const sceVu0FVECTOR, int32_t, int32_t);
 extern "C" void func_00290420(uint16_t, uint32_t);
 extern "C" void func_002Baf80(uint32_t, uint32_t, uint8_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_0025B3E0(GameTaskObject*);
 extern "C" void func_002903B0(uint16_t, uint32_t);
@@ -23,7 +26,7 @@ extern "C" void func_002789A0(uint32_t, GameTaskObject*);
 extern "C" int32_t func_002B9D40(GameTaskObject* task)
 {
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(task);
-    GameTaskOwnerState* const owner = task->owner_294;
+    GameTaskOwnerState* const owner = task->owner();
     uint8_t* const ownerBytes = reinterpret_cast<uint8_t*>(owner);
     sceVu0FVECTOR temporary;
     int32_t result;

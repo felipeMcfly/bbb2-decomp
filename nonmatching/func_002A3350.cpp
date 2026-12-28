@@ -4,7 +4,7 @@ extern "C" {
 extern volatile uint32_t global_003409C0;
 
 extern int16_t func_00122468(float, float);
-extern int32_t func_00123128(const float*, const float*);
+extern float func_00123128(const float*, const float*);
 extern uint64_t func_00124C48(uint32_t, uint32_t, uint32_t, const void*);
 extern void func_00125B50();
 extern uint64_t func_00137D70(uint64_t);
@@ -80,7 +80,7 @@ extern "C" int func_002A3350(float param_1, float param_2, float param_3, const 
   afStack_20[0] = *pfVar26;
   afStack_20[1] = 0.0f;
   afStack_30[1] = 0.0f;
-  fVar33 = (float)func_00123128(afStack_20,afStack_30);
+  fVar33 = func_00123128(afStack_20,afStack_30);
   iVar32 = 1;
   if (((fVar33 < param_1) && (param_2 <= pfVar26[1] - pfVar27[1])) &&
      (pfVar26[1] - pfVar27[1] <= param_3)) {

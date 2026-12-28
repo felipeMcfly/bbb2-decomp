@@ -53,7 +53,7 @@ cmake --build build/pc-msvc --config Release
 
 For ClangCL with the Visual Studio generator, add `-T ClangCL` at configure time and use a separate build directory. An x64 LLVM-MinGW toolchain can use Ninja with `-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++`.
 
-CMake embeds the sorted address column of [PC_PORT_ADDRESSES.tsv](PC_PORT_ADDRESSES.tsv) in the library. `catalog_addresses()` lists the 3,805 entries, `find_symbol()` resolves a cataloged entry to its byte storage, and `map_bytes()` maps a range within a single buffer. On Windows x64 the runtime reserves and commits the 31 MiB range `0x00100000` through `0x01FFFFFF` as writable memory at its original addresses. If that range is occupied, the runtime uses another allocation for translated access and `pc_app` exits before dispatching frames. The 50 native `global_*` references share the mapped storage. Cataloged addresses outside EE RAM use zero-initialized sparse pages. `load_elf32_data(path)` loads the full contents of each nonempty `PT_LOAD` in EE RAM and clears its zero-fill tail. For `work/elf/SCPS_151.19`, the first copy starts at file offset `0x80` and covers `0x240600` bytes, followed by `0x4AB00` bytes of zero fill. Call it during initialization before other threads access mapped memory. A false return leaves the contents intact. The storage provides byte access. Native callbacks and device behavior require their own bindings.
+CMake embeds the sorted address column of [PC_PORT_ADDRESSES.tsv](PC_PORT_ADDRESSES.tsv) in the library. `catalog_addresses()` lists the 3,805 entries, `find_symbol()` resolves a cataloged entry to its byte storage, and `map_bytes()` maps a range within a single buffer. On Windows x64, a page-file-backed section shares 32 MiB of main RAM between translated access, the fixed image view at `0x00100000`, the fixed 32 MiB views at `0x20000000` and `0x30000000`, and the fixed 31 MiB KSEG0 view at `0x80100000`. Translated access through KSEG1 (`0xA0000000–0xA1FFFFFF`) uses the same RAM. The runtime maps a separate 16 KiB scratchpad at `0x70000000`. Interactive mode checks that all fixed views are available before dispatching frames. Cataloged addresses outside these ranges use zero-initialized sparse pages. `load_elf32_data(path)` loads the full contents of each nonempty `PT_LOAD` in EE RAM and clears its zero-fill tail. For `work/elf/SCPS_151.19`, the first copy starts at file offset `0x80` and covers `0x240600` bytes, followed by `0x4AB00` bytes of zero fill. Call it during initialization before other threads access mapped memory. A false return leaves the contents intact.
 
 `try_ee_address()` converts a pointer within a mapped image or sparse page back to its 32-bit EE address. A null pointer encodes as zero. `ee_address()` terminates on an unmapped native pointer, including host stack or heap storage outside the memory map. `BLEACH_EE_SYMBOL_ADDRESS` uses the recorded EE address of a static symbol in a PC build. EE builds resolve that symbol through the EE linker. Native execution still requires allocations and callback bindings for the affected callers.
 
@@ -96,13 +96,27 @@ operations use the EE worker at `0x003174E0` with the local card backend.
 
 The [Win32 audio consumer](../src/pc_hal/pc_audio_commands.cpp) runs before
 task dispatch and reads the EE ring at `0x0035AAC0` using the indices at
-`0x00340734`. BGM opcode 2 uses the decimal resource index to open
-`audio/bgm/<index>.wav` under the assets directory. Use stereo 48 kHz PCM16
-WAV files. The consumer keeps pending PCM when the WaveOut queue fills.
-Opcode 3 stops playback and flushes queued samples. Missing or invalid WAV
-files and unsupported opcodes are reported and consumed. The filename
-convention is specific to the PC port. The original resource banks,
-IOP transfers, SPU2 sequencing and effects commands still require support.
+`0x00340734`. Opcodes 0/1, 4/5 and 6/7 acquire and release sound banks
+from `CFC.DIG`. The original dispatcher transfers the BD part to sound
+RAM and registers the HD part with the IOP. The Win32 path reads those
+same archive parts and resolves cue IDs through resource `0x01150000`.
+It decodes the selected SPU-ADPCM samples and mixes the resampled voices
+with BGM in 48 kHz stereo PCM16. The WaveOut queue holds up to two 20 ms
+buffers from the mixer.
+The frame callback applies commands pending at the start of the tick, then
+drains new commands and submits mixed PCM after the engine callbacks.
+
+Opcode 2 opens `audio/bgm/<index>.wav` under the assets directory and
+opcode 3 stops producing BGM samples. Both commands acknowledge the BGM
+resource in EE RAM at `0x00340220`, which the original scene code polls.
+The WAV convention is specific to the PC port. Original BGM sequencing,
+SPU2 envelopes and reverb still require implementation.
+
+The original EE initialization at `0x00137C30` seeds the audio stream request
+pool. The Win64 frame loop services those requests at the IOP boundary using
+the local `XA/XA.PAK` extent, the original stream offset, length and pitch,
+and the EE unlink routine at `0x00137690`. This models completion timing for
+scene logic. It does not decode or play the XA archive.
 
 Build and smoke-test the Win32 executable with the local LLVM-MinGW x64,
 CMake, Ninja, and Python installations. The build uses the repository's
@@ -116,12 +130,27 @@ portable Python when it is present.
 .\build\pc-win64\pc_app.exe .\work\elf\SCPS_151.19
 ```
 
-The script builds `bleach_pc_modules` and `pc_app` in `build/pc-win64` and
-uses a synthetic ELF by default. The smoke test loads the supplied ELF, creates a
+The script builds `bleach_pc_modules`, `pc_abi_test`, and `pc_app` in
+`build/pc-win64`. The ABI test checks KSEG0 alias writes, EE pointer width
+and alignment, object bounds, and a full-width Windows stack pointer passed
+to the native fill routine. It also checks both native call orders for the
+vector initializer and the frame-buffer range check. The script uses a
+synthetic ELF by default.
+The Win64 link also writes `build/pc-win64/generated/pc_code_table.abort-stubs.tsv`.
+It lists each native object that references an abort stub and identifies which
+addresses already have lifted code. Those addresses still need compatible
+native call adapters. The report covers static references, including callback
+addresses stored by native code. Runtime traces identify the callbacks selected
+indirectly by the EE data.
+
+The smoke test loads the supplied ELF, creates a
 Win32 window and WGL context, and exits through the fourth platform callback.
 With the target ELF, `--frame-test` runs the same EE dispatcher as interactive
 mode. It checks 60 consecutive calls to the provisional boot task callback,
 one ready packet per tick, and 30 submissions through each EE frame record.
+The native callback and DMA buffers start above the ELF image. The engine
+heap spans 0x00940000 through 0x01DFFFFF, leaving 2 MiB at the top of EE
+RAM for the fallback stack and room for the post-title resource batch.
 The native boot reserves a 1 MiB task arena and registers the task at
 `0x0023B690`. Interactive startup runs the native task and its successor
 `0x0023B650`. The next transition to `0x0023B600` requires native child-task
@@ -140,10 +169,55 @@ signature, including any EE-to-host pointer conversion. An unmapped or
 incompatible callback reports its EE address and terminates. The Win32 frame
 loop validates packet bounds and releases each ready record synchronously.
 The first-frame upload uses a zero-filled scratch buffer. The Win32 HAL
-decodes the primary DMA/GIF chain and draws supported primitives through WGL.
-The GS fragment path requires a driver with OpenGL 2.0 compatibility support.
-It uses the GS alpha selectors and tests and filters the base texture level
-according to TEX1.
+decodes the primary DMA chain as a VIF1 submission. Lifted EE code can also
+start normal transfers and source chains through the VIF1 DMA registers at
+`0x10009000`. VIF1 keeps its state and VU1 memories between submissions.
+The first interactive frame transfers the ELF's VU1 data and microinstructions
+through the REF tag built by `0x0012ABD0`. Frame callbacks can also allocate
+REF payloads downwards from the frame buffer limit. The DMA reader checks those
+references against the recorded tail allocation as well as the primary chain.
+`DIRECT` and `DIRECTHL` submit GIF qwords on PATH2. `MPG` uploads VU1
+microinstructions, `UNPACK` writes VU1 data, and `MSCAL`, `MSCALF`, and
+`MSCNT` run the microprogram. `XGKICK` sends GIF tags and their payloads
+through EOP on PATH1. Both paths use the existing WGL decoder.
+The VU1 interpreter approximates instruction timing and PS2 floating-point
+arithmetic. The source DMA model runs normal and chained EE RAM transfers
+synchronously.
+The renderer drains their queued GIF output before the primary DMA chain.
+When no frame record is ready, it draws the queued output on its own before
+the buffer swap, using the most recent GS dimensions or the initial window
+dimensions before the first primary submission.
+Set `PC_GIF_TRACE=1` to log GIF tags and selected GS register writes to
+standard error. Each frame starts a new qword counter in submission order.
+The source identifies `PATH1/XGKICK`, `PATH2/DIRECT`, or `PATH2/DIRECTHL`.
+The GS renderer uses an OpenGL 2.0 compatibility context with framebuffer
+objects and framebuffer blit support. The offscreen color target uses GS
+pixel coordinates independently of the client size. When the FRAME surface
+changes or a texture, CLUT load, or local copy overlaps it, the HAL reads the
+dirty color rectangle back into the swizzled VRAM surface and invalidates the
+decoded texture. It restores a render target from VRAM before drawing to it
+again. PSMCT24 writeback preserves the fourth byte of each GS word.
+Presentation blits the current color target to the window.
+
+It uses the GS alpha selectors and tests, with `0x80` as a blend factor of
+one, and filters the base texture level according to TEX1. Unit-FIX, clamped
+RGB subtraction uses OpenGL subtract or reverse-subtract when equivalent
+to ALPHA. The fragment shader evaluates the general equation and applies
+PABE per fragment using the post-texture alpha MSB. UV is submitted
+in normalized texel coordinates. STQ remains projective for triangles,
+and each sprite corner is projected before building its rectangle.
+
+The save prompt trace with an empty card produced drawing kicks for
+`PRIM=0x006`, `0x052` and `0x156`. The only untextured commands in the
+trace were opaque sprites. The capture displayed the save text and did
+not contain a translucent dialog box.
+
+A controlled VIF1 DMA submission drew a translucent sprite via `XGKICK`
+over a PATH2 background and verified the blended pixel in OpenGL. The
+instrumented save navigation advanced through phases of `0x001B32B0`
+with native task dispatch. Its frame chains submitted PATH2 data and
+contained no `MPG`, `MSCAL`, `MSCALF`, or `MSCNT` commands. The
+save dialog's proposed PATH1 submission remains unverified.
 
 Before task dispatch, the HAL publishes XInput and the keyboard state in the EE
 pad records. Enter maps to Start, Space/Z to Cross, X/Backspace to Circle, and
@@ -165,10 +239,33 @@ and inventory already in place.
 The generator reads the FUNCTION and INS records in the local instruction export
 and writes one local C++ translation unit per eligible entry under
 src/recomp_fallback/. The Windows module archive includes those files when
-they are present. The generated registry uses binary search to map EE
-addresses to lifted blocks. Those blocks receive the emulated register state.
-Native code that crosses the EE ABI uses typed bindings for the arguments and
-results it consumes.
+they are present. The global COFF table indexes entry addresses by signature.
+The build generates a Win64 C-linkage bridge for each lifted block. The lifted
+resolver finds those bridges by binary search in the COFF table. Each bridge
+receives the emulated register state and incoming EE address and returns the
+next EE address. The build also compiles a typed adapter in each native
+module view under src/ or nonmatching/. C++ deduces the adapter signature
+from the function definition, including drafts with FUN_ names. Win64 HAL
+replacements supply their own typed adapters. The build checks the resulting
+COFF table against the native source and lifted block inventories.
+
+The dispatcher tries the lifted entries and their interior transfers first,
+then the existing bindings that model special behavior or translate record
+layouts, then the generated native adapters. Native adapters marshal EE
+arguments and return values through the register state and memory map.
+LLVM-MinGW binds unresolved native global references to the fixed EE RAM view.
+
+The LLVM-MinGW link also generates native entry points for unresolved calls
+to lifted bodies when every referencing object supplies a compatible fixed
+prototype. These bridges marshal integer, floating-point and mapped pointer
+arguments into the EE registers and stack. The build retains diagnostic stubs
+for variadic, conflicting or unrecognized declarations and records the remaining
+references in `build/pc-win64/generated/pc_code_table.abort-stubs.tsv`.
+
+When available, `work/lead_1b32b0_detailed.tsv` contributes the callback
+at `0x001B32B0`. The local ELF supplies the two words of its companion
+frame thunk at `0x001B32A0`. These addresses came from separate evidence
+outside the candidate inventory.
 
 The fallback operates on the existing EE memory map and handles exported
 control flow and delay slots. It reports an EE address when execution reaches
@@ -178,9 +275,26 @@ using host floating point. Device state and VU timing require their respective
 platform implementations. An auto_lifted entry records generated PC source
 coverage. Matching and run-time verification use their own evidence.
 
+The scene GS setup at `0x0012CA80` has a lifted entry from the local ELF.
+Its calls keep the EE stack and FPR arguments intact through
+`0x0012D720` and `0x0012D930`. The native table entry enters the same
+lifted body. The neighboring accessors at `0x0012CA50` through
+`0x0012CA70` retain their compiled native sources and have EE entries for
+lifted callers. The GS setup ranges contribute the VU0 routines used by
+the two lifted helpers. The scene and menu command tables retain their
+32-bit EE targets. The generator recognizes the two shared registry thunks
+by their jump and delay-slot words and a reference in the ELF data.
+
 The startup path passes `0x0023B5D0` and runs the lifted scene child. The
 request at `0x003178F0` enters the EE memory-card worker to check for an
 existing save. The gameplay task polls the worker result on a subsequent call.
+When EE task dispatch stops a frame, the failure log identifies the frame,
+dispatch phase, task record, child record, callback and available return code.
+The child state pass checks live backlinks because a callback can insert a
+sibling before the dispatcher reaches the next child. When a child finishes,
+the dispatcher waits for outstanding references and calls its teardown and
+registered cleanup callbacks before removing its EE links and releasing the
+record.
 
 ## Native module library
 
@@ -190,10 +304,14 @@ Each view includes its canonical C++ file from `src/` or `nonmatching/`. The inv
 
 Before linking `pc_app`, the build uses `llvm-nm` to enumerate the EE function
 symbols in the project archives and check their transitive dependencies.
-It emits a sorted table of COFF references for functions with linkable
-dependencies. The references pull those functions into the executable.
-`build/pc-win64/generated/pc_code_table.unlinked.txt` lists functions still
-waiting for native dependencies.
+The LLVM-MinGW build links the full module archive and emits a sorted
+table of COFF references to the compiled entry points. The generator
+also supplies address symbols for legacy globals and reference slots
+for declarations using `BLEACH_EE_GLOBAL`. Both refer to the EE mapping
+used by interactive mode. Calls with missing native ABI bindings stop
+with the symbol name. The generated diagnostic thunks do not populate
+the address table. `build/pc-win64/generated/pc_code_table.unlinked.txt`
+records omitted entries.
 
 The 124 sources formerly excluded by [the pending ABI list](../config/pc_abi_pending.txt) now participate in the Windows x64 Clang build. The current local archive contains 3,574 objects, including the 26 drafts from the first boot task call graph. The EE address type stays 32 bits in both toolchains. The default Clang build still reports legacy diagnostics, mostly conversions from EE integers to native pointers.
 

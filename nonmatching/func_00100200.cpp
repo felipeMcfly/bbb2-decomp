@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_frame_memory.hpp"
 
 extern volatile int8_t global_00340200;
 extern volatile uint32_t global_00340600;
@@ -50,7 +51,9 @@ extern "C" void func_0013EF50(void);
 using bleach::pc::func_0013EF50;
 #endif
 extern "C" void func_0012B670(void);
+#ifndef _WIN64
 extern "C" void func_0012ABD0(int32_t value, int32_t flags);
+#endif
 
 extern "C" void func_00100200(void)
 {
@@ -242,7 +245,11 @@ extern "C" void func_00100200(void)
         }
         func_0013EF50();
         func_0012B670();
+#ifdef _WIN64
+        if (!func_0012ABD0(global_00340614)) return;
+#else
         func_0012ABD0(global_00340614, 0);
+#endif
         global_00340600 = global_00340600 + 1u;
     }
 }

@@ -1,12 +1,15 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002B0340-0x002B0523; boundary remains provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
 extern "C" int32_t func_0025A2B0(void);
 extern "C" void func_0025A2A0(void*, uint32_t);
 extern "C" void func_002B1B40(void);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" void func_00278900(void*, const sceVu0FVECTOR*);

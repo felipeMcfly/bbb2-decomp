@@ -7,7 +7,12 @@
 // follow the exported instruction listing; field meanings remain provisional.
 struct GameLeafRecord27BFB0
 {
+#ifdef _WIN64
+    uint32_t unknown_000;
+    ee_address_t next_004;
+#else
     GameLeafRecord27BFB0* next_004;
+#endif
     uint8_t unknown_008_017[0x10];
     uint8_t value_018;
     uint8_t unknown_019_147[0x12F];

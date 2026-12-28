@@ -1,11 +1,15 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002A4770-0x002A4BD7; boundary is provisional.
 #include "game_leaf_wave_slice_drafts.hpp"
+#include "pc_native_primitives.hpp"
+#include <cstring>
 
 struct GameLeafCollisionResult2A4770 { uint32_t distance_bits; uint16_t score; uint16_t reserved; };
 extern "C" void* func_00125CB0(uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
-extern "C" uint32_t func_00123128(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
+#endif
+extern "C" float func_00123128(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" int16_t func_00122468(float, float);
 extern "C" int32_t func_002A4BE0(const GameLeafCollisionRecord2A4EE0*, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_00247FF0(void);
@@ -36,7 +40,8 @@ extern "C" int16_t func_002A4770(const uint32_t* count, const GameLeafCollisionR
             sceVu0FVECTOR candidate;
             func_00124C48(record->center_x_08, record->center_y_0C,
                           record->center_z_10, &candidate);
-            results[i].distance_bits = func_00123128(&candidate, &selected_point);
+            const float distance = func_00123128(&candidate, &selected_point);
+            std::memcpy(&results[i].distance_bits, &distance, sizeof(distance));
             results[i].score = 0xFFFFu;
             results[i].reserved = 0;
         }

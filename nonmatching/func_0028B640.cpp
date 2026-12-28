@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafCommandCursor28B640
 {
@@ -26,7 +27,9 @@ struct GameLeafState28B640
     uint16_t timer_940;
 };
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 
 extern "C" uint32_t func_0028B640(GameLeafCommandCursor28B640* cursor,
                                    GameLeafState28B640* state)

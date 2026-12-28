@@ -23,8 +23,33 @@ inline constexpr EeAddress image_start = 0x00100000;
 inline constexpr EeAddress zero_fill_start = 0x00340600;
 inline constexpr EeAddress image_end = 0x0038B100; // Exclusive ELF image bound.
 inline constexpr EeAddress ram_end = 0x02000000; // Exclusive EE RAM bound.
+inline constexpr EeAddress uncached_ram = 0x20000000;
+inline constexpr EeAddress accelerated_ram = 0x30000000;
+inline constexpr EeAddress scratchpad_start = 0x70000000;
+inline constexpr EeAddress kseg0_ram = 0x80000000;
+inline constexpr EeAddress kseg1_ram = 0xA0000000;
+inline constexpr std::size_t scratchpad_size = 0x4000;
 inline constexpr std::size_t file_backed_size = zero_fill_start - image_start;
 inline constexpr std::size_t zero_fill_size = image_end - zero_fill_start;
+
+[[nodiscard]] constexpr EeAddress canonical_ram_address(EeAddress address) noexcept
+{
+    // The accelerated alias also sets bit 28, so strip its full base.
+    if (address - accelerated_ram < ram_end) return address - accelerated_ram;
+    if (address - uncached_ram < ram_end || address - kseg0_ram < ram_end ||
+        address - kseg1_ram < ram_end) {
+        return address & 0x1FFFFFFFu;
+    }
+    return address;
+}
+
+[[nodiscard]] constexpr bool is_ee_ram_range(EeAddress address, std::size_t size) noexcept
+{
+    address = canonical_ram_address(address);
+    if (address < ram_end) return size <= ram_end - address;
+    const auto offset = address - scratchpad_start;
+    return offset < scratchpad_size && size <= scratchpad_size - offset;
+}
 
 [[nodiscard]] std::span<const EeAddress> catalog_addresses() noexcept;
 

@@ -1,3 +1,4 @@
+#if !defined(BLEACH_HAS_RECOMP_FALLBACK)
 #include "ee_vu0_types.hpp"
 
 extern "C" int64_t func_001241C8(...);
@@ -336,3 +337,5 @@ extern "C" void func_0012CA80(void)
       } while (iVar3 < 3);
       return;
 }
+
+#endif

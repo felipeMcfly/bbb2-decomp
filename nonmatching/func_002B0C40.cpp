@@ -27,10 +27,10 @@ extern "C" int32_t func_002B0C40(GameTaskObject* task, uint32_t message)
     }
     int32_t active=func_0025EE20(task);
     if(task->value_A48==0) task->value_A48=func_00277170(task);
-    GameTaskOwnerState* owner=task->owner_294;
+    GameTaskOwnerState* owner=task->owner();
     uint8_t* owner_bytes=reinterpret_cast<uint8_t*>(owner);
     if(owner->state_A7==1) { owner->state_A7=2; if(task->value_27A==0x100D) { func_00257520(task); return func_00260040(task,0); } }
-    owner=task->owner_294;
+    owner=task->owner();
     if(owner->state_A5!=0) { func_00292A00(task,0x780,static_cast<uint8_t>(owner->state_A5),1,0xFF,0xFF,0xFF); owner->state_A5=0; }
     if(task->value_27A==0x100F && owner_bytes[0xA6]==1) { owner_bytes[0xA6]=2; func_002BF3E0(reinterpret_cast<uint8_t*>(task->value_290)+0x10,task->value_2E0,0x1F,task->id_012,task->value_008); func_00164250(2,4,0xF,0); }
     else if(task->value_27A==0x1005 && task->value_230>0xB3) return func_002600F0(task,0x100E);

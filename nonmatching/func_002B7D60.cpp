@@ -1,6 +1,9 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(void*, float, float, float);
+#endif
 extern "C" void func_00123918(void*, void*, void*);
 extern "C" void func_00124C38(void*, void*);
 extern "C" void* func_0016F170(int, int);

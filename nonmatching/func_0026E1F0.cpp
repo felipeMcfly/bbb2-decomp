@@ -1,4 +1,5 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint32_t func_0025EE20(GameTaskObject*);
@@ -6,7 +7,9 @@ extern "C" uint32_t func_00245860();
 extern "C" void func_0025BB00(GameTaskObject*, void*, const void*);
 extern "C" void func_0025C620(GameTaskObject*, const void*);
 extern "C" void func_00123360(void*, int16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
+#endif
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" void func_00234AE0(float, uint8_t);
 extern "C" void func_001484E0(float, float, float, float, uint32_t);

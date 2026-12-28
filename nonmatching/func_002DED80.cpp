@@ -1,35 +1,35 @@
 #include "ee_leaf_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 struct GameLeafOwner2DED80
 {
-    uint32_t* first;
+    ee_address_t first;
 };
 
 struct GameLeafNode2DED80
 {
-    GameLeafNode2DED80* next;
+    ee_address_t next;
     uint32_t key;
 };
 
 extern "C" {
-GameLeafNode2DED80* func_002DB7A0(GameLeafNode2DED80*);
+ee_address_t func_002DB7A0(const uint32_t*);
 void func_002DB020(GameLeafOwner2DED80*, uint32_t, GameLeafNode2DED80*);
 void func_002DAAA0(GameLeafOwner2DED80*);
-void func_002DBBD0(uint32_t);
+void func_002DBBD0(void*);
 extern volatile uint8_t global_003409FC;
 }
 
 extern "C" void func_002DED80(GameLeafOwner2DED80* owner)
 {
-    GameLeafNode2DED80* node = func_002DB7A0(0);
-    while (node != 0) {
+    for (ee_address_t current = func_002DB7A0(0); current;) {
+        GameLeafNode2DED80* const node = bleach::pc::ee_data_pointer<GameLeafNode2DED80>(current);
         func_002DB020(owner, node->key, node);
-        node = func_002DB7A0(node);
+        current = func_002DB7A0(&node->next);
     }
 
-    uint32_t* item = owner->first;
-    while (item != 0) {
-        uint32_t* next = reinterpret_cast<uint32_t*>(*item);
+    for (ee_address_t item = owner->first; item;) {
+        const ee_address_t next = *bleach::pc::ee_data_pointer<ee_address_t>(item);
         func_002DAAA0(owner);
         item = next;
     }

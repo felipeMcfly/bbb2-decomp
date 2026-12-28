@@ -1,8 +1,9 @@
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002DEAD0-0x002DEC5F; boundary remains provisional.
 #include "game_leaf_layouts_2d.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" GameLeafArchiveHeaderDEAD0* func_00137D70(void);
+extern "C" ee_address_t func_00137D70(uint32_t);
 extern "C" GameLeafNodeDAC10* func_002DAC10(GameLeafListDAC10* owner,
                                                uint32_t value_04,
                                                uint32_t value_08,
@@ -12,7 +13,7 @@ extern "C" uint16_t func_002DA9D0(const GameRecordDA9D0Owner* owner);
 extern "C" GameRecordDA990Node* func_002DA990(GameRecordDA990Owner* owner,
                                                  int32_t key);
 extern "C" GameRecordDA990Node* func_002DA8D0(
-    GameRecordDA990Owner* owner, GameRecordDA990Node** link,
+    GameRecordDA990Owner* owner, ee_address_t* link,
     uint32_t value, uint32_t payload_size);
 extern "C" void func_0011BEF8(void* destination, const void* source,
                                uint32_t size);
@@ -22,7 +23,10 @@ extern "C" void func_002DEAD0(uint32_t enabled, GameLeafListDAC10* owner)
     if (enabled == 0u)
         return;
 
-    GameLeafArchiveHeaderDEAD0* const archive = func_00137D70();
+    const ee_address_t address = func_00137D70(enabled);
+    if (!address) return;
+    const GameLeafArchiveHeaderDEAD0* const archive =
+        bleach::pc::ee_data_pointer<GameLeafArchiveHeaderDEAD0>(address);
     if (archive == 0 || archive->magic_00 != 0x4442u)
         return;
 
@@ -36,6 +40,7 @@ extern "C" void func_002DEAD0(uint32_t enabled, GameLeafListDAC10* owner)
         GameLeafNodeDAC10* const created = func_002DAC10(
             owner, record->value_00, record->value_04, record->value_08,
             static_cast<uint16_t>(record->value_10));
+        if (!created) return;
 
         const uint32_t* const child_offsets =
             reinterpret_cast<const uint32_t*>(
@@ -53,7 +58,7 @@ extern "C" void func_002DEAD0(uint32_t enabled, GameLeafListDAC10* owner)
             GameRecordDA990Node* const previous =
                 func_002DA990(list, static_cast<int32_t>(key));
             GameRecordDA990Node* const node = func_002DA8D0(
-                list, reinterpret_cast<GameRecordDA990Node**>(previous),
+                list, previous ? &previous->next : 0,
                 key, copy_length);
             if (node != 0)
                 func_0011BEF8(reinterpret_cast<uint8_t*>(node) + 0x10,
@@ -61,11 +66,11 @@ extern "C" void func_002DEAD0(uint32_t enabled, GameLeafListDAC10* owner)
         }
     }
 
-    GameLeafNodeDAC10* node = owner->first_00;
     int16_t index = 0;
-    while (node != 0) {
+    for (ee_address_t current = owner->first_00; current;) {
+        GameLeafNodeDAC10* const node = bleach::pc::ee_data_pointer<GameLeafNodeDAC10>(current);
         node->index_22 = index;
         ++index;
-        node = node->next_00;
+        current = node->next_00;
     }
 }

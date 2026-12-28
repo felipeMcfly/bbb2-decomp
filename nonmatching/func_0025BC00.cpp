@@ -1,6 +1,9 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR output);
+#endif
 extern "C" void func_00123EF0(void* output, const void* input, const void* transform);
 extern "C" int32_t func_00149F30(void* output, const void* first, const void* second,
                                   uint32_t mode, uint32_t zero, uint32_t one);

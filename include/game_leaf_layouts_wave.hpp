@@ -3,6 +3,24 @@
 
 #include "ee_integer_types.hpp"
 
+struct Func246330Output
+{
+    int16_t value_00;
+    int16_t value_02;
+    int16_t value_04;
+    int16_t value_06;
+    uint8_t values_08_0F[8];
+    uint16_t value_10;
+    uint8_t values_12_15[4];
+    uint8_t values_16_1A[5];
+    uint8_t unknown_1B;
+    uint16_t values_1C_24[5];
+    uint8_t unknown_26_27[2];
+    float values_28_30[3];
+    int16_t values_34_38[3];
+    uint8_t value_3A;
+};
+
 // Indexed tables read by function 0x0030A5F0. Offsets and widths follow its
 // exported instruction listing; the record meanings remain provisional.
 struct GameLeafTable30A5F0

@@ -1,6 +1,9 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_0011C0B0(uint32_t, uint32_t, uint32_t);
+#endif
 extern "C" volatile uint16_t global_00389C00[];
 extern "C" volatile uint8_t global_00389C14[];
 

@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafSetup2CDB40
 {
@@ -17,7 +18,9 @@ struct GameLeafSetup2CDB40
 extern "C" uint32_t func_0013F470(void);
 extern "C" uint8_t func_002CCF50(uint32_t);
 extern "C" uint32_t func_002CCF40(uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
+#endif
 extern "C" void func_00123918(sceVu0FMATRIX, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00124C38(sceVu0FMATRIX, const void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);

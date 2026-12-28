@@ -1,17 +1,23 @@
-#include "pc_recomp_fallback.hpp"
+#include "pc_native_abi.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_audio_commands.hpp"
 #include "pc_memcard.hpp"
 #include "pc_runtime_memory.hpp"
 
 #include <algorithm>
+#include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include <string_view>
 
 #include "game_record_3057.hpp"
+#include "game_leaf_object_241680.hpp"
 #include "game_leaf_wave_layouts.hpp"
 #include "game_leaf_layouts_wave.hpp"
+#include "ee_vu0_types.hpp"
 
 struct GameLeafTextView304DE0
 {
@@ -31,11 +37,28 @@ struct GameLeafTextView304DE0
     int8_t scale_y_27;
 };
 
+extern "C" uint16_t func_0030A370(GameLeafAnimationCursor30A370*);
+extern "C" uint8_t* func_0030A750(uint32_t, uint32_t, uint32_t, uint16_t);
+extern "C" int32_t func_0030A5F0(const GameLeafOwner30A5F0*);
 extern "C" uint32_t func_0013F9F0(uint32_t, uint32_t, uint16_t, uint16_t, uint32_t, uint32_t);
 extern "C" void func_00304DE0(GameLeafTextView304DE0*, int32_t*, int32_t*);
 extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F580(uint32_t);
+extern "C" void func_0013F530();
+extern "C" void func_00124100(void*, const void*, const void*);
+extern "C" void func_00124090(float*, const float*, const float*);
+extern "C" void func_001240D0(void*, const void*, const void*);
+extern "C" void func_00123EF0(void*, const void*, const void*);
+extern "C" void func_00124C38(void*, const void*);
+extern "C" void func_00122B50(void*, const void*, const void*);
+extern "C" float func_00122B70(const void*);
+extern "C" float func_00124200(void*, const void*);
+extern "C" void func_0023A5B0();
 extern "C" uint32_t func_00137D70(uint32_t);
+extern "C" uint32_t func_00137E10(uint32_t);
 extern "C" ee_address_t func_00126480(ee_address_t, uint32_t);
+extern "C" void* func_00125CB0(uint32_t);
+extern "C" void func_00125B50(ee_address_t);
 extern "C" void func_00125A40(uint32_t, uint32_t, uint32_t);
 extern "C" uint8_t* func_0030A750(uint32_t, uint32_t, uint32_t, uint16_t);
 extern "C" void func_003059C0(GameRecord3057*, int32_t);
@@ -43,12 +66,64 @@ extern "C" void func_00305A20(GameLeafObject305A20*, uint32_t, uint16_t, uint8_t
 extern "C" void func_0013EEB0(uint32_t);
 extern "C" void func_0013EEC0(uint32_t, uint32_t);
 extern "C" uint32_t func_00125870();
+extern "C" uint32_t func_0012E8C0();
+extern "C" int32_t func_00149AA0(uint16_t);
+extern "C" void func_00149AB0(uint32_t, uint16_t);
+extern "C" uint32_t func_001A09C0();
+extern "C" void func_0023C050(uint16_t, uint16_t, uint8_t);
+extern "C" void func_00244F00(uint32_t);
+extern "C" uint32_t func_00244F20();
+extern "C" uint32_t func_002478E0();
+extern "C" uint32_t func_002478F0();
+extern "C" uint32_t func_00247900();
+extern "C" uint32_t func_00247910();
+extern "C" uint32_t func_00247920();
+extern "C" uint32_t func_00247930();
+extern "C" void func_00247940();
+extern "C" void func_00247F70(uint32_t);
+extern "C" void func_002481B0();
+extern "C" void func_002481C0();
+extern "C" void func_002481D0();
+extern "C" unsigned int func_00248470(long);
+extern "C" uint32_t func_00256D60(uint32_t);
+extern "C" float func_002482A0(int32_t);
+extern "C" uint32_t func_002482D0();
+extern "C" uint32_t func_00256DB0(uint32_t);
+extern "C" void func_00244F90(uint16_t);
+extern "C" int32_t func_0024C4D0();
+extern "C" int32_t func_0029D3D0(uint8_t, uint8_t);
+extern "C" int32_t func_0029D470(uint8_t);
+extern "C" void func_0012F390();
+extern "C" uint32_t* func_00126130(void*, uint32_t);
+extern "C" void func_00241680(GameLeafObject241680*);
+extern "C" void func_002A5440();
+extern "C" uint32_t func_00246310();
+extern "C" void func_0024C5D0();
+extern "C" void func_00237A40(float);
+extern "C" void func_002915A0();
+extern "C" void func_00285DB0();
+extern "C" uint8_t func_002CC4E0();
+extern "C" void func_00310460();
+extern "C" void func_002DDAA0();
+extern "C" void func_002DDB00();
+extern "C" void func_002DE2F0(int32_t, int32_t);
+extern "C" void func_002DF250();
+extern "C" void func_00313770(uint32_t);
+extern "C" void* func_00313820(const void*, int32_t);
+extern "C" void func_00248000(uint16_t);
+extern "C" void func_0021F740(uint32_t);
+extern "C" uint64_t func_0011FB40(uint64_t, uint64_t);
 extern "C" void func_001570B0();
 extern "C" int32_t func_00317AC0(uint32_t, ee_address_t);
 extern "C" void func_00317D10(void*, int32_t);
 extern "C" int32_t func_0030A270(GameLeafAnimationCursor30A270*);
+extern "C" int32_t func_0030A540(const GameLeafOwner30A540*);
+extern "C" int32_t func_0030AA20();
+extern "C" int func_0030AA90(void*, uint16_t);
+extern "C" bool func_0030AAF0(float, float, uint8_t*);
 extern "C" int32_t func_0013EC20(uint16_t, uint16_t);
 extern "C" void func_0030A670(uint32_t*, uint8_t*, uint32_t, uint32_t);
+extern "C" void func_003078F0(int32_t*, int32_t*, uint32_t, uint32_t);
 extern "C" void func_0030A400(GameLeafOwner30A400*, int32_t);
 extern "C" void func_00307B30(int*, int, int*, int*, int*, int*);
 extern "C" uint64_t* func_003084D0(float, float, float, float, uint64_t*,
@@ -56,22 +131,26 @@ extern "C" uint64_t* func_003084D0(float, float, float, float, uint64_t*,
 extern "C" void func_00307F30(const GameLeafAnimationRenderDescriptor307F30*, int32_t*, int32_t*, int32_t*, int32_t*);
 extern "C" void func_00305A00(GameLeafRecord305A00*, int32_t, int32_t);
 extern "C" int32_t func_0030ABB0(uint8_t*, uint32_t, uint32_t);
+extern "C" bool func_0030ACA0(void*, uint8_t*, uint8_t*, uint8_t*);
+extern "C" bool func_0030AD00(uint8_t*, uint8_t, uint8_t, uint8_t, uint8_t);
 extern "C" int32_t func_00125388(int32_t, int32_t);
 extern "C" uint64_t* func_0012F7A0(uint64_t*, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" int32_t func_00135DD0(int32_t);
 extern "C" uint32_t func_00135D90(uint32_t);
 extern "C" uint64_t* func_00136640(uint64_t*);
+extern "C" uint64_t* func_00136580(uint64_t*, uint64_t);
+extern "C" uint64_t* func_001365B0(uint64_t*, uint64_t);
+extern "C" uint64_t* func_001365E0(uint64_t*, uint64_t);
+extern "C" uint64_t* func_00136610(uint64_t*, uint64_t);
+extern "C" uint64_t* func_00136670(uint64_t*, uint64_t);
+extern "C" uint64_t* func_001366A0(uint64_t*, uint64_t);
+extern "C" uint64_t* func_001366D0(uint64_t*);
 extern "C" uint64_t* func_003069D0(void*, int16_t, int16_t, int16_t, int16_t,
                                   int32_t, int32_t, int32_t, int32_t,
                                   uint8_t, uint8_t, uint8_t, uint8_t, uint32_t, uint32_t);
 
 namespace bleach::pc::fallback {
 namespace {
-
-struct Fault {
-    ee_address_t pc;
-    const char* reason;
-};
 
 // This region lies at the top of EE RAM, above the PC boot allocations.
 constexpr ee_address_t stack_top = ram_end - 16;
@@ -102,13 +181,17 @@ private:
 };
 
 uint32_t invoke_lifted(State& state, ee_address_t target, uint32_t a0,
-                       uint32_t a1 = 0, uint32_t a2 = 0)
+                       uint32_t a1 = 0, uint32_t a2 = 0,
+                       uint32_t a3 = 0, uint32_t t0 = 0, uint32_t t1 = 0)
 {
     auto& ra = state.gpr[31].lo;
     const auto saved_ra = ra;
     state.gpr[4].lo = sx32(a0);
     state.gpr[5].lo = sx32(a1);
     state.gpr[6].lo = sx32(a2);
+    state.gpr[7].lo = sx32(a3);
+    state.gpr[8].lo = sx32(t0);
+    state.gpr[9].lo = sx32(t1);
     ra = 0;
     call(state, target, 0);
     ra = saved_ra;
@@ -236,6 +319,214 @@ bool native_call(State& state, ee_address_t target)
     const auto t1 = static_cast<uint32_t>(state.gpr[9].lo);
     auto& v0 = state.gpr[2].lo;
     switch (target) {
+    case 0x001001E0:
+        v0 = sx32(static_cast<uint32_t>(state.gpr[28].lo) - 0x7b68u);
+        return true;
+    case 0x0011FB40:
+        v0 = func_0011FB40(state.gpr[4].lo, state.gpr[5].lo);
+        return true;
+    case 0x0021F5A0:
+    case 0x0021F210: {
+        using Step = int32_t (*)(void*);
+        const auto step = reinterpret_cast<Step>(bleach_pc_resolve_native(target));
+        if (!step) return false;
+        v0 = sx32(static_cast<uint32_t>(step(ram(target, a0, 0x34c, 4))));
+        return true;
+    }
+    case 0x00122B50:
+        func_00122B50(ram(target, a0, 16, 16), ram(target, a1, 16, 16), ram(target, a2, 16, 16));
+        return true;
+    case 0x00122B70:
+        state.fpr[0] = bits(func_00122B70(ram(target, a0, 16, 16)));
+        return true;
+    case 0x00123EF0:
+        func_00123EF0(ram(target, a0, 16, 16), ram(target, a1, 16, 16), ram(target, a2, 16, 16));
+        return true;
+    case 0x00124C38:
+        func_00124C38(ram(target, a0, 0x40, 16), ram(target, a1, 16, 16));
+        return true;
+    case 0x00124090:
+        func_00124090(reinterpret_cast<float*>(ram(target, a0, 48, 16)),
+                      reinterpret_cast<const float*>(ram(target, a1, 48, 16)),
+                      reinterpret_cast<const float*>(ram(target, a2, 48, 16)));
+        return true;
+    case 0x001240D0:
+        func_001240D0(ram(target, a0, 16, 16), ram(target, a1, 16, 16), ram(target, a2, 64, 16));
+        return true;
+    case 0x00124100:
+        func_00124100(ram(target, a0, 16, 16), ram(target, a1, 16, 16), ram(target, a2, 48, 16));
+        return true;
+    case 0x00124200:
+        state.fpr[0] = bits(func_00124200(ram(target, a0, 16, 16), ram(target, a1, 16, 16)));
+        return true;
+    case 0x00124260:
+        store<Quad>(target, a0, std::bit_cast<Quad>(state.vf[0]));
+        return true;
+    case 0x0012E880:
+        v0 = sx32(func_0012E880());
+        return true;
+    case 0x0012E890:
+        v0 = func_0012E890();
+        return true;
+    case 0x0012E8C0:
+        v0 = sx32(func_0012E8C0());
+        return true;
+    case 0x00136580: case 0x001365B0: case 0x001365E0:
+    case 0x00136610: case 0x00136670: case 0x001366A0: {
+        // The A+D packet writers share the same address and value ABI.
+        constexpr decltype(&func_00136580) writers[]{
+            func_00136580, func_001365B0, func_001365E0, func_00136610,
+            nullptr, func_00136670, func_001366A0,
+        };
+        const auto writer = writers[(target - 0x00136580u) / 0x30u];
+        v0 = sx32(ee_address(writer(optional_output<uint64_t>(target, a0, 4), state.gpr[5].lo)));
+        return true;
+    }
+    case 0x001366D0:
+        v0 = sx32(ee_address(func_001366D0(optional_output<uint64_t>(target, a0, 4))));
+        return true;
+    case 0x00149AA0:
+        v0 = sx32(func_00149AA0(static_cast<uint16_t>(a0)));
+        return true;
+    case 0x00149AB0:
+        func_00149AB0(a0, static_cast<uint16_t>(a1));
+        return true;
+    case 0x001A09C0:
+        v0 = sx32(func_001A09C0());
+        return true;
+    case 0x0023C050:
+        func_0023C050(static_cast<uint16_t>(a0), static_cast<uint16_t>(a1), static_cast<uint8_t>(a2));
+        return true;
+    case 0x00244F00:
+        func_00244F00(a0);
+        return true;
+    case 0x00244F90:
+        func_00244F90(static_cast<uint16_t>(a0));
+        return true;
+    case 0x00244F20:
+        v0 = func_00244F20();
+        return true;
+    case 0x002478E0: case 0x002478F0: case 0x00247900:
+    case 0x00247910: case 0x00247920: case 0x00247930: {
+        constexpr decltype(&func_002478E0) resource_key[]{
+            func_002478E0, func_002478F0, func_00247900,
+            func_00247910, func_00247920, func_00247930,
+        };
+        v0 = sx32(resource_key[(target - 0x002478E0u) / 0x10u]());
+        return true;
+    }
+    case 0x00247940:
+        func_00247940();
+        return true;
+    case 0x00247F70:
+        func_00247F70(a0);
+        return true;
+    case 0x002481B0: case 0x002481C0: case 0x002481D0: {
+        constexpr decltype(&func_002481B0) action[]{func_002481B0, func_002481C0, func_002481D0};
+        action[(target - 0x002481B0u) / 0x10u]();
+        return true;
+    }
+    case 0x002482A0:
+        state.fpr[0] = bits(func_002482A0(signed32(a0)));
+        return true;
+    case 0x002482D0:
+        v0 = sx32(func_002482D0());
+        return true;
+    case 0x00248470:
+        v0 = sx32(func_00248470(signed32(a0)));
+        return true;
+    case 0x00256D60:
+        v0 = sx32(func_00256D60(a0));
+        return true;
+    case 0x00256DB0:
+        v0 = sx32(func_00256DB0(a0));
+        return true;
+    case 0x0024C4D0:
+        v0 = sx32(static_cast<uint32_t>(func_0024C4D0()));
+        return true;
+    case 0x0029D3D0:
+        v0 = sx32(static_cast<uint32_t>(func_0029D3D0(static_cast<uint8_t>(a0),
+                                                     static_cast<uint8_t>(a1))));
+        return true;
+    case 0x0029D470:
+        v0 = sx32(static_cast<uint32_t>(func_0029D470(static_cast<uint8_t>(a0))));
+        return true;
+    case 0x0030A370: {
+        auto* cursor = reinterpret_cast<GameLeafAnimationCursor30A370*>(
+            ram(target, a0, sizeof(GameLeafAnimationCursor30A370), alignof(GameLeafAnimationCursor30A370)));
+        v0 = func_0030A370(cursor);
+        return true;
+    }
+    case 0x0030A750:
+        v0 = sx32(ee_address(func_0030A750(a0, a1, a2, static_cast<uint16_t>(a3))));
+        return true;
+    case 0x0030A5F0: {
+        const auto* owner = reinterpret_cast<const GameLeafOwner30A5F0*>(
+            ram(target, a0, sizeof(GameLeafOwner30A5F0), alignof(GameLeafOwner30A5F0)));
+        v0 = sx32(static_cast<uint32_t>(func_0030A5F0(owner)));
+        return true;
+    }
+    case 0x00313820:
+        v0 = sx32(ee_address(func_00313820(ram(target, a0, sizeof(uint32_t), alignof(uint32_t)),
+                                         signed32(a1))));
+        return true;
+    case 0x00313770:
+        func_00313770(a0);
+        return true;
+    case 0x0012F390:
+        func_0012F390();
+        return true;
+    case 0x00126130:
+        v0 = a0 && a1 ? sx32(ee_address(func_00126130(ram(target, a0, a1, 1), a1))) : 0;
+        return true;
+    case 0x00241680: {
+        auto* object = reinterpret_cast<GameLeafObject241680*>(
+            ram(target, a0, sizeof(GameLeafObject241680), alignof(GameLeafObject241680)));
+        func_00241680(object);
+        return true;
+    }
+    case 0x002A5440:
+        func_002A5440();
+        return true;
+    case 0x00310460:
+        func_00310460();
+        return true;
+    case 0x00246310:
+        v0 = sx32(func_00246310());
+        return true;
+    case 0x0024C5D0:
+        func_0024C5D0();
+        return true;
+    case 0x00237A40:
+        func_00237A40(as_float(state.fpr[12]));
+        return true;
+    case 0x002915A0:
+        func_002915A0();
+        return true;
+    case 0x00285DB0:
+        func_00285DB0();
+        return true;
+    case 0x002CC4E0:
+        v0 = func_002CC4E0();
+        return true;
+    case 0x002DDAA0:
+        func_002DDAA0();
+        return true;
+    case 0x002DDB00:
+        func_002DDB00();
+        return true;
+    case 0x002DE2F0:
+        func_002DE2F0(signed32(a0), signed32(a1));
+        return true;
+    case 0x002DF250:
+        func_002DF250();
+        return true;
+    case 0x00248000:
+        func_00248000(static_cast<uint16_t>(a0));
+        return true;
+    case 0x0021F740:
+        func_0021F740(a0);
+        return true;
     case 0x003153A0: {
         const auto load_save = reinterpret_cast<int32_t (*)()>(bleach_pc_resolve_native(target));
         if (!load_save) return false;
@@ -296,6 +587,15 @@ bool native_call(State& state, ee_address_t target)
     case 0x0013F5A0:
         func_0013F5A0(a0);
         return true;
+    case 0x0013F580:
+        func_0013F580(a0);
+        return true;
+    case 0x0013F530:
+        func_0013F530();
+        return true;
+    case 0x0023A5B0:
+        func_0023A5B0();
+        return true;
     case 0x0013F9F0:
         v0 = sx32(func_0013F9F0(a0, a1, static_cast<uint16_t>(a2), static_cast<uint16_t>(a3), t0, t1));
         return true;
@@ -305,8 +605,17 @@ bool native_call(State& state, ee_address_t target)
     case 0x00137D70:
         v0 = sx32(func_00137D70(a0));
         return true;
+    case 0x00137E10:
+        v0 = sx32(func_00137E10(a0));
+        return true;
     case 0x00126480:
         v0 = sx32(func_00126480(a0, a1));
+        return true;
+    case 0x00125CB0:
+        v0 = sx32(ee_address(func_00125CB0(a0)));
+        return true;
+    case 0x00125B50:
+        func_00125B50(a0);
         return true;
     case 0x00125A40:
         func_00125A40(a0, a1, a2);
@@ -409,6 +718,29 @@ bool native_call(State& state, ee_address_t target)
         }
         v0 = sx32(a0);
         return true;
+    case 0x0011D830: {
+        // strcpy, used to copy the disc path into an EE stream request.
+        for (ee_address_t offset = 0;; ++offset) {
+            const auto byte = load<uint8_t>(target, a1 + offset);
+            store<uint8_t>(target, a0 + offset, byte);
+            if (byte == 0) break;
+        }
+        v0 = sx32(a0);
+        return true;
+    }
+    case 0x00134AA0:
+        if (a0) return false;
+        pc_hal::set_bgm_volume(static_cast<int32_t>(a1));
+        return true;
+    case 0x00134B60:
+        if (a0 || a1) return false;
+        pc_hal::set_bgm_paused(true);
+        return true;
+    case 0x00134C20:
+    case 0x00134CD0:
+        if (a0) return false;
+        pc_hal::set_bgm_paused(target == 0x00134C20u);
+        return true;
     case 0x00304DE0:
         measure_text(target, a0, a1, a2);
         return true;
@@ -433,6 +765,20 @@ bool native_call(State& state, ee_address_t target)
         v0 = sx32(func_0030A270(reinterpret_cast<GameLeafAnimationCursor30A270*>(
             ram(target, a0, sizeof(GameLeafAnimationCursor30A270), alignof(GameLeafAnimationCursor30A270)))));
         return true;
+    case 0x0030A540:
+        v0 = sx32(func_0030A540(reinterpret_cast<const GameLeafOwner30A540*>(
+            ram(target, a0, sizeof(GameLeafOwner30A540), alignof(GameLeafOwner30A540)))));
+        return true;
+    case 0x0030AA20:
+        v0 = sx32(func_0030AA20());
+        return true;
+    case 0x0030AA90:
+        v0 = sx32(func_0030AA90(ram(target, a0, 0x2e, 2), static_cast<uint16_t>(a1)));
+        return true;
+    case 0x0030AAF0:
+        v0 = func_0030AAF0(as_float(state.fpr[12]), as_float(state.fpr[13]),
+                           reinterpret_cast<uint8_t*>(ram(target, a0, 0x2c, 4)));
+        return true;
     case 0x0030A6B0: {
         const auto first = invoke_lifted(state, 0x00139850u, a1, 0);
         const auto second = invoke_lifted(state, 0x00139850u, a1, 1);
@@ -445,11 +791,7 @@ bool native_call(State& state, ee_address_t target)
                       optional_output<int32_t>(target, a3), optional_output<int32_t>(target, t0));
         return true;
     case 0x003078F0: {
-        std::array<uint32_t, 6> descriptor{};
-        int width = 0, height = 0;
-        func_0030A670(descriptor.data(), optional_output<uint8_t>(target, a2), 0, a3);
-        func_00307B30(reinterpret_cast<int*>(descriptor.data()), 0, optional_output<int>(target, a0),
-                      optional_output<int>(target, a1), &width, &height);
+        func_003078F0(optional_output<int>(target, a0), optional_output<int>(target, a1), a2, a3);
         return true;
     }
     case 0x003084D0:
@@ -465,6 +807,15 @@ bool native_call(State& state, ee_address_t target)
         return true;
     case 0x0030ABB0:
         v0 = sx32(func_0030ABB0(optional_output<uint8_t>(target, a0, 0x24), a1, a2));
+        return true;
+    case 0x0030ACA0:
+        v0 = func_0030ACA0(ram(target, a0, 0x1b, 2), optional_output<uint8_t>(target, a1),
+                           optional_output<uint8_t>(target, a2), optional_output<uint8_t>(target, a3));
+        return true;
+    case 0x0030AD00:
+        v0 = func_0030AD00(optional_output<uint8_t>(target, a0, 0x1c),
+                           static_cast<uint8_t>(a1), static_cast<uint8_t>(a2),
+                           static_cast<uint8_t>(a3), static_cast<uint8_t>(t0));
         return true;
     case 0x003069D0: {
         const auto sp = static_cast<ee_address_t>(state.gpr[29].lo);
@@ -485,6 +836,14 @@ bool native_call(State& state, ee_address_t target)
 } // namespace
 
 namespace {
+State& native_task_state(ee_address_t target)
+{
+    if (!active_state) {
+        fault(target, "native task helper requires an active EE frame");
+    }
+    return *active_state;
+}
+
 uint32_t run_save_helper(EeAddress address)
 {
     if (!active_state) {
@@ -493,6 +852,653 @@ uint32_t run_save_helper(EeAddress address)
     return invoke_lifted(*active_state, address, 0);
 }
 } // namespace
+
+extern "C" uint32_t func_00139850(ee_address_t archive, uint32_t index)
+{
+    return archive ? invoke_lifted(native_task_state(0x00139850u), 0x00139850u, archive, index) : 0;
+}
+
+extern "C" void func_001542C0(void* object, ee_address_t archive, uint32_t index,
+                             uint32_t flags, uint32_t style, uint32_t channel)
+{
+    invoke_lifted(native_task_state(0x001542C0u), 0x001542C0u,
+                  ee_address(object), archive, index, flags, style, channel);
+}
+
+extern "C" void func_00154120(float x, float y, void* object)
+{
+    auto* position = static_cast<std::byte*>(object) + 0x10;
+    const std::array coordinates{x, y};
+    std::memcpy(position, coordinates.data(), sizeof(coordinates));
+}
+
+extern "C" void* func_002484A0(uint64_t index)
+{
+    constexpr EeAddress target = 0x002484A0u;
+    const auto address = invoke_lifted(native_task_state(target), target, static_cast<uint32_t>(index));
+    return address ? ram(target, address, sizeof(uint32_t), alignof(uint32_t)) : nullptr;
+}
+
+extern "C" uint8_t func_002CB830()
+{
+    constexpr EeAddress target = 0x002CB830u;
+    return static_cast<uint8_t>(invoke_lifted(native_task_state(target), target, 0));
+}
+
+extern "C" void* func_002CB040(uint32_t id)
+{
+    constexpr EeAddress target = 0x002CB040u;
+    const auto address = invoke_lifted(native_task_state(target), target, id);
+    return address ? ram(target, address, 1, 1) : nullptr;
+}
+
+extern "C" void* func_002CBA80(void* current)
+{
+    constexpr EeAddress target = 0x002CBA80u;
+    const auto address = invoke_lifted(native_task_state(target), target, ee_address(current));
+    // The native callers read through the word at offset 0x498.
+    return address ? ram(target, address, 0x49C, alignof(uint32_t)) : nullptr;
+}
+
+extern "C" void* func_002CB1D0(uint16_t id)
+{
+    constexpr EeAddress target = 0x002CB1D0u;
+    const auto address = invoke_lifted(native_task_state(target), target, id);
+    return address ? ram(target, address, 1, 1) : nullptr;
+}
+
+extern "C" void* func_002CB350(uint32_t key)
+{
+    constexpr EeAddress target = 0x002CB350u;
+    const auto address = invoke_lifted(native_task_state(target), target, key);
+    return address ? ram(target, address, 1, 1) : nullptr;
+}
+
+extern "C" int32_t func_00256910(uint32_t resource, int32_t query, int32_t flags)
+{
+    constexpr EeAddress target = 0x00256910u;
+    return signed32(invoke_lifted(native_task_state(target), target, resource,
+                                  static_cast<uint32_t>(query), static_cast<uint32_t>(flags)));
+}
+
+extern "C" void* func_00149BE0(const void* asset)
+{
+    constexpr EeAddress target = 0x00149BE0u;
+    const auto address = invoke_lifted(native_task_state(target), target, ee_address(asset));
+    return address ? ram(target, address, 1, 1) : nullptr;
+}
+
+extern "C" uint32_t func_00149D00(const void* asset, uint32_t index, uint16_t key)
+{
+    constexpr EeAddress target = 0x00149D00u;
+    return invoke_lifted(native_task_state(target), target, ee_address(asset), index, key);
+}
+
+extern "C" uint32_t func_00149BF0(const void* asset, uint32_t index, uint32_t key)
+{
+    constexpr EeAddress target = 0x00149BF0u;
+    return invoke_lifted(native_task_state(target), target, ee_address(asset), index, key);
+}
+
+extern "C" uint32_t func_00149D70(const void* asset)
+{
+    constexpr EeAddress target = 0x00149D70u;
+    return invoke_lifted(native_task_state(target), target, ee_address(asset));
+}
+
+extern "C" ee_address_t func_0016F170(uint32_t key, uint32_t index)
+{
+    constexpr EeAddress target = 0x0016F170u;
+    return invoke_lifted(native_task_state(target), target, key, index);
+}
+
+extern "C" ee_address_t func_0013F470()
+{
+    constexpr EeAddress target = 0x0013F470u;
+    return invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_00123F20(void* output, const void* left, const void* right)
+{
+    std::array<float, 4> first;
+    std::array<float, 3> second;
+    std::memcpy(first.data(), left, sizeof(first));
+    std::memcpy(second.data(), right, sizeof(second));
+    for (size_t lane = 0; lane < second.size(); ++lane) {
+        first[lane] += second[lane];
+    }
+    std::memcpy(output, first.data(), sizeof(first));
+}
+
+extern "C" uint32_t func_00145960(ee_address_t resource)
+{
+    constexpr EeAddress target = 0x00145960u;
+    return invoke_lifted(native_task_state(target), target, resource);
+}
+
+extern "C" uint32_t func_00161A00(uint16_t key, uint8_t mode)
+{
+    constexpr EeAddress target = 0x00161A00u;
+    return invoke_lifted(native_task_state(target), target, key, mode);
+}
+
+extern "C" uint32_t func_001618C0(uint8_t selector)
+{
+    constexpr EeAddress target = 0x001618C0u;
+    return invoke_lifted(native_task_state(target), target, selector);
+}
+
+extern "C" uint32_t func_001A12D0()
+{
+    constexpr EeAddress target = 0x001A12D0u;
+    return invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" uint32_t func_00161930() { return func_00137D70(0x0004001Eu); }
+extern "C" uint32_t func_00161940() { return func_00137D70(0x0004001Du); }
+extern "C" uint32_t func_00161950() { return func_00137D70(0x0004001Cu); }
+extern "C" uint32_t func_00161960() { return func_00137D70(0x0004001Bu); }
+extern "C" uint32_t func_00161970() { return func_00137D70(0x0004001Au); }
+
+extern "C" uint32_t func_00148420(const void* object, uint32_t selector)
+{
+    constexpr EeAddress target = 0x00148420u;
+    return invoke_lifted(native_task_state(target), target, ee_address(object), selector);
+}
+
+extern "C" void func_00148480(ee_address_t resource, uint32_t flags, uint32_t mode)
+{
+    constexpr EeAddress target = 0x00148480u;
+    invoke_lifted(native_task_state(target), target, resource, flags, mode);
+}
+
+extern "C" void func_00148500(ee_address_t resource, float first, float second)
+{
+    constexpr EeAddress target = 0x00148500u;
+    auto& state = native_task_state(target);
+    state.fpr[12] = bits(first);
+    state.fpr[13] = bits(second);
+    invoke_lifted(state, target, resource);
+}
+
+extern "C" void func_00148530(ee_address_t resource)
+{
+    constexpr EeAddress target = 0x00148530u;
+    invoke_lifted(native_task_state(target), target, resource);
+}
+
+extern "C" void func_00124C38(void* matrix, const void* vector)
+{
+    std::memmove(static_cast<std::byte*>(matrix) + 0x30, vector, 16);
+}
+
+extern "C" void func_00246860(void* position, uint32_t* amount, uint32_t mode)
+{
+    constexpr EeAddress target = 0x00246860u;
+    auto& state = native_task_state(target);
+    auto& sp = state.gpr[29].lo;
+    const auto saved_sp = sp;
+    const EeAddress slot = static_cast<EeAddress>(sp) - 16;
+    store<uint32_t>(target, slot, 0);
+    sp = sx32(slot);
+    try {
+        invoke_lifted(state, target, ee_address(position), slot, mode);
+        *amount = load<uint32_t>(target, slot);
+    } catch (...) {
+        sp = saved_sp;
+        throw;
+    }
+    sp = saved_sp;
+}
+
+extern "C" int32_t func_00160DC0(uint16_t resource)
+{
+    constexpr EeAddress target = 0x00160DC0u;
+    return signed32(invoke_lifted(native_task_state(target), target, resource));
+}
+
+extern "C" void func_001AA000(uint32_t selector, uint32_t actor)
+{
+    constexpr EeAddress target = 0x001AA000u;
+    invoke_lifted(native_task_state(target), target, selector, actor);
+}
+
+extern "C" void func_0013F460(ee_address_t payload, ee_address_t callback)
+{
+    constexpr EeAddress target = 0x0013F460u;
+    invoke_lifted(native_task_state(target), target, payload, callback);
+}
+
+extern "C" void func_0013F5B0(ee_address_t callback, int32_t priority)
+{
+    constexpr EeAddress target = 0x0013F5B0u;
+    invoke_lifted(native_task_state(target), target, callback, static_cast<uint32_t>(priority));
+}
+
+extern "C" void func_0013F590(ee_address_t callback)
+{
+    constexpr EeAddress target = 0x0013F590u;
+    invoke_lifted(native_task_state(target), target, callback);
+}
+
+extern "C" void func_0013F570(ee_address_t callback)
+{
+    constexpr EeAddress target = 0x0013F570u;
+    invoke_lifted(native_task_state(target), target, callback);
+}
+
+extern "C" void bleach_pc_invoke_ee_event(uint32_t mode, uint32_t event,
+                                         ee_address_t callback, void* callback_data)
+{
+    constexpr EeAddress target = 0x001265F0u;
+    invoke_lifted(native_task_state(target), target, mode, event, callback, ee_address(callback_data));
+}
+
+extern "C" void func_001265F0(uint32_t mode, uint32_t event, uintptr_t callback, void* callback_data)
+{
+    constexpr EeAddress target = 0x001265F0u;
+    const auto address = static_cast<EeAddress>(callback);
+    if (callback == address || callback == sx32(address)) {
+        bleach_pc_invoke_ee_event(mode, event, address, callback_data);
+        return;
+    }
+    const auto resolved = find_ee_code_address(reinterpret_cast<EeCodePointer>(callback));
+    if (!resolved) throw Fault{target, "unregistered native EE callback", callback};
+    bleach_pc_invoke_ee_event(mode, event, *resolved, callback_data);
+}
+
+extern "C" void func_001427C0(uint32_t mode, const void* object)
+{
+    constexpr EeAddress target = 0x001427C0u;
+    invoke_lifted(native_task_state(target), target, mode, ee_address(object));
+}
+
+extern "C" int32_t func_002DDE40()
+{
+    return 0;
+}
+
+extern "C" void func_002DDDD0()
+{
+    *ee_data_pointer<uint32_t>(0x00333A40u) = 0;
+}
+
+BLEACH_PC_EE_BRIDGE(002DDE40, func_002DDE40)
+BLEACH_PC_EE_BRIDGE(002DDDD0, func_002DDDD0)
+BLEACH_PC_EE_BRIDGE(0027C060, func_002DDE40)
+BLEACH_PC_EE_BRIDGE(0026AC70, func_002DDE40)
+
+extern "C" void func_0027BF80()
+{
+    *ee_data_pointer<ee_address_t>(0x00340998u) = 0;
+}
+
+extern "C" int32_t func_0027BF90(uint8_t* payload)
+{
+    const auto frame = payload[0x0A]++;
+    return frame < 8;
+}
+
+BLEACH_PC_EE_BRIDGE(0027BF80, func_0027BF80)
+BLEACH_PC_EE_BRIDGE(0027BF90, func_0027BF90)
+
+extern "C" int32_t func_0030D240()
+{
+    *ee_data_pointer<EeAddress>(0x00340A48u) = 0;
+    return 0;
+}
+
+BLEACH_PC_EE_BRIDGE(0030D240, func_0030D240)
+
+extern "C" int32_t func_0014E320()
+{
+    *ee_data_pointer<EeAddress>(0x00340848u) = 0;
+    return 0;
+}
+
+extern "C" void func_0014E310()
+{
+    *ee_data_pointer<uint8_t>(0x0034084Cu) = 0;
+    func_0014E320();
+}
+
+BLEACH_PC_EE_BRIDGE(0014E310, func_0014E310)
+BLEACH_PC_EE_BRIDGE(0014E320, func_0014E320)
+
+extern "C" int32_t func_0030E9F0()
+{
+    auto& handles = *ee_data_pointer<ee_address_t[3]>(0x00340A4Cu);
+    std::fill(std::begin(handles), std::end(handles), 0);
+    return 0;
+}
+
+BLEACH_PC_EE_BRIDGE(0030E9F0, func_0030E9F0)
+
+extern "C" int32_t func_0014B050()
+{
+    *ee_data_pointer<EeAddress>(0x00340840u) = 0;
+    auto& entries = *ee_data_pointer<ee_address_t[32][2]>(0x00387F30u);
+    for (auto& entry : entries) entry[0] = 0;
+    return 0;
+}
+
+BLEACH_PC_EE_BRIDGE(0014B050, func_0014B050)
+
+extern "C" int32_t func_00132B20(int32_t handle)
+{
+    constexpr EeAddress target = 0x00132B20u;
+    return signed32(invoke_lifted(native_task_state(target), target, static_cast<uint32_t>(handle)));
+}
+
+extern "C" void func_0020EB40(uint32_t first, uint32_t second, uint32_t mode)
+{
+    constexpr EeAddress target = 0x0020EB40u;
+    invoke_lifted(native_task_state(target), target, first, second, mode);
+}
+
+extern "C" void func_0013ECE0(int64_t mask)
+{
+    constexpr EeAddress target = 0x0013ECE0u;
+    invoke_lifted(native_task_state(target), target, static_cast<uint32_t>(mask));
+}
+
+extern "C" void bleach_pc_setup_model(float scale, void* object, void* resource, uint32_t flags)
+{
+    constexpr EeAddress target = 0x00149DF0u;
+    auto& state = native_task_state(target);
+    state.fpr[12] = bits(scale);
+    invoke_lifted(state, target, ee_address(object), ee_address(resource), flags);
+}
+
+extern "C" sceVu0FMATRIX* func_00149BD0(void* object, uint32_t index)
+{
+    constexpr EeAddress target = 0x00149BD0u;
+    const auto address = invoke_lifted(native_task_state(target), target, ee_address(object), index);
+    return address ? ee_data_pointer<sceVu0FMATRIX>(address) : nullptr;
+}
+
+extern "C" void func_00249350(uint32_t value)
+{
+    constexpr EeAddress target = 0x00249350u;
+    invoke_lifted(native_task_state(target), target, value);
+}
+
+extern "C" void func_00144DA0(uint32_t value)
+{
+    constexpr EeAddress target = 0x00144DA0u;
+    invoke_lifted(native_task_state(target), target, value);
+}
+
+extern "C" void func_001484A0(uint32_t resource, uint32_t mode, uint32_t alpha)
+{
+    constexpr EeAddress target = 0x001484A0u;
+    invoke_lifted(native_task_state(target), target, resource, mode, alpha);
+}
+
+extern "C" void func_0014AF30(ee_address_t resource, ee_address_t transform, uint32_t flags)
+{
+    constexpr EeAddress target = 0x0014AF30u;
+    invoke_lifted(native_task_state(target), target, resource, transform, flags);
+}
+
+extern "C" void func_001484E0(float x, float y, float z, uint32_t resource)
+{
+    constexpr EeAddress target = 0x001484E0u;
+    auto& state = native_task_state(target);
+    state.fpr[12] = bits(x);
+    state.fpr[13] = bits(y);
+    state.fpr[14] = bits(z);
+    invoke_lifted(state, target, resource);
+}
+
+extern "C" void func_00261CF0(void* object)
+{
+    constexpr EeAddress target = 0x00149D70u;
+    invoke_lifted(native_task_state(target), target, ee_address(object));
+}
+
+BLEACH_PC_EE_BRIDGE(00261CF0, func_00261CF0)
+
+extern "C" void func_002D6D50()
+{
+    constexpr EeAddress target = 0x002D6D50u;
+    invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_001B1D40()
+{
+    constexpr EeAddress target = 0x001B1D40u;
+    invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_001B1D80()
+{
+    constexpr EeAddress target = 0x001B1D80u;
+    invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void* func_001452C0(void* object, uint32_t index)
+{
+    constexpr EeAddress target = 0x001452C0u;
+    const auto address = invoke_lifted(native_task_state(target), target, ee_address(object), index);
+    return address ? ram(target, address, 0x10, 4) : nullptr;
+}
+
+extern "C" int32_t func_002911D0()
+{
+    *ee_data_pointer<uint32_t>(0x003409A0u) = 0;
+    return 0;
+}
+
+extern "C" void func_00290CE0()
+{
+    func_002911D0();
+}
+
+BLEACH_PC_EE_BRIDGE(00290CE0, func_00290CE0)
+BLEACH_PC_EE_BRIDGE(002911D0, func_002911D0)
+BLEACH_PC_EE_BRIDGE(00248520, func_00261CF0)
+
+extern "C" void func_00248530(const uint8_t* object)
+{
+    if ((object[0x1A] & 1u) || *ee_data_pointer<uint8_t>(0x00340968u) || object[0x18] == 3u) {
+        return;
+    }
+    constexpr EeAddress target = 0x001427E0u;
+    uint32_t resource;
+    std::memcpy(&resource, object + 4, sizeof(resource));
+    invoke_lifted(native_task_state(target), target, 0, resource);
+}
+
+BLEACH_PC_EE_BRIDGE(00248530, func_00248530)
+
+extern "C" int32_t func_001B1D20()
+{
+    constexpr EeAddress target = 0x001B1D20u;
+    return signed32(invoke_lifted(native_task_state(target), target, 0));
+}
+
+extern "C" int32_t func_001B1D60()
+{
+    constexpr EeAddress target = 0x001B1D60u;
+    return signed32(invoke_lifted(native_task_state(target), target, 0));
+}
+
+extern "C" uint32_t func_001B1CF0()
+{
+    constexpr EeAddress target = 0x001B1CF0u;
+    return invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" uint32_t func_001B1D00()
+{
+    constexpr EeAddress target = 0x001B1D00u;
+    return invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_00156050(void* object)
+{
+    constexpr EeAddress target = 0x00156050u;
+    invoke_lifted(native_task_state(target), target, ee_address(object));
+}
+
+extern "C" void func_00156FA0(uint32_t object, int32_t value)
+{
+    constexpr EeAddress target = 0x00156FA0u;
+    invoke_lifted(native_task_state(target), target, object, static_cast<uint32_t>(value));
+}
+
+extern "C" void func_00156E90(uint32_t object, int32_t first, int32_t second)
+{
+    constexpr EeAddress target = 0x00156E90u;
+    invoke_lifted(native_task_state(target), target, object, static_cast<uint32_t>(first),
+                           static_cast<uint32_t>(second));
+}
+
+extern "C" uint32_t func_00151820(uint32_t object, int32_t x, int32_t y, int32_t priority, int32_t flags, int32_t mode)
+{
+    constexpr EeAddress target = 0x00151820u;
+    return invoke_lifted(native_task_state(target), target, object, static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(priority), static_cast<uint32_t>(flags),
+                           static_cast<uint32_t>(mode));
+}
+
+extern "C" void func_0012A8F0(int32_t value)
+{
+    constexpr EeAddress target = 0x0012A8F0u;
+    invoke_lifted(native_task_state(target), target, static_cast<uint32_t>(value));
+}
+
+extern "C" void func_001568D0(uint32_t object)
+{
+    constexpr EeAddress target = 0x001568D0u;
+    invoke_lifted(native_task_state(target), target, object);
+}
+
+extern "C" uint32_t func_001517F0(uint32_t object, int32_t first, int32_t second)
+{
+    constexpr EeAddress target = 0x001517F0u;
+    return invoke_lifted(native_task_state(target), target, object, static_cast<uint32_t>(first),
+                           static_cast<uint32_t>(second));
+}
+
+extern "C" void func_00153730(uint32_t object, uint32_t value)
+{
+    constexpr EeAddress target = 0x00153730u;
+    invoke_lifted(native_task_state(target), target, object, value);
+}
+
+extern "C" void func_00153A90(uint32_t object, int32_t value)
+{
+    constexpr EeAddress target = 0x00153A90u;
+    invoke_lifted(native_task_state(target), target, object, static_cast<uint32_t>(value));
+}
+
+extern "C" void func_0012A8A0(int32_t a, int32_t b, int32_t c, int32_t d)
+{
+    constexpr EeAddress target = 0x0012A8A0u;
+    invoke_lifted(native_task_state(target), target, static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c),
+                           static_cast<uint32_t>(d));
+}
+
+extern "C" void func_00155FF0(void* object)
+{
+    constexpr EeAddress target = 0x00155FF0u;
+    invoke_lifted(native_task_state(target), target, ee_address(object));
+}
+
+extern "C" void func_001B1D10()
+{
+    constexpr EeAddress target = 0x001B1D10u;
+    invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_001B1D50()
+{
+    constexpr EeAddress target = 0x001B1D50u;
+    invoke_lifted(native_task_state(target), target, 0);
+}
+
+extern "C" void func_00153FD0(float x, float y, ee_address_t object)
+{
+    constexpr EeAddress target = 0x00153FD0u;
+    auto& state = native_task_state(target);
+    state.fpr[12] = bits(x);
+    state.fpr[13] = bits(y);
+    invoke_lifted(state, target, object);
+}
+
+extern "C" float func_00153FC0(ee_address_t object)
+{
+    constexpr EeAddress target = 0x00153FC0u;
+    auto& state = native_task_state(target);
+    invoke_lifted(state, target, object);
+    return as_float(state.fpr[0]);
+}
+
+extern "C" void func_00255EC0(const void* packet)
+{
+    constexpr EeAddress target = 0x00255EC0u;
+    constexpr EeAddress packet_size = 0x30;
+    auto& state = native_task_state(target);
+    auto& sp = state.gpr[29].lo;
+    // The caller's C++ stack is outside EE RAM. Stage the packet on the
+    // current EE stack so the lifted dispatcher can read it.
+    const auto saved_sp = sp;
+    const auto address = static_cast<EeAddress>(sp) - packet_size;
+    std::memcpy(ram(target, address, packet_size, 16), packet, packet_size);
+    sp = sx32(address);
+    try {
+        invoke_lifted(state, target, address);
+    } catch (...) {
+        sp = saved_sp;
+        throw;
+    }
+    sp = saved_sp;
+}
+
+extern "C" int32_t func_00149A90()
+{
+    return signed32(invoke_lifted(native_task_state(0x00149A90u), 0x00149A90u, 0));
+}
+
+extern "C" void func_00153710(sceVu0FVECTOR* object, int32_t clear)
+{
+    invoke_lifted(native_task_state(0x00153710u), 0x00153710u, ee_address(object), clear);
+}
+
+extern "C" void func_00153250(sceVu0FVECTOR* object)
+{
+    invoke_lifted(native_task_state(0x00153250u), 0x00153250u, ee_address(object));
+}
+
+extern "C" int32_t func_00153760(sceVu0FVECTOR* object)
+{
+    return signed32(invoke_lifted(native_task_state(0x00153760u), 0x00153760u, ee_address(object)));
+}
+
+extern "C" float func_00154100(const sceVu0FVECTOR* object)
+{
+    float x;
+    std::memcpy(&x, reinterpret_cast<const std::byte*>(object) + 0x10, sizeof(x));
+    return x;
+}
+
+extern "C" float func_001540E0(const sceVu0FVECTOR* object)
+{
+    float y;
+    std::memcpy(&y, reinterpret_cast<const std::byte*>(object) + 0x14, sizeof(y));
+    return y;
+}
+
+extern "C" int16_t func_00150780(int32_t channel)
+{
+    return static_cast<int16_t>(invoke_lifted(native_task_state(0x00150780u), 0x00150780u, channel));
+}
+
+extern "C" int16_t func_001506A0(int32_t channel)
+{
+    return static_cast<int16_t>(invoke_lifted(native_task_state(0x001506A0u), 0x001506A0u, channel));
+}
 
 extern "C" int32_t func_001A0EF0() { return signed32(run_save_helper(0x001A0EF0u)); }
 extern "C" uint32_t func_001A0F60() { return run_save_helper(0x001A0F60u); }
@@ -564,6 +1570,128 @@ extern "C" int32_t func_00306BF0(const uint16_t* stream, uint8_t page)
     fault(0x00306BF0u, "text callback requires an active EE view");
 }
 
+namespace {
+
+void report_fault(const Fault& error) noexcept
+{
+    std::fprintf(stderr, "EE fallback at 0x%08X: %s", error.pc, error.reason);
+    if (error.address) {
+        std::fprintf(stderr, " (address 0x%llX)", static_cast<unsigned long long>(*error.address));
+    }
+    std::fputs(".\n", stderr);
+}
+
+abi::LiftedResult invoke_native_arguments(State& state, ee_address_t pc,
+                                          std::span<const abi::NativeArgument> arguments)
+{
+    struct CallRegisters {
+        State& state;
+        decltype(state.gpr) gpr = state.gpr;
+        decltype(state.fpr) fpr = state.fpr;
+        uint32_t depth = state.depth;
+        ~CallRegisters()
+        {
+            state.gpr = gpr;
+            state.fpr = fpr;
+            state.depth = depth;
+        }
+    } saved{state};
+
+    std::size_t integers = 0;
+    std::size_t floats = 0;
+    for (auto argument : arguments) {
+        if (argument.floating && floats < 8) {
+            ++floats;
+        } else {
+            ++integers;
+        }
+    }
+    const auto spill_bytes = integers > 8 ? (integers - 8) * sizeof(uint64_t) : 0;
+    auto sp = abi::guest_address(pc, state.gpr[29].lo);
+    if (spill_bytes > sp) fault(pc, "invalid native-to-EE argument stack");
+    sp = static_cast<ee_address_t>((sp - spill_bytes) & ~std::size_t{15});
+    state.gpr[29].lo = sx32(sp);
+    state.gpr[31].lo = 0;
+
+    integers = floats = 0;
+    for (auto argument : arguments) {
+        if (argument.floating && floats < 8) {
+            state.fpr[12 + floats++] = static_cast<uint32_t>(argument.bits);
+        } else {
+            if (integers < 8) {
+                state.gpr[4 + integers] = {argument.bits, 0};
+            } else {
+                store<uint64_t>(pc, sp + static_cast<ee_address_t>((integers - 8) * 8), argument.bits);
+            }
+            ++integers;
+        }
+    }
+    const auto lifted = find_lifted(pc);
+    if (!lifted) fault(pc, "native-to-EE bridge has no lifted entry");
+    call(state, pc, 0);
+    return {state.gpr[2].lo, state.fpr[0]};
+}
+
+} // namespace
+
+abi::LiftedResult abi::call_from_native(ee_address_t pc, std::span<const NativeArgument> arguments)
+{
+    if (active_state) return invoke_native_arguments(*active_state, pc, arguments);
+
+    State state;
+    const ActiveState active(state);
+    state.gpr[28].lo = gp;
+    state.gpr[29].lo = stack_top;
+    try {
+        return invoke_native_arguments(state, pc, arguments);
+    } catch (const Fault& error) {
+        report_fault(error);
+        std::abort();
+    }
+}
+
+extern "C" float* func_001C0E40()
+{
+    return abi::invoke_lifted_from_native<float*>(0x001C0E40u);
+}
+
+// The EE routine takes a word-sized index and returns an address in the fixed
+// RAM view. Native callers read the same RAX value as an address or a pointer.
+extern "C" uintptr_t func_0012E230(int32_t index)
+{
+    return abi::invoke_lifted_from_native<uint32_t>(0x0012E230u, index);
+}
+
+extern "C" void func_00132670(int32_t volume, uint32_t frames)
+{
+    abi::invoke_lifted_from_native<void>(0x00132670u, volume, frames);
+}
+
+extern "C" uint32_t func_001326E0()
+{
+    abi::invoke_lifted_from_native<void>(0x001326E0u);
+    return 0;
+}
+
+extern "C" void func_00132710()
+{
+    abi::invoke_lifted_from_native<void>(0x00132710u);
+}
+
+void fail_missing_native_entry(const char* symbol)
+{
+    if (!active_state) return;
+
+    const std::string_view name(symbol);
+    auto caller = static_cast<ee_address_t>(active_state->gpr[31].lo);
+    ee_address_t address;
+    if (name.starts_with("func_") && name.size() == 13) {
+        const auto end = name.data() + name.size();
+        if (std::from_chars(name.data() + 5, end, address, 16).ptr == end) caller = address;
+    }
+    fault(caller, "unimplemented native EE call");
+}
+
 bool run_entry(ee_address_t address, ee_address_t argument, int32_t& result) noexcept
 {
     return run_entry(address, argument, 0, result);
@@ -582,10 +1710,98 @@ bool run_entry(ee_address_t address, ee_address_t argument, uint32_t context, in
         result = signed32(state.gpr[2].lo);
         return true;
     } catch (const Fault& error) {
-        std::fprintf(stderr, "EE fallback at 0x%08X: %s.\n", error.pc, error.reason);
+        report_fault(error);
         return false;
     }
 }
+
+namespace {
+constexpr ee_address_t stream_pool = 0x0035E280u;
+constexpr ee_address_t stream_record_size = 0x19Cu;
+constexpr std::size_t stream_count = 16;
+constexpr ee_address_t active_stream_head = 0x0034078Cu;
+using StreamClock = std::chrono::steady_clock;
+struct StreamRequest {
+    uint32_t handle = 0;
+    StreamClock::time_point end{};
+};
+std::array<StreamRequest, stream_count> audio_stream_requests{};
+uint64_t stream_archive_size = 0;
+}
+
+bool initialize_audio_stream_requests(uint64_t archive_size) noexcept
+{
+    constexpr ee_address_t initialize_pool = 0x00137C30u;
+    constexpr ee_address_t start_iop_stream_worker = 0x0013DB40u;
+    const auto initialize = find_lifted(initialize_pool);
+    if (!initialize) return false;
+
+    State state;
+    state.gpr[28].lo = gp;
+    state.gpr[29].lo = stack_top;
+    try {
+        // Run the original EE list initialization up to the IOP thread boundary.
+        if (initialize(state, initialize_pool) != start_iop_stream_worker) return false;
+        audio_stream_requests = {};
+        stream_archive_size = archive_size;
+        return true;
+    } catch (const Fault& error) {
+        report_fault(error);
+        return false;
+    }
+}
+
+bool service_audio_stream_requests() noexcept
+{
+    constexpr ee_address_t recycle_stream = 0x00137690u;
+    const auto now = StreamClock::now();
+    auto current = *ee_data_pointer<ee_address_t>(active_stream_head);
+    for (std::size_t remaining = stream_count; current && remaining; --remaining) {
+        if (current < stream_pool || current >= stream_pool + stream_count * stream_record_size ||
+            (current - stream_pool) % stream_record_size) return false;
+        const auto record = current;
+        current = *ee_data_pointer<ee_address_t>(record + 4);
+        auto& request = audio_stream_requests[(record - stream_pool) / stream_record_size];
+        const auto handle = *ee_data_pointer<uint32_t>(record + 0x0C);
+        if (request.handle != handle) {
+            const auto offset = *ee_data_pointer<uint32_t>(record + 0x188);
+            const auto length = *ee_data_pointer<uint32_t>(record + 0x18C);
+            const auto pitch = *ee_data_pointer<uint16_t>(record + 0x2C);
+            request = {handle, now};
+            if (pitch && uint64_t{offset} + length <= stream_archive_size) {
+                // XA.PAK stores two channels of 16-byte SPU blocks with 28
+                // samples per channel. The EE passes the SPU pitch in Q12.
+                const auto samples = (length / 32u) * 28.0;
+                const auto seconds = std::chrono::duration<double>(samples * 4096.0 / (48000.0 * pitch));
+                request.end += std::chrono::duration_cast<StreamClock::duration>(seconds);
+            }
+        }
+        auto& flags = *ee_data_pointer<uint32_t>(record + 0x10);
+        if (flags & 1u) {
+            auto& fade_frames = *ee_data_pointer<uint32_t>(record + 0x20);
+            if (fade_frames && --fade_frames) continue;
+        } else if (now < request.end) {
+            continue;
+        }
+        flags |= 1u;
+        int32_t result;
+        if (!run_entry(recycle_stream, record, result)) return false;
+    }
+    return !current;
+}
+
+extern "C" void func_0012CA80()
+{
+    constexpr ee_address_t entry = 0x0012CA80u;
+    if (active_state) {
+        invoke_lifted(*active_state, entry, 0);
+        return;
+    }
+    int32_t result;
+    if (!run_entry(entry, 0, result)) std::abort();
+}
+
+BLEACH_PC_EE_BRIDGE(0012CA80, func_0012CA80)
 
 void call(State& state, ee_address_t target, ee_address_t return_address)
 {
@@ -599,6 +1815,16 @@ void call(State& state, ee_address_t target, ee_address_t return_address)
             // The save worker only uses sprintf to assemble paths from EE strings.
             format_card_path(state);
             target = static_cast<ee_address_t>(state.gpr[31].lo);
+        } else if (target == 0x00136810u && return_address == 0x00149688u) {
+            // The intro decoder still has no PC backend. A movie request
+            // cannot use the pool initialized for timed audio streams.
+            state.gpr[2].lo = 0;
+            target = static_cast<ee_address_t>(state.gpr[31].lo);
+        } else if (target == 0x00136700u && return_address == 0x001494ACu && !state.gpr[4].lo) {
+            // An unavailable intro stream has no handle in the PC HAL. Report EOF
+            // so the existing movie task can release its buffers and finish.
+            state.gpr[2].lo = sx32(0xffffffffu);
+            target = static_cast<ee_address_t>(state.gpr[31].lo);
         } else if (target == 0x001325A0u || target == 0x00131C60u || target == 0x00131C50u) {
             const auto argument = static_cast<uint32_t>(state.gpr[4].lo);
             switch (target) {
@@ -607,10 +1833,16 @@ void call(State& state, ee_address_t target, ee_address_t return_address)
             case 0x00131C50u: func_00131C50(argument); break;
             }
             target = static_cast<ee_address_t>(state.gpr[31].lo);
+        } else if ((target == 0x00134AA0u || target == 0x00134B60u ||
+                    target == 0x00134C20u || target == 0x00134CD0u) && native_call(state, target)) {
+            // These commands target the PC PCM player instead of the IOP RPC queue.
+            target = static_cast<ee_address_t>(state.gpr[31].lo);
         } else if (const auto block = find_lifted(target)) {
             target = block(state, target);
         } else if (native_call(state, target)) {
             target = static_cast<ee_address_t>(state.gpr[31].lo);
+        } else if (const auto bridge = bleach_pc_resolve_ee_bridge(target)) {
+            target = bridge(state, target);
         } else {
             fault(target, "no lifted entry or native ABI binding");
         }
@@ -620,6 +1852,33 @@ void call(State& state, ee_address_t target, ee_address_t return_address)
 
 void checkpoint(State& state, ee_address_t pc)
 {
+    static const bool trace_title = std::getenv("PC_EE_TITLE_TRACE") != nullptr;
+    if (trace_title) {
+        switch (pc) {
+        case 0x001545C0:
+        case 0x001545EC:
+        case 0x001543E0:
+        case 0x00154448:
+        case 0x001544C0:
+        case 0x001544F4:
+        case 0x001B3830:
+        case 0x001B3A50:
+        case 0x001B3ACC:
+        case 0x001B3C50:
+        case 0x001B3FA0:
+        case 0x001B42C0:
+        case 0x0023A478:
+        case 0x0023A500:
+            const auto edge = *ee_data_pointer<uint32_t>(0x0035A694u);
+            if ((pc >= 0x001543E0 && pc <= 0x001544F4) && !edge) break;
+            std::fprintf(stderr, "EE title pc=%08X ra=%08X a0=%08X a1=%08X a3=%08X v0=%08X s0=%08X s3=%08X pad_edge=%08X\n",
+                         pc, static_cast<uint32_t>(state.gpr[31].lo),
+                         static_cast<uint32_t>(state.gpr[4].lo), static_cast<uint32_t>(state.gpr[5].lo),
+                         static_cast<uint32_t>(state.gpr[7].lo), static_cast<uint32_t>(state.gpr[2].lo),
+                         static_cast<uint32_t>(state.gpr[16].lo), static_cast<uint32_t>(state.gpr[19].lo), edge);
+            break;
+        }
+    }
     if (!state.remaining) {
         fault(pc, "execution budget exhausted");
     }
@@ -633,7 +1892,7 @@ void checkpoint(State& state, ee_address_t pc)
 
 std::byte* ram(ee_address_t pc, ee_address_t address, std::size_t size, std::size_t alignment)
 {
-    if (address < image_start || address >= ram_end || size > ram_end - address) {
+    if (!is_ee_ram_range(address, size)) {
         fault(pc, "memory access outside mapped EE RAM");
     }
     if (address % alignment) {

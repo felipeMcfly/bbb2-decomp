@@ -1,11 +1,14 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 #ifdef _WIN32
 #include "pc_runtime_memory.hpp"
 #include <cstdio>
 #include <cstring>
 #else
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void* destination, int32_t value, uint32_t size);
+#endif
 extern "C" void func_0011D4E8(void* destination, const void* source, uint32_t size);
 extern "C" uint32_t global_0033A010[];
 #endif

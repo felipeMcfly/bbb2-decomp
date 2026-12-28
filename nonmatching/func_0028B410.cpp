@@ -1,9 +1,12 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice_followup.hpp"
 
 extern "C" void* func_0028C830(GameLeafContext2892D0* context);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR result,
                                float x, float y, float z);
+#endif
 extern "C" float func_00310220(sceVu0FVECTOR result, void* object,
                                 int32_t mode, sceVu0FVECTOR reference);
 

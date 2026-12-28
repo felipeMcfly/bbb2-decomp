@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" int32_t func_00277AC0(GameLeafActorTaskWave*);
@@ -12,7 +13,9 @@ extern "C" void func_00123360(void*, int32_t);
 extern "C" void func_00123818(float, void*, void*);
 extern "C" void func_00124090(void*, void*, void*);
 extern "C" void func_00124C38(void*, void*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, float*);
+#endif
 extern "C" uint32_t func_0014A370(float, float*, float*, uint32_t, uint32_t);
 extern "C" void func_001C8170(void*, void*);
 extern "C" uint32_t func_0025CEA0(GameLeafActorTaskWave*);

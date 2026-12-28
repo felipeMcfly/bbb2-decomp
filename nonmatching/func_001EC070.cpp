@@ -36,7 +36,7 @@ extern "C" uint32_t func_001EC070(GameTaskObject* self)
 
         func_0025EE20(self);
         if (self->value_A48 == 0) {
-            GameTaskOwnerState* owner = self->owner_294;
+            GameTaskOwnerState* owner = self->owner();
             if (owner->state_A7 == 1) {
                 func_00257190(self, 0xC);
                 owner->state_A7 = 0;

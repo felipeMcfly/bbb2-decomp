@@ -40,9 +40,14 @@ if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed with exit code $LASTEXITCODE."
 }
 
-& $cmake --build $buildDir --target bleach_pc_modules pc_app
+& $cmake --build $buildDir --target bleach_pc_modules pc_abi_test pc_app
 if ($LASTEXITCODE -ne 0) {
     throw "Windows x64 build failed with exit code $LASTEXITCODE."
+}
+
+& (Join-Path $buildDir 'pc_abi_test.exe')
+if ($LASTEXITCODE -ne 0) {
+    throw "PC ABI regression test failed with exit code $LASTEXITCODE."
 }
 
 if (-not $ElfPath) {

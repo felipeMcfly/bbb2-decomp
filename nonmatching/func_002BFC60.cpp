@@ -1,9 +1,12 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" void func_001241C8(sceVu0FMATRIX*);
 extern "C" void func_00124180(sceVu0FMATRIX*, float, float, float);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FMATRIX*, float, float, float);
+#endif
 extern "C" void func_00123918(sceVu0FMATRIX*, const sceVu0FMATRIX*, const sceVu0FVECTOR*);
 extern "C" void func_00124090(sceVu0FMATRIX*, const sceVu0FMATRIX*, const sceVu0FMATRIX*);
 extern "C" void func_00124C38(sceVu0FMATRIX*, sceVu0FVECTOR*);

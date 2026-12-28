@@ -1,8 +1,11 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice_candidates.hpp"
 
 extern "C" uint32_t func_0012E8C0(void);
-extern "C" uint32_t func_0012E890(void);
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" uint32_t func_0012E8E0(void);
 extern "C" uint64_t func_0012E970(uint64_t chain);
 extern "C" uint64_t func_00135DD0(uint64_t chain);

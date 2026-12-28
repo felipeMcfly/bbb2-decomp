@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 struct GameLeafObject2A9DC0
 {
@@ -19,7 +20,9 @@ extern "C" uint8_t global_00330CC0[];
 extern "C" void* func_0013F470(void);
 extern "C" void* func_0016F170(uint32_t size, uint32_t kind);
 extern "C" void func_0027DDD0(void* destination, void* first, void* second, void* zero, void* owner);
+#ifndef _WIN64
 extern "C" void func_00124C48(float zero0, float zero1, float value, sceVu0FVECTOR* output);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR* output, sceVu0FVECTOR* input, void* owner);
 extern "C" void func_00123F20(sceVu0FVECTOR* destination, sceVu0FVECTOR* source, sceVu0FVECTOR* transform);
 extern "C" void func_0027C990(void* object, void* position, void* rotation, uint32_t duration);

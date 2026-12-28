@@ -1,6 +1,9 @@
 #include "game_task_layouts.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR output, float x, float y, float z);
+#endif
 extern "C" float func_00124200(const sceVu0FVECTOR a, const sceVu0FVECTOR b);
 extern "C" float func_00122C80(const sceVu0FVECTOR a, const sceVu0FVECTOR b);
 extern "C" void func_00123360(void* output, int32_t type);

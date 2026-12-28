@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void func_0013EEC0(uint32_t, uint32_t);
 typedef void (*CallbackAddress)(void);
@@ -11,7 +12,9 @@ extern "C" void func_00302940(void);
 extern "C" void func_0013EEB0(CallbackAddress);
 extern "C" uint32_t func_0013EBD0(void);
 extern "C" void* func_0013F9F0(CallbackAddress, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void*, uint32_t, uint32_t);
+#endif
 extern "C" void func_00138090(uint32_t);
 extern "C" uint32_t global_00338DF4[];
 

@@ -1,5 +1,9 @@
 #include "ee_vu0_types.hpp"
 #include "game_leaf_wave_slice_review.hpp"
+#ifdef _WIN64
+#include "pc_runtime_memory.hpp"
+extern "C" ee_address_t func_00125D40(uint32_t);
+#endif
 
 extern "C" {
 extern volatile float global_00389C54[];
@@ -22,17 +26,27 @@ extern "C" void func_00249150(GameLeafObject249150* self)
     self->scale_0FC = z;
     const float volume = x * y * z;
 
-    uint32_t seed;
-    uint8_t red, green, blue;
-    func_001C0DB0(&seed, &red, &green, &blue);
-    float scaled_r = red * volume;
-    float scaled_g = green * volume;
-    float scaled_b = blue * volume;
+    struct Sample {
+        uint32_t seed;
+        uint8_t red, green, blue;
+    };
+#ifdef _WIN64
+    // These output pointers cross into the lifted EE body.
+    const auto address = func_00125D40(sizeof(Sample));
+    if (!address) return;
+    auto& sample = *bleach::pc::ee_data_pointer<Sample>(address);
+#else
+    Sample sample;
+#endif
+    func_001C0DB0(&sample.seed, &sample.red, &sample.green, &sample.blue);
+    float scaled_r = sample.red * volume;
+    float scaled_g = sample.green * volume;
+    float scaled_b = sample.blue * volume;
     if (scaled_r >= 2147483648.0f) scaled_r -= 2147483648.0f;
     if (scaled_g >= 2147483648.0f) scaled_g -= 2147483648.0f;
     if (scaled_b >= 2147483648.0f) scaled_b -= 2147483648.0f;
     const uint32_t r = static_cast<uint32_t>(static_cast<int32_t>(scaled_r)) & 0xFF;
     const uint32_t g = static_cast<uint32_t>(static_cast<int32_t>(scaled_g)) & 0xFF;
     const uint32_t b = static_cast<uint32_t>(static_cast<int32_t>(scaled_b)) & 0xFF;
-    func_001C0B00(seed, 0x3F800000, r, g, b);
+    func_001C0B00(sample.seed, 0x3F800000, r, g, b);
 }

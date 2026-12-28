@@ -1,8 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 struct GameLeafActor281A40 { uint8_t unknown_00_28B[0x28C]; uint8_t matrix_data_28C[4]; uint32_t resource_290; uint8_t unknown_294_483[0x1F0]; uint8_t flags_484[8]; uint8_t unknown_48C_AEF[0x664]; uint8_t enabled_AF0; uint8_t unknown_AF1; };
-extern "C" int32_t func_00264BD0(); extern "C" float func_00131960(); extern "C" uint32_t func_001319B0(); extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR); extern "C" int32_t func_00149D00(uint32_t,int32_t,int32_t); extern "C" int32_t func_00145960(uint32_t); extern "C" void func_00123238(sceVu0FVECTOR,uint8_t); extern "C" void func_00123360(sceVu0FVECTOR,uint16_t); extern "C" void func_00124090(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_00124100(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_0027EF30(int32_t,int32_t,int32_t,int32_t); extern "C" void func_00282E30(int32_t,int16_t,int16_t,sceVu0FVECTOR,int32_t); extern "C" void func_002829B0(uint32_t,int32_t); extern "C" void func_00123FF0(float,sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_00260020(uint32_t);
+extern "C" int32_t func_00264BD0(); extern "C" float func_00131960(); extern "C" uint32_t func_001319B0();
+#ifndef _WIN64
+extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR);
+#endif
+ extern "C" int32_t func_00149D00(uint32_t,int32_t,int32_t); extern "C" int32_t func_00145960(uint32_t); extern "C" void func_00123238(sceVu0FVECTOR,uint8_t); extern "C" void func_00123360(sceVu0FVECTOR,uint16_t); extern "C" void func_00124090(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_00124100(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_0027EF30(int32_t,int32_t,int32_t,int32_t); extern "C" void func_00282E30(int32_t,int16_t,int16_t,sceVu0FVECTOR,int32_t); extern "C" void func_002829B0(uint32_t,int32_t); extern "C" void func_00123FF0(float,sceVu0FVECTOR,const sceVu0FVECTOR); extern "C" void func_00260020(uint32_t);
 static int16_t random_offset(int sign, int magnitude, int radius) { int n=(int)(func_001319B0() & radius); return (int16_t)(sign ? n+magnitude : -magnitude-n); }
 extern "C" int32_t func_00281A40(GameLeafActor281A40* a) {
  if(a->unknown_AF1==0) return func_00264BD0();

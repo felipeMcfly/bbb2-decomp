@@ -1,9 +1,12 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" uint32_t func_0013F470(void);
 extern "C" uint32_t func_00131960(void);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR*, float, float, float);
+#endif
 extern "C" void func_00123360(sceVu0FVECTOR*, int16_t);
 extern "C" void func_00124100(const sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_00123F20(const sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);

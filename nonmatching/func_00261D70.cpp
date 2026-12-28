@@ -17,6 +17,6 @@ extern "C" void func_00261D70(GameLeafTaskRecord* task)
     if ((flags & 1u) == 0u) {
         func_001265F0(0u, 0x15u, global_00261D00, task);
     } else {
-        func_001427C0(0u, task->next_004);
+        func_001427C0(0u, task->next());
     }
 }

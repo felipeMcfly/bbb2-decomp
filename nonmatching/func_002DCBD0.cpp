@@ -1,11 +1,14 @@
 // Provisional C draft from work/current_wave_slice.tsv; exported extent 0x002DCBD0-0x002DCF5B includes the return delay slot. Boundary remains provisional.
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_0012EE40(int32_t bytes);
 extern "C" void* func_00135DD0(void* owner);
 extern "C" int32_t func_0012E8C0();
 extern "C" int32_t func_0012E8E0();
-extern "C" int32_t func_0012E890();
+#ifndef _WIN64
+extern "C" uint16_t func_0012E890(void);
+#endif
 extern "C" void* func_002DD9A0(uint64_t* destination, int32_t x,
                                   int32_t y, int32_t limit, void* scratch);
 extern "C" void* func_002DD8E0(uint64_t* destination,

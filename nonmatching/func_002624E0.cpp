@@ -1,6 +1,9 @@
 #include "game_leaf_wave_slice_drafts.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* output, float x, float y, float z);
+#endif
 extern "C" void func_0025C050(void* object, sceVu0FMATRIX* transform,
                                 const sceVu0FVECTOR* offset, uint32_t flags);
 extern "C" sceVu0FMATRIX* func_0012E230(int64_t index);

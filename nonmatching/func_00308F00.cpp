@@ -10,11 +10,9 @@ extern "C" uint64_t* func_00125388(uint64_t, uint16_t);
 extern "C" void func_00135D90(uint64_t*);
 
 extern "C" uint64_t* func_00308F00(uint64_t* output, int32_t x, int32_t y,
-                                      uint64_t texture, uint16_t* texture_info,
-                                      float* rect, uint32_t scale,
-                                      uint8_t flag_0, uint8_t flag_1,
-                                      uint8_t flag_2, int32_t numerator,
-                                      int32_t denominator)
+                                      uint64_t texture, const uint16_t* texture_info,
+                                      float* rect, uint32_t rgba,
+                                      uint8_t item_opacity, uint8_t animation_opacity)
 {
     if (static_cast<int32_t>(texture_info[0]) > func_00125378(texture) - 1) {
         return output;
@@ -40,15 +38,10 @@ extern "C" uint64_t* func_00308F00(uint64_t* output, int32_t x, int32_t y,
     packet[6] = (packet[6] & 0x1E0) | 0x60;
     *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(packet) + 0x50) = 0x8001;
     *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(packet) + 0x54) = 0xA4000000;
-    packet[11] = 0x52D2D210ULL;
-    packet[12] = 0x52;
-    packet[13] = flag_0;
-    reinterpret_cast<uint8_t*>(packet)[0x69] = flag_1;
-    reinterpret_cast<uint8_t*>(packet)[0x6A] = flag_2;
-
-    int32_t scaled = denominator * static_cast<int32_t>(scale & 0xFF) * numerator;
-    reinterpret_cast<uint8_t*>(packet)[0x6B] = static_cast<uint8_t>(scaled >= 0 ? scaled >> 14 : (scaled + 0x3FFF) >> 14);
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(packet) + 0x6C) = 0x3F800000;
+    packet[11] = 0x5252D2D210ULL;
+    packet[12] = 0x55; // Textured, alpha-blended triangle fan.
+    const auto alpha = ((rgba >> 24) * item_opacity * animation_opacity) >> 14;
+    packet[13] = 0x3F80000000000000ULL | (alpha << 24) | (rgba & 0x00FFFFFFu);
 
     int32_t left = static_cast<int32_t>(texture_info[4]) * 16 + 8;
     int32_t top = static_cast<int32_t>(texture_info[5]) * 16 + 8;

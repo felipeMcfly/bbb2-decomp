@@ -1,11 +1,14 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" void* func_001B3E50(int32_t index);
 extern "C" int32_t func_001B09B0(void* object);
 extern "C" void func_0013F530(void);
 extern "C" int32_t func_001514C0(int32_t key, int32_t first, int32_t second);
 extern "C" int32_t func_001558B0(uint32_t owner, int32_t first, int32_t second);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, void* output);
+#endif
 extern "C" void func_00151F70(uint32_t owner, int32_t first, int32_t second, const void* input);
 extern "C" void func_002023D0(void* object);
 extern "C" void* func_001517F0(uint32_t owner, int32_t first, int32_t key);

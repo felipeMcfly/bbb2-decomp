@@ -1,4 +1,5 @@
 #include "game_leaf_wave_slice_followup.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" int32_t func_00245A10(uint32_t resource);
 extern "C" int32_t func_002459A0(uint32_t resource);
@@ -7,7 +8,9 @@ extern "C" void func_0013F530();
 extern "C" void func_0013F5A0(uint32_t address);
 extern "C" float func_00131960();
 extern "C" int32_t func_001319B0();
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* out, float x, float y, float z);
+#endif
 extern "C" void func_00123360(sceVu0FVECTOR* out, int16_t angle);
 extern "C" void func_00124100(sceVu0FVECTOR* out, const sceVu0FVECTOR* first, const sceVu0FVECTOR* second);
 extern "C" void* func_0014A370(float scale, sceVu0FVECTOR* out, const sceVu0FVECTOR* input, uint32_t size, uint32_t mode);

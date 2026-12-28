@@ -7,7 +7,7 @@ extern "C" void func_00153710(sceVu0FVECTOR* vector, int32_t clear);
 extern "C" void func_00153250(sceVu0FVECTOR* vector);
 extern "C" float func_00154100(const sceVu0FVECTOR* vector);
 extern "C" float func_001540E0(const sceVu0FVECTOR* vector);
-extern "C" void func_00154120(sceVu0FVECTOR* vector, float x, float y);
+extern "C" void func_00154120(float x, float y, void* vector);
 extern "C" int16_t func_00150780(int32_t channel);
 extern "C" int16_t func_001506A0(int32_t channel);
 extern "C" int32_t func_00153760(sceVu0FVECTOR* vector);
@@ -60,7 +60,7 @@ extern "C" int32_t func_0021F210(GameLeafObject21F210* object)
             if (x > 272.0f) x = 272.0f;
             if (y < -176.0f) y = -176.0f;
             if (y > 176.0f) y = 176.0f;
-            func_00154120(&object->vector_B0, x, y);
+            func_00154120(x, y, &object->vector_B0);
             func_00153250(&object->vector_B0);
             if (object->state_340 == 2) {
                 if (func_00153760(&object->vector_1F0) == 1)
@@ -70,7 +70,7 @@ extern "C" int32_t func_0021F210(GameLeafObject21F210* object)
             } else if (object->state_340 == 1) {
                 if (object->countdown_344 < 1) {
                     func_00153710(&object->vector_1F0, 0);
-                    func_00154120(&object->vector_1F0, x, y);
+                    func_00154120(x, y, &object->vector_1F0);
                     func_00153250(&object->vector_1F0);
                     ++object->state_340;
                 } else {
@@ -96,8 +96,7 @@ extern "C" int32_t func_0021F210(GameLeafObject21F210* object)
             if (object->state_00 == 1) {
                 func_00153710(&object->vector_10, 0);
                 func_00153710(&object->vector_B0, 0);
-                func_00154120(&object->vector_B0,
-                              object->value_338, object->value_33C);
+                func_00154120(object->value_338, object->value_33C, &object->vector_B0);
                 object->state_340 = 0;
                 object->countdown_344 = 0;
                 func_00153710(&object->vector_1F0, 0);

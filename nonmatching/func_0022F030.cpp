@@ -1,4 +1,5 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_002460D0(void);
@@ -10,7 +11,9 @@ extern "C" sceVu0FVECTOR* func_00153150(sceVu0FVECTOR*);
 extern "C" sceVu0FVECTOR* func_001531A0(sceVu0FVECTOR*);
 extern "C" void func_00123F20(const sceVu0FVECTOR*, const sceVu0FVECTOR*, sceVu0FVECTOR*);
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 extern "C" void func_00122B50(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_00124200(sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_00123818(float, sceVu0FVECTOR*, const sceVu0FVECTOR*);

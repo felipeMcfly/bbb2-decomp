@@ -1,6 +1,5 @@
-#include "ee_integer_types.hpp"
+#include "game_leaf_task_record.hpp"
 
-extern "C" void* volatile global_003409C8;
 extern "C" volatile uint32_t global_003403C4;
 
 extern "C" void func_002CBDF0(void)

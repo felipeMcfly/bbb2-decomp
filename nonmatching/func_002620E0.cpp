@@ -1,8 +1,11 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" uint32_t func_002620E0(GameLeafActorTaskWave* actor);
 extern "C" uint32_t func_002600F0(GameLeafActorTaskWave* actor, uint32_t result);
+#ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* result);
+#endif
 extern "C" float func_00124200(const sceVu0FVECTOR* left, const sceVu0FVECTOR* right);
 extern "C" float func_00256670(uint32_t resource, uint32_t id, uint32_t mode);
 extern "C" void func_00123FF0(float scale, sceVu0FVECTOR* result,

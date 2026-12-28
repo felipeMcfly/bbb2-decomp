@@ -1,12 +1,29 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 
+#ifdef _WIN64
+#include <cstring>
+#endif
+
+#ifndef _WIN64
 extern "C" void func_0011C0B0(void*, int32_t, uint32_t);
+#endif
 extern "C" void* func_002484A0(uint64_t);
+#ifdef _WIN64
+extern "C" uint32_t* func_00315320(const uint32_t*, uint32_t, uint32_t);
+#ifndef _WIN64
+extern "C" void func_00124C48(float, float, float, void*);
+#endif
+extern "C" void func_00255EC0(const void*);
+#else
 extern "C" const uint8_t* func_00315320(void*, uint16_t, uint16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
+extern "C" void func_00255EC0(sceVu0FVECTOR*);
+#endif
 extern "C" uint8_t func_002CB830();
 extern "C" int32_t func_00160DC0(uint16_t);
-extern "C" void func_00255EC0(sceVu0FVECTOR*);
 
 struct Func29D790Work {
     sceVu0FVECTOR vector;
@@ -22,10 +39,20 @@ extern "C" int32_t func_0029D790(uint32_t* owner, const uint8_t* input)
 {
     uint8_t* record = reinterpret_cast<uint8_t*>(owner[2]);
     Func29D790Work work;
+#ifdef _WIN64
+    std::memset(&work, 0, sizeof(work));
+#else
     func_0011C0B0(&work, 0, 0x30);
+#endif
     void* bank = func_002484A0(static_cast<uint64_t>(-1));
+#ifdef _WIN64
+    const auto* position = reinterpret_cast<const uint8_t*>(func_00315320(
+        static_cast<const uint32_t*>(bank), *reinterpret_cast<uint16_t*>(record + 0x0A),
+        *reinterpret_cast<uint16_t*>(record + 0x0C)));
+#else
     const uint8_t* position = func_00315320(bank,
         *reinterpret_cast<uint16_t*>(record + 0x0A), *reinterpret_cast<uint16_t*>(record + 0x0C));
+#endif
     if (position != 0) {
         const float* xyz = reinterpret_cast<const float*>(position);
         func_00124C48(xyz[0], xyz[1], xyz[2], &work.vector);

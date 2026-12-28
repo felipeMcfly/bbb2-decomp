@@ -1,10 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_00245590();
 extern "C" void func_00123360(sceVu0FMATRIX, int16_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 extern "C" void func_00124100(sceVu0FVECTOR, sceVu0FVECTOR, sceVu0FMATRIX);
 extern "C" void func_0025C620(GameTaskObject*, void*);
 extern "C" int32_t func_00161A00(uint16_t, int32_t);
@@ -59,10 +62,10 @@ extern "C" int32_t func_0026ECE0(GameTaskObject* task)
         else
         {
             func_0025EE20(task);
-            if (task->value_00C == 0x1000 && task->owner_294 != 0 &&
-                reinterpret_cast<uint8_t*>(task->owner_294)[0xA4] == 1)
+            if (task->value_00C == 0x1000 && task->owner() != 0 &&
+                reinterpret_cast<uint8_t*>(task->owner())[0xA4] == 1)
             {
-                reinterpret_cast<uint8_t*>(task->owner_294)[0xA4] = 2;
+                reinterpret_cast<uint8_t*>(task->owner())[0xA4] = 2;
                 void* const first = func_0016F170(0x1000, 0);
                 void* const second = func_0016F170(0x1000, 1);
                 void* const callback = func_00149BF0(
@@ -103,10 +106,10 @@ extern "C" int32_t func_0026ECE0(GameTaskObject* task)
             if ((task->flags_494 & 0x10) == 0)
             {
                 func_0025EE20(task);
-                if (task->value_00C == 0x1000 && task->owner_294 != 0 &&
-                    reinterpret_cast<uint8_t*>(task->owner_294)[0xA4] == 1)
+                if (task->value_00C == 0x1000 && task->owner() != 0 &&
+                    reinterpret_cast<uint8_t*>(task->owner())[0xA4] == 1)
                 {
-                    reinterpret_cast<uint8_t*>(task->owner_294)[0xA4] = 2;
+                    reinterpret_cast<uint8_t*>(task->owner())[0xA4] = 2;
                 }
             }
             else

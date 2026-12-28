@@ -1,10 +1,13 @@
 #include "ee_integer_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 #include "game_leaf_wave_slice_drafts.hpp"
 
 extern "C" void func_002F9C50(void* settings);
 extern "C" void func_002F95A0(void* object, uint32_t first, uint32_t second, void* settings);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR destination, float x, float y, float z);
+#endif
 extern "C" void* func_002D7D10(void* sequence, int32_t first, int32_t index);
 extern "C" void func_002F9F80(float scale, void* destination, void* source, sceVu0FVECTOR value);
 extern "C" void func_0013F5A0(const void* callback);

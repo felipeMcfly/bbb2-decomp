@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "game_leaf_record_30c2.hpp"
 
 struct GameLeafObject296000
@@ -15,7 +16,9 @@ extern "C" uint32_t func_0027C130(void*);
 extern "C" uint32_t func_0027C120(void*);
 extern "C" void* func_0013F470(void);
 extern "C" GameLeafRecord30C270* func_0030C270(uint32_t, uint32_t);
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR*, float, float, float);
+#endif
 extern "C" uint32_t func_0012C520(void);
 extern "C" void func_0027FFA0(uint16_t, sceVu0FVECTOR*, sceVu0FVECTOR*, uint32_t, uint16_t);
 extern "C" void func_0013F530(void);

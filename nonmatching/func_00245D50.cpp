@@ -1,7 +1,10 @@
 #include "ee_leaf_types.hpp"
+#include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
+#ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
+#endif
 
 extern "C" void func_00245D50(uint8_t slot, uint16_t value_32,
     uint16_t value_34, uint32_t value_174,

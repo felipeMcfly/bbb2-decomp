@@ -1,4 +1,5 @@
 #include "game_leaf_state_27xx.hpp"
+#include "pc_native_primitives.hpp"
 
 extern "C" {
 void func_0025EE30(GameLeafActorTaskWave*, uint32_t);
@@ -6,7 +7,9 @@ void func_0026A810(GameLeafActorTaskWave*, uint8_t);
 float func_00122C80(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 void func_00123360(sceVu0FVECTOR*, int16_t);
 void func_00124100(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
+#ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR*);
+#endif
 float func_00124200(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 int32_t func_0025EE20(GameLeafActorTaskWave*);
 int32_t func_002600F0(GameLeafActorTaskWave*, int32_t);
