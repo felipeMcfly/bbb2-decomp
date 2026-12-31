@@ -1,13 +1,12 @@
 #include "game_leaf_wave_slice.hpp"
 
-extern "C" uint64_t func_0014ACF0(void* resource, uint32_t size, uint32_t mode);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void func_0030E140(void* object);
 extern "C" void func_0030E420(void* object);
 extern "C" void* func_0016F170(uint32_t size, uint32_t mode);
 extern "C" void func_0027EC70(void* first, void* second, uint32_t count,
                                sceVu0FVECTOR* points, uint32_t arg4, uint32_t arg5);
-extern "C" void func_00291250(float scale, uint32_t effect, void* position,
-                               uint32_t arg2, uint32_t flags);
+extern "C" int32_t func_00291250(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" void func_0013F530();
 
 extern "C" uint64_t func_00225010(GameLeafObject225010* self)

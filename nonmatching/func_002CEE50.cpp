@@ -2,11 +2,11 @@
 
 extern "C" void* func_002478D0(void);
 extern "C" void* func_00137D70(void*);
-extern "C" void func_00149DF0(void*, void*, float, int);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_0027C990(void*, void*, void*, int);
 extern "C" void func_0027C7F0(void*, void*, const char*, int, int);
 extern "C" void func_0027C8B0(void*, int, const char*, int, int);
-extern "C" void func_0027C720(void*, int, int);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, int);
 extern "C" void func_0027C5C0(void*, void*);
 extern "C" void func_0013F5A0(const char*);
@@ -28,7 +28,7 @@ extern "C" int func_002CEE50(void* object)
         (*first_vector)[lane] = (*source_vector)[lane];
     void* model = func_002478D0();
     void* resource = func_00137D70(model);
-    func_00149DF0(p + 0x20, resource, 6.0f, 0);
+    func_00149DF0(6.0f, p + 0x20, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
     uint8_t* nested = reinterpret_cast<uint8_t*>(*reinterpret_cast<uintptr_t*>(p + 0x24));
     sceVu0FMATRIX* source_matrix = reinterpret_cast<sceVu0FMATRIX*>(p + 0x1C0);
     sceVu0FMATRIX* destination_matrix = reinterpret_cast<sceVu0FMATRIX*>(nested + 0x10);

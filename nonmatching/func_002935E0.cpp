@@ -1,10 +1,9 @@
 #include "game_leaf_wave_slice.hpp"
 
-extern "C" uint32_t func_0014ACF0(void* destination, uint32_t size,
-                                    uint32_t flags);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" GameLeafRecord30C270* func_0030C270(
     GameLeafTable30C270* table, int32_t index);
-extern "C" void* func_0012C520(void);
+extern "C" uint32_t func_0012C520(void);
 extern "C" void func_0027FFA0(uint16_t value_20,
                                 GameLeafObject2935E0* object,
                                 void* subobject, void* context,
@@ -32,7 +31,7 @@ extern "C" void func_002935E0(GameLeafObject2935E0* object)
         {
             GameLeafRecord30C270* record =
                 func_0030C270(object->table_30, object->index_34);
-            void* context = func_0012C520();
+            void* context = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0012C520()));
             func_0027FFA0(record->value_20, object, object->subobject_20,
                           context, record->value_22);
         }

@@ -53,12 +53,18 @@ struct GameLeafObject3002A0
     uint16_t item_count_150;
 };
 
-extern "C" GameLeafContext301EF0* func_0013EBD0(void);
+extern "C" uint32_t func_0013EBD0(void);
+
+static GameLeafContext301EF0* runtime_context()
+{
+    return reinterpret_cast<GameLeafContext301EF0*>(static_cast<uintptr_t>(func_0013EBD0()));
+}
+
 extern "C" uint64_t func_0012FCD0(int32_t port);
-extern "C" uint64_t func_0012FD70(int32_t port);
+extern "C" uint32_t func_0012FD70(int32_t slot);
 extern "C" uint64_t func_0012FD20(int32_t port);
 extern "C" void func_001325A0(int32_t sound);
-extern "C" int32_t func_001A09D0(uint16_t table, uint8_t slot);
+extern "C" int16_t func_001A09D0(uint16_t, uint8_t);
 extern "C" void func_001A0A30(uint16_t table, uint8_t slot, int32_t item);
 extern "C" void func_002836F0(uint32_t item);
 extern "C" int32_t func_002837B0(uint32_t item);
@@ -75,17 +81,17 @@ extern "C" void func_0030ABF0(uint32_t resource, int32_t mode);
 
 extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
 {
-    GameLeafContext301EF0* runtime = func_0013EBD0();
+    GameLeafContext301EF0* runtime = runtime_context();
     if (object->context_key_144 != runtime->value_08)
     {
         if (object->resource_024 != 0)
             func_0030ABF0(object->resource_024, 0);
-        object->context_key_144 = func_0013EBD0()->value_08;
+        object->context_key_144 = runtime_context()->value_08;
         object->selected_index_148 = 0;
         object->first_visible_14A = 0;
     }
 
-    if (func_0013EBD0()->mode_00 == 3)
+    if (runtime_context()->mode_00 == 3)
     {
         uint64_t buttons = func_0012FCD0(0);
         if ((buttons & 0x10010u) == 0)
@@ -168,7 +174,7 @@ extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
         {
             for (uint32_t slot = 0; slot < 2; ++slot)
             {
-                runtime = func_0013EBD0();
+                runtime = runtime_context();
                 const uint16_t table = func_00302E10(runtime->value_08);
                 if (item == func_001A09D0(table, static_cast<uint8_t>(slot)))
                 {
@@ -179,20 +185,20 @@ extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
         }
     }
 
-    if (func_0013EBD0()->mode_00 == 3)
+    if (runtime_context()->mode_00 == 3)
     {
         for (uint32_t i = 0; i < visible_count; ++i)
         {
             const int32_t item = object->item_ids_14C[i + object->first_visible_14A].item_id;
-            runtime = func_0013EBD0();
+            runtime = runtime_context();
             const int32_t other = func_001A09D0(
-                func_00302E10(func_0013EBD0()->value_08),
+                func_00302E10(runtime_context()->value_08),
                 static_cast<uint8_t>((runtime->active_index_228 + 1u) & 1u));
             if (item_state[i] != 2)
             {
                 if (item == -1 &&
-                    func_001A09D0(func_00302E10(func_0013EBD0()->value_08),
-                                  static_cast<uint8_t>(func_0013EBD0()->active_index_228)) == -1)
+                    func_001A09D0(func_00302E10(runtime_context()->value_08),
+                                  static_cast<uint8_t>(runtime_context()->active_index_228)) == -1)
                     item_state[i] = 1;
                 if (item != -1 && other != -1)
                 {
@@ -218,12 +224,12 @@ extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
         }
     }
 
-    if (func_0013EBD0()->mode_00 == 3)
+    if (runtime_context()->mode_00 == 3)
     {
         if ((func_0012FD20(0) & 0x4000u) != 0)
         {
             func_001325A0(5);
-            func_0013EBD0()->ready_04 = 2;
+            runtime_context()->ready_04 = 2;
         }
         else if ((func_0012FD20(0) & 0x2000u) != 0)
         {
@@ -232,7 +238,7 @@ extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
                 func_001325A0(3);
                 const int16_t item =
                     object->item_ids_14C[object->selected_index_148 + object->first_visible_14A].item_id;
-                runtime = func_0013EBD0();
+                runtime = runtime_context();
                 func_001A0A30(func_00302E10(runtime->value_08),
                               static_cast<uint8_t>(runtime->active_index_228), item);
                 if (item >= 0)
@@ -277,7 +283,7 @@ extern "C" int32_t func_003002A0(GameLeafObject3002A0* object)
             func_0030A400(item_callbacks[4].value_04, mode);
             if (item_callbacks[4].value_04 != 0)
                 func_0030ABF0(item_callbacks[4].value_04, 0x80);
-            runtime = func_0013EBD0();
+            runtime = runtime_context();
             const uint32_t index = static_cast<uint32_t>(func_00302DF0(runtime->value_08, item));
             const uint32_t value = func_002837B0(index);
             if (value == 0 && item_callbacks[15].value_04 != 0)

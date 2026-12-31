@@ -12,7 +12,7 @@ extern "C" uint32_t func_0030FF50(const void*, uint32_t, uint32_t, const void*);
 extern "C" uint32_t func_002CB350(uint32_t);
 extern "C" void* func_00149BF0(void*, uint32_t, uint32_t);
 extern "C" void func_00124610(void*, const void*);
-extern "C" void func_00124A20(float, const void*, const void*, const void*);
+extern "C" void func_00124A20(float, void*, const void*, const void*);
 extern "C" void func_00124580(void*, const void*);
 extern "C" uint32_t func_0027C160(void*);
 extern "C" void* func_0027D580();
@@ -69,7 +69,7 @@ extern "C" uint32_t func_0022D9E0(Object22D9E0* o) {
                 reinterpret_cast<uint8_t*>(found) + 0x28));
             if (actor != 0) {
                 void* pose = func_00149BF0(reinterpret_cast<uint8_t*>(actor) + 0x28C, 0, 4);
-                uint8_t a[16], b[16], c[16], d[16];
+                uint8_t a[16], b[64], c[16], d[16];
                 func_00124610(a, o);
                 func_00123918(b, o->position_030, pose);
                 func_00124610(c, b);

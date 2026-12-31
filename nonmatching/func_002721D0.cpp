@@ -10,7 +10,7 @@ uint32_t func_002600F0(GameLeafActorTaskWave*, uint32_t);
 float func_002599A0(GameLeafActorTaskWave*, uint32_t);
 uint32_t func_00279210(GameLeafActorTaskWave*, sceVu0FVECTOR, sceVu0FVECTOR);
 uint32_t func_00160E40(uint16_t);
-void func_00123FF0(sceVu0FVECTOR, const sceVu0FVECTOR, float);
+void func_00123FF0(float, void*, const void*);
 void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 #ifndef _WIN64
 void func_00124C48(sceVu0FVECTOR, float, float, float);
@@ -38,7 +38,7 @@ uint32_t func_002721D0(GameLeafActorTaskWave* task)
         if (collision == 2 || collision == 1) {
             func_002599A0(task, 0x303);
             float initial_height = global_0034031C;
-            func_00123FF0(position, position, initial_height);
+            func_00123FF0(initial_height, position, position);
             task->movement_limit_350 = initial_height;
             float height = func_002599A0(task, 0x302);
             func_00124C48(task->velocity_130, position[0], height, position[2]);
@@ -87,7 +87,7 @@ uint32_t func_002721D0(GameLeafActorTaskWave* task)
             func_0025EE20(task);
             func_00279210(task, position, direction);
             float blend = func_002599A0(task, 0x304);
-            func_00123FF0(position, position, blend);
+            func_00123FF0(blend, position, position);
             func_00123F20(task->velocity_130, task->velocity_130, position);
             float x = task->velocity_130[0];
             float z = task->velocity_130[2];

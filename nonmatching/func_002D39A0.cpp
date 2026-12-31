@@ -12,17 +12,17 @@ void func_00124C48(float, float, float, sceVu0FVECTOR);
 float* func_00246DA0(int32_t, uint32_t, uint32_t);
 void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR);
-uint32_t func_00131960();
+float func_00131960();
 void func_00123FF0(float, sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00123128(const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_0030C0D0(const sceVu0FVECTOR);
-void func_00123408(float, sceVu0FVECTOR);
+void func_00123408(float, void*);
 void func_00124C38(const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_002CE6C0(const sceVu0FVECTOR, uint32_t, uint32_t, uint32_t, uint32_t);
 int32_t func_0013F430();
 void func_0013F530();
-int32_t func_0025CEA0(uint32_t);
+uint32_t func_0025CEA0(const void*);
 }
 
 extern "C" int32_t func_002D39A0(uint8_t* object)
@@ -54,7 +54,7 @@ extern "C" int32_t func_002D39A0(uint8_t* object)
                 if (func_00123128(position, *existing) > 15.0f) separated = true;
             }
         }
-        sceVu0FVECTOR direction;
+        alignas(16) float direction[16]{};
         float heading = func_0030C0D0(reinterpret_cast<sceVu0FVECTOR*>(object + 0x60)[0]);
         func_00123408(heading - 1.5707964f, direction);
         func_00124C38(direction, reinterpret_cast<sceVu0FVECTOR*>(object + 0x60)[0]);
@@ -78,7 +78,7 @@ extern "C" int32_t func_002D39A0(uint8_t* object)
         func_0013F530();
         return 0;
     }
-    void* current = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0025CEA0(func_0013F470())));
+    void* current = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0025CEA0(reinterpret_cast<const void*>(static_cast<uintptr_t>(func_0013F470())))));
     if (current != 0) {
         sceVu0FVECTOR* transform = reinterpret_cast<sceVu0FVECTOR*>(static_cast<uint8_t*>(current) + 0xF0);
         func_00124C38(reinterpret_cast<sceVu0FVECTOR*>(object + 0x60)[0], *transform);

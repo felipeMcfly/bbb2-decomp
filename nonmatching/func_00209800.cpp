@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "ee_integer_types.hpp"
 
 extern "C" uint32_t func_0016F170(...);
@@ -8,11 +10,11 @@ extern "C" void func_00124C48(...);
 extern "C" void func_0027C990(...);
 extern "C" void func_0027C980(...);
 extern "C" void func_0027C8B0(...);
-extern "C" void func_0027C720(...);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(...);
 extern "C" int32_t func_0030C270(...);
 extern "C" void func_0027C4D0(...);
-extern "C" void func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_0013F5A0(...);
 extern "C" void func_0013F5B0(...);
 extern "C" void func_0013F590(...);
@@ -61,7 +63,7 @@ extern "C" uint32_t func_00209800(void* object)
     func_0027C6F0(bytes + 0x140, words[0xAC / 4]);
     int32_t mode = func_0030C270(words[0xA0 / 4], words[0xA4 / 4]);
     func_0027C4D0(bytes + 0x140, words[0xA8 / 4], *(bytes + mode + 0x1A), bytes + 0x310, 1);
-    func_00123FF0(words[0x330 / 4], bytes + 0x90, bytes + 0x90);
+    func_00123FF0(std::bit_cast<float>(static_cast<uint32_t>(words[0x330 / 4])), bytes + 0x90, bytes + 0x90);
     func_0013F5A0(0x209380);
     func_0013F5B0(0x209280, 0x450);
     func_0013F590(0x209270);

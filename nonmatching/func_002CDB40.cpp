@@ -26,7 +26,7 @@ extern "C" void func_00124C38(sceVu0FMATRIX, const void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, uint32_t, uint32_t, uint32_t, const sceVu0FMATRIX*);
 extern "C" void func_001241C8(sceVu0FMATRIX);
-extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const sceVu0FMATRIX*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" uint32_t func_00291940(float, uint32_t, sceVu0FVECTOR, uint32_t, uint32_t);
 extern "C" void func_0027C990(void*, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, uint32_t, uint32_t, uint32_t);

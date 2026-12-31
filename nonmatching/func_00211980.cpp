@@ -8,7 +8,7 @@ void func_00123EF0(sceVu0FVECTOR*,const sceVu0FVECTOR*,const sceVu0FVECTOR*); vo
 void func_00123FF0(float,sceVu0FVECTOR*,const sceVu0FVECTOR*); float func_00122B70(const sceVu0FVECTOR*);
 void func_0025B890(void*,const sceVu0FVECTOR*,int32_t); void func_0013F530(); int32_t func_001319B0();
 uint32_t func_0016F170(int32_t,int32_t); void func_0027EC70(uint32_t,uint32_t,int32_t,void*,int32_t,int32_t);
-uint32_t func_002915F0(int32_t,float,const sceVu0FVECTOR*,uint32_t,int32_t);
+uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 }
 struct Object211980 { uint8_t unknown_00_2F[0x30]; sceVu0FVECTOR position_30; uint32_t value_40; uint32_t group_48; uint32_t mode_50; uint32_t owner_54; uint8_t unknown_58_5F[8]; uint8_t unknown_60_25F[0x200]; uint32_t result_260; uint8_t unknown_264[4]; };
 extern "C" int32_t func_00211980(Object211980* p)
@@ -34,6 +34,6 @@ extern "C" int32_t func_00211980(Object211980* p)
  }
  if(*reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(p)+0xF9))func_0013F530();
  if(func_001319B0()%10==0){uint32_t a=func_0016F170(0x2400,9),b=func_0016F170(0x2400,1);func_0027EC70(a,b,0,p,0,0);}
- p->result_260=func_002915F0(0x336,70.0f,&p->position_30,p->result_260,0x80);
+ p->result_260=func_002915F0(70.0f, 0x336, &p->position_30, p->result_260, 0x80);
  return 0;
 }

@@ -10,11 +10,11 @@ extern "C" float func_0030C0D0(const void*);
 extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
-extern "C" uint32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(void*, void*, uint32_t, void*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_00291940(float, uint32_t, void*, uint32_t, uint32_t);
 extern "C" uint32_t func_00277AC0(GameTaskObject*);
 extern "C" uint32_t func_002600F0(GameTaskObject*, uint32_t);
@@ -46,7 +46,7 @@ extern "C" uint32_t func_00280570(GameTaskObject* task) {
             *reinterpret_cast<float*>(b + 0x134) += 0.4f;
             return 0;
         }
-        uint8_t vector[16], position[16], hit[16];
+        uint8_t vector[16], position[64], hit[32];
         func_00124C48(0.0f, 0.0f, 10.0f, vector);
         func_00123408(func_0030C0D0(b + 0x110), position);
         func_00124100(vector, vector, position);
@@ -58,7 +58,7 @@ extern "C" uint32_t func_00280570(GameTaskObject* task) {
             func_00124C38(position, hit);
             void* a = func_0016F170(0x500, 0);
             void* c = func_0016F170(0x500, 1);
-            func_0027EC40(a, c, 6, position, 0, 0);
+            func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(a)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(c)), 6, position, 0, 0);
             func_00291940(70.0f, 0x11F, transform, 0, 0x80);
         }
         b[0x48C] &= 0xFE;

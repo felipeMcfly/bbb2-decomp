@@ -9,7 +9,7 @@ void func_00123FF0(float, sceVu0FVECTOR, const sceVu0FVECTOR); void func_00123F2
 void func_002B8660(const sceVu0FVECTOR,const sceVu0FVECTOR,uint32_t,uint32_t,uint8_t,uint32_t);
 void func_00124C38(const sceVu0FVECTOR,const sceVu0FVECTOR); void* func_0016F170(int32_t,int32_t);
 void func_0027E7E0(void*,void*,int32_t,const sceVu0FVECTOR,int32_t,int32_t);
-int32_t func_00277150(GameTaskObject*); void func_002789A0(float,GameTaskObject*);
+int32_t func_00277150(GameTaskObject*); void func_002789A0(float, void*);
 }
 extern "C" int32_t func_002B7280(GameTaskObject* task, uint32_t message)
 {

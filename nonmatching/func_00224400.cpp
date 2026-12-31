@@ -5,13 +5,10 @@ extern "C" int32_t func_0027C1A0(void* callback);
 extern "C" void func_0013F530(void);
 extern "C" void func_001484E0(uint32_t r, uint32_t g, uint32_t b,
                                 float alpha, void* object);
-extern "C" void func_001484C0(uint32_t r, uint32_t g, uint32_t b,
-                                float alpha, void* object);
+extern "C" void func_001484C0(float, float, float, float, uint32_t);
 extern "C" void func_00123FF0(float value, sceVu0FVECTOR* in,
                                sceVu0FVECTOR* out);
-extern "C" int32_t func_00149F30(void* output, void* input,
-                                  sceVu0FVECTOR* position, int32_t flags,
-                                  int32_t first, int32_t second);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(void* first, void* second);
 extern "C" void func_00124180(sceVu0FVECTOR* matrix, float x, float y, float z);
 extern "C" void func_00124C38(void* output, const void* input);
@@ -71,7 +68,7 @@ extern "C" int32_t func_00224400(void* object)
         if (alpha < 0.0f) { alpha = 0.0f; func_0013F530(); }
         void* const owner = *reinterpret_cast<void**>(p + 4);
         func_001484E0(0x3F800000u, 0x3F800000u, 0x3F800000u, alpha, owner);
-        func_001484C0(0x3F800000u, 0x3F800000u, 0x3F800000u, alpha, owner);
+        func_001484C0(1.0f, 1.0f, 1.0f, alpha, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(owner)));
     }
 
     *reinterpret_cast<float*>(p + 0x274) = 20.0f;
@@ -79,7 +76,7 @@ extern "C" int32_t func_00224400(void* object)
     for (int32_t i = 0; i < 4; ++i) position[i] = *reinterpret_cast<float*>(p + 0x40 + i * 4);
     func_00123FF0(-200.0f, &position, &position);
     uint8_t scratch[48];
-    if (func_00149F30(scratch, p + 0x50, &position, 0x880, 0, 1) != 0)
+    if (func_00149F30(scratch, p + 0x50, &position, 0x880, nullptr, 1) != 0)
         *reinterpret_cast<float*>(p + 0x274) = func_00123128(p + 0x50, scratch) / 10.0f;
     if (*reinterpret_cast<float*>(p + 0x274) < *reinterpret_cast<float*>(p + 0x270))
         *reinterpret_cast<float*>(p + 0x270) = *reinterpret_cast<float*>(p + 0x274);

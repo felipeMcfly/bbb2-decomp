@@ -2,7 +2,7 @@
 
 extern "C" uint32_t func_0013F9F0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_00149BF0(uint32_t, uint32_t, uint32_t);
-extern "C" void func_00123FF0(uint32_t, uint32_t, float);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(uint32_t, uint32_t, uint32_t);
 
 extern "C" void func_001E8F10(uint32_t p0, uint32_t p1, uint32_t p2)
@@ -20,7 +20,7 @@ extern "C" void func_001E8F10(uint32_t p0, uint32_t p1, uint32_t p2)
         dst[i * 2] = src[i * 2];
         dst[i * 2 + 1] = src[i * 2 + 1];
     }
-    func_00123FF0(object + 0x60, fields[0] + 0x110, 8.0f);
+    func_00123FF0(8.0f, reinterpret_cast<void*>(static_cast<uintptr_t>(object + 0x60)), reinterpret_cast<const void*>(static_cast<uintptr_t>(fields[0] + 0x110)));
     func_00123F20(object + 0x40, object + 0x40, object + 0x60);
     for (int i = 0; i < 4; ++i)
         fields[0x50 / 4 + i] = fields[0x40 / 4 + i];

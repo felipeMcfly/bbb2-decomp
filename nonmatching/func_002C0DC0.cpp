@@ -9,7 +9,7 @@ void func_0027C990(void* destination, void* owner, void* position, int32_t durat
 void func_0027C980(void* destination, const void* text, uint32_t enabled);
 void func_0027C8B0(void* destination, uint16_t value, const void* text,
                    uint32_t enabled, uint32_t flags);
-void func_0027C720(void* destination, uint32_t first, uint16_t second);
+void func_0027C720(void*, uint32_t, uint32_t);
 void func_0027C6F0(void* destination, uint32_t value);
 int32_t func_001319B0();
 void func_0013F5A0(const void* data);

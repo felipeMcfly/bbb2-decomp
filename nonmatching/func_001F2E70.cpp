@@ -1,8 +1,10 @@
+#include "ee_integer_types.hpp"
+
 extern "C" void* func_0016F170(int, int);
 extern "C" void func_0027EC70(void*, void*, void*, void*, int, int);
 extern "C" void func_0027C990(void*, void*, void*, int);
 extern "C" void func_0027C8B0(void*, int, const char*, int, int);
-extern "C" void func_0027C720(void*, int, int);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, int);
 extern "C" void func_0013F5A0(const char*);
 extern "C" void func_0013F5B0(const char*, int);

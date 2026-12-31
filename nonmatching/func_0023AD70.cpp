@@ -8,8 +8,8 @@ extern "C" uint32_t func_0012E030(int32_t);
 extern "C" uint32_t func_0012E090(int32_t);
 extern "C" void func_00124FE0(float*, const void*, uint32_t, uint32_t);
 extern "C" void* func_001517F0(uint32_t, uint32_t, uint32_t);
-extern "C" void func_001537C0(void*, uint32_t);
-extern "C" void func_00153870(void*, uint32_t);
+extern "C" uint32_t func_001537C0(uint32_t, uint32_t);
+extern "C" void func_00153870(uint32_t, int32_t);
 extern "C" void func_00154120(void*, float, float);
 
 extern "C" uint32_t func_0023AD70(uint32_t* state)
@@ -31,19 +31,19 @@ extern "C" uint32_t func_0023AD70(uint32_t* state)
     uint32_t digit_value = count / 30;
     uint32_t tens = (digit_value / 10) % 10;
     void* digit = func_001517F0(state[0], 0, 0);
-    func_001537C0(digit, tens + 0x75);
-    func_00153870(digit, tens == 0 ? 0 : 1);
+    func_001537C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(digit)), tens + 0x75);
+    func_00153870(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(digit)), tens == 0 ? 0 : 1);
     func_00154120(digit, position[0], position[1]);
 
     digit = func_001517F0(state[0], 0, 1);
-    func_001537C0(digit, digit_value % 10 + 0x75);
+    func_001537C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(digit)), digit_value % 10 + 0x75);
     func_00154120(digit, position[0], position[1]);
     digit = func_001517F0(state[0], 0, 2);
     func_00154120(digit, position[0], position[1]);
     func_00154120(digit, position[0], position[1]);
     digit = func_001517F0(state[0], 0, 3);
     uint32_t fractional = static_cast<uint32_t>((static_cast<float>(count) / 30.0f) * 10.0f) % 10;
-    func_001537C0(digit, fractional + 0x75);
+    func_001537C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(digit)), fractional + 0x75);
     func_00154120(digit, position[0], position[1]);
     return 0;
 }

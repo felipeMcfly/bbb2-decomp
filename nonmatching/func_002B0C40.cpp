@@ -7,9 +7,9 @@ void func_0025EE30(GameTaskObject*,uint32_t); int32_t func_0025EE20(GameTaskObje
 void func_0025A2A0(GameTaskObject*,uint32_t); void func_0025AFC0(GameTaskObject*);
 uint32_t func_00277170(GameTaskObject*); void func_00257520(GameTaskObject*);
 void func_00292A00(GameTaskObject*,uint32_t,uint8_t,uint32_t,uint32_t,uint32_t,uint32_t);
-void func_002BF3E0(const void*,uint32_t,uint32_t,uint8_t,uint32_t); void func_00164250(uint32_t,uint32_t,uint32_t,uint32_t);
+void func_002BF3E0(const void*,uint32_t,uint32_t,uint8_t,uint32_t); void func_00164250(uint32_t,uint32_t,uint32_t,const void*);
 void func_002B13E0(const void*,uint32_t,uint32_t,uint8_t,uint32_t); int32_t func_00277150(GameTaskObject*);
-void func_002789A0(float,GameTaskObject*);
+void func_002789A0(float, void*);
 }
 extern "C" int32_t func_002B0C40(GameTaskObject* task, uint32_t message)
 {
@@ -38,5 +38,5 @@ extern "C" int32_t func_002B0C40(GameTaskObject* task, uint32_t message)
     else if(task->value_27A==0x1002 && owner_bytes[0xA6]==1) func_0025A2A0(task,task->value_498?0x22:0x21);
     if(active!=0) return func_002600F0(task,1);
     if(func_00277150(task)!=0 && task->value_A48!=0) return func_002600F0(task,task->value_A48&0xFFFF);
-    func_002789A0(0.38f,task); return 0;
+    func_002789A0(0.38f, task); return 0;
 }

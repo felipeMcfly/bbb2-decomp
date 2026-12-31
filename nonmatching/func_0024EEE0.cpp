@@ -20,7 +20,7 @@ struct GameLeafObject24EEE0
     uint8_t subobject_630[1];
 };
 
-extern "C" int32_t func_0013F380(GameLeafObject24EEE0* object);
+extern "C" uint32_t func_0013F380(void);
 extern "C" void func_00162A90(GameLeafObject24EEE0* object);
 extern "C" void func_00163950(GameLeafObject24EEE0* object);
 extern "C" void func_00282310(GameLeafObject24EEE0* object);
@@ -35,7 +35,7 @@ extern "C" void func_002C6230(int32_t id);
 
 extern "C" void func_0024EEE0(GameLeafObject24EEE0* object)
 {
-    if (func_0013F380(object) != 0) {
+    if (func_0013F380() != 0) {
         if (object->type_0C == 0x1A00) {
             func_00282310(object);
         } else if (object->type_0C == 0x1900) {

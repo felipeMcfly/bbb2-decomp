@@ -5,8 +5,8 @@ extern "C" void func_0013F470();
 extern "C" void* func_00247FB0();
 extern "C" void* func_00248350(void* descriptor);
 extern "C" void* func_00137D70(void* descriptor);
-extern "C" int32_t func_0014E430(void* resource);
-extern "C" void* func_0014E440(void* resource, int32_t index);
+extern "C" int32_t func_0014E430(uint32_t);
+extern "C" uint32_t func_0014E440(uint32_t, int16_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR* out, float x, float y, float z);
 #endif
@@ -20,11 +20,12 @@ extern "C" uint32_t func_002CE920(GameLeafArenaBlend2CE920* blend)
     func_0013F470();
     void* descriptor = func_00247FB0();
     void* resource = func_00137D70(func_00248350(descriptor));
-    int32_t count = func_0014E430(resource);
+    int32_t count = func_0014E430(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)));
     func_00124C48(&blend->blend_10, 0.0f, 0.0f, 0.0f);
 
     for (int32_t index = 0; index < count; ++index) {
-        void* item = func_0014E440(resource, index);
+        void* item = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0014E440(
+            static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), static_cast<int16_t>(index))));
         if (index == 0) {
             func_002CEFA0(0, &blend->output_40, item, blend->value_00, blend->value_50, blend->value_54, blend->value_58);
         } else {

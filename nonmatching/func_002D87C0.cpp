@@ -12,7 +12,7 @@ extern "C" void func_0030ABF0(uint32_t handle, uint32_t alpha);
 extern "C" void func_0030AC20(uint32_t handle, uint8_t* missing);
 extern "C" void func_003084B0(uint32_t owner, uint32_t resource);
 extern "C" void func_001265F0(uint32_t channel, uint32_t resource,
-                              const void* callback, void* item);
+                              uintptr_t, void* item);
 extern "C" void func_002D8B20(void*, const uint32_t*);
 
 extern "C" void func_002D87C0(GameLeafObject2D87C0* object)
@@ -55,7 +55,7 @@ extern "C" void func_002D87C0(GameLeafObject2D87C0* object)
             if (static_cast<int32_t>(item[3]) >= 0 &&
                 static_cast<int32_t>(item[4]) >= 0) {
                 func_001265F0(0u, object->owner_9C,
-                    reinterpret_cast<const void*>(&func_002D8B20), item + 2);
+                    0x002D8B20u, item + 2);
             }
         }
     }

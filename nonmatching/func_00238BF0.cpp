@@ -3,14 +3,12 @@
 #include "pc_runtime_memory.hpp"
 
 extern "C" void func_002389D0(void* object);
-extern "C" void* func_0013F9F0(void (*initializer)(void*), uint32_t size,
-                               uint32_t first_value, uint32_t second_value,
-                               uint32_t zero, uint32_t kind);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 extern "C" void* func_00137D70(uint32_t resource_id);
-extern "C" void func_00149DF0(void* destination, void* resource, float scale,
-                              int flags);
-extern "C" void func_00148620(void* resource);
-extern "C" void func_00148560(void* resource);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
+extern "C" void func_00148620(uint32_t);
+extern "C" void func_00148560(uint32_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(void* destination, float x, float y, float z);
 #endif
@@ -23,8 +21,7 @@ extern "C" uint32_t func_00238BF0(uint32_t first_value,
                                    uint32_t second_value,
                                    int16_t type)
 {
-    GameLeafObject238BF0* object = static_cast<GameLeafObject238BF0*>(
-        func_0013F9F0(func_002389D0, 0xA0u, first_value, second_value, 0u, 6u));
+    GameLeafObject238BF0* object = bleach::pc::ee_data_pointer<GameLeafObject238BF0>(func_0013F9F0(0x002389D0u, 0xA0u, first_value, second_value, 0u, 6u));
     if (object == 0)
         return 0;
 
@@ -56,9 +53,9 @@ extern "C" uint32_t func_00238BF0(uint32_t first_value,
     const uint16_t object_type = object->type_0C;
     const uint32_t lookup_index = static_cast<uint32_t>(object_type) * 5u;
     void* resource = func_00137D70(global_0032E6E4[lookup_index]);
-    func_00149DF0(&object->binding_10, resource, 6.0f, 0);
-    func_00148620(reinterpret_cast<void*>(object->binding_10.resource_04));
-    func_00148560(reinterpret_cast<void*>(object->binding_10.resource_04));
+    func_00149DF0(6.0f, &object->binding_10, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
+    func_00148620(object->binding_10.resource_04);
+    func_00148560(object->binding_10.resource_04);
     func_00124C48(object->vector_40, 0.0f, 0.0f, 0.0f);
     func_0030BA40(object->binding_10.resource_08, 0u);
 
@@ -66,8 +63,8 @@ extern "C" uint32_t func_00238BF0(uint32_t first_value,
     {
         const uint32_t resource_id = type == 6 ? 0x001E30002u : 0x001E40002u;
         resource = func_00137D70(resource_id);
-        func_00149DF0(&object->binding_24, resource, 6.0f, 0);
-        func_00148620(reinterpret_cast<void*>(object->binding_24.resource_04));
+        func_00149DF0(6.0f, &object->binding_24, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
+        func_00148620(object->binding_24.resource_04);
     }
 
     func_0013F460(object, global_00238650);

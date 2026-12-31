@@ -12,11 +12,11 @@ struct GameRecord94FB0
 
 extern "C" void func_00149D70(void* object_part);
 extern "C" void func_0030E680(void* object_part);
-extern "C" void func_0026D940(void* object);
+extern "C" void func_0026D940(uint32_t resource);
 
 extern "C" void func_00294FB0(GameRecord94FB0* object)
 {
     func_00149D70(object->part_20);
     func_0030E680(object->part_34);
-    func_0026D940(reinterpret_cast<void*>(object->value_10));
+    func_0026D940(object->value_10);
 }

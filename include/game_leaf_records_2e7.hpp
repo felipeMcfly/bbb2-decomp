@@ -261,7 +261,7 @@ struct GameLeafRecord2E9620
     uint8_t alignment_00;
     uint8_t unknown_01_03[3];
     uint32_t allocation_size_04;
-    void* allocation_08;
+    uint32_t allocation_08;
     uint8_t flags_0C;
     uint8_t unknown_0D_0F[3];
 };

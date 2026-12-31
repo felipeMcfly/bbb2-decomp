@@ -2,8 +2,8 @@
 
 extern "C" float func_00118BD0(float);
 extern "C" float func_00118918(float);
-extern "C" sceVu0FMATRIX* func_0012E030(uint32_t);
-extern "C" void* func_0012DFD0(uint32_t);
+extern "C" uint32_t func_0012E030(int32_t selector);
+extern "C" float* func_0012DFD0(int32_t selector);
 extern "C" uint16_t* func_00311670(uint16_t*, const void*);
 extern "C" uint16_t* func_00311560(uint16_t*, const void*);
 extern "C" volatile uint8_t global_00340A74;
@@ -20,7 +20,7 @@ struct Camera311280 {
 };
 
 extern "C" uint16_t* func_00311280(uint16_t* output, const Camera311280* camera) {
-    float* screen = static_cast<float*>(func_0012DFD0(0xFFFFFFFFu));
+    float* screen = func_0012DFD0(-1);
     float angle = static_cast<float>(camera->angle_068 & 0x0FFF) * 3.1415927f / 2048.0f;
     float sn = func_00118BD0(angle);
     float cs = func_00118918(angle);
@@ -30,7 +30,7 @@ extern "C" uint16_t* func_00311280(uint16_t* output, const Camera311280* camera)
     float right = screen[0] * (cs * y - sn * x);
     float top = screen[5] * (sn * y - cs * x);
     float bottom = screen[5] * (-sn * y - cs * x);
-    sceVu0FMATRIX* view = func_0012E030(0xFFFFFFFFu);
+    auto* view = reinterpret_cast<sceVu0FMATRIX*>(static_cast<uintptr_t>(func_0012E030(-1)));
     float clip[4][4];
     for (int c = 0; c != 4; ++c) {
         float px = camera->extent_00[0], py = camera->extent_00[1];

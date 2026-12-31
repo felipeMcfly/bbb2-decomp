@@ -5,7 +5,7 @@ extern "C" void* func_0027DC60(void*, void*);
 extern "C" void* func_00149BF0(uint32_t, int32_t, int32_t);
 extern "C" void func_0013F530(void);
 extern "C" void* func_002CB350(uint32_t);
-extern "C" uint32_t func_002915F0(float, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" void func_001484E0(float, float, float, float, uint32_t);
 
 extern "C" uint32_t func_001E4380(GameLeafObject1E4380* object)
@@ -56,8 +56,6 @@ extern "C" uint32_t func_001E4380(GameLeafObject1E4380* object)
         motion[8] = 18.0f;
     }
     motion[1] = -motion[8];
-    object->render_264 = func_002915F0(70.0f, 0x387,
-                                       object->owner_00 + 0xF0,
-                                       object->render_264, 0x80);
+    object->render_264 = func_002915F0(70.0f, 0x387, reinterpret_cast<const void*>(static_cast<uintptr_t>(object->owner_00 + 0xF0)), object->render_264, 0x80);
     return 0;
 }

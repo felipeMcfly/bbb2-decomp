@@ -4,7 +4,7 @@ extern "C" void* func_0027D540();
 extern "C" void* func_0027D530();
 extern "C" void* func_00137D70(void*);
 extern "C" void* func_00161800(uint16_t);
-extern "C" void func_00149DF0(float, GameLeafObject290290*, void*, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_0030BA40(uint32_t, uint32_t);
 extern "C" void func_0030BCE0(uint32_t, const void*);
 extern "C" void func_003136D0(void*, void*, void*, uint32_t);
@@ -16,7 +16,7 @@ extern "C" void func_0013F570(const void*);
 extern "C" int32_t func_00290290(GameLeafObject290290* object)
 {
     void* context = func_00137D70(func_0027D540());
-    func_00149DF0(6.0f, object, context, 0);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(context)), 0);
     func_0030BA40(object->resource_04, object->flags_86 != 0);
     func_0030BCE0(object->resource_04, reinterpret_cast<const void*>(static_cast<uintptr_t>(0x00290140)));
 

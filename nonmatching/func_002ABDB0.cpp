@@ -17,7 +17,7 @@ struct Func2ABDB0Object
 };
 
 extern "C" float func_0030C0D0(const sceVu0FVECTOR* vector);
-extern "C" void func_00123408(float value, sceVu0FVECTOR* output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR* output, const sceVu0FVECTOR* source);
 extern "C" void* func_0016F170(uint32_t pool, int32_t index);
 extern "C" void func_0027DDD0(void* object, void* first, void* second, int32_t flag, const sceVu0FVECTOR* vector);
@@ -40,21 +40,21 @@ extern "C" void func_002ABBF0();
 extern "C" void func_002ABB00();
 extern "C" void func_002ABAF0();
 extern "C" void func_002ABAC0();
-extern "C" void func_0013F5A0(const void* address);
-extern "C" void func_0013F5B0(const void* address, uint32_t size);
-extern "C" void func_0013F590(const void* address);
-extern "C" void func_0013F570(const void* address);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t size);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 
 extern "C" int32_t func_002ABDB0(Func2ABDB0Object* object)
 {
-    sceVu0FVECTOR temporary;
+    sceVu0FVECTOR temporary[4]{};
     float scalar = func_0030C0D0(&object->vector_30);
-    func_00123408(scalar, &temporary);
-    func_00124C38(&temporary, &object->vector_10);
+    func_00123408(scalar, temporary);
+    func_00124C38(temporary, &object->vector_10);
 
     void* first = func_0016F170(0x1600, 10);
     void* second = func_0016F170(0x1600, 1);
-    func_0027DDD0(object->subobject_50, first, second, 0, &temporary);
+    func_0027DDD0(object->subobject_50, first, second, 0, temporary);
     func_0027DA40(object->subobject_50, 1);
     first = func_0016F170(0x1600, 0);
     second = func_0016F170(0x1600, 1);
@@ -69,13 +69,13 @@ extern "C" int32_t func_002ABDB0(Func2ABDB0Object* object)
     const uint8_t* record = func_0030C270(object->value_40, object->value_44);
     func_0027C4D0(callback, object->value_4C, record[0x1A], global_00330ED0, 1);
     func_0027BB30(callback);
-    func_0027C5C0(callback, &temporary);
-    func_0027C440(callback, &temporary);
+    func_0027C5C0(callback, temporary);
+    func_0027C440(callback, temporary);
 
     object->state_250 = 0xB;
-    func_0013F5A0(reinterpret_cast<const void*>(&func_002ABBF0));
-    func_0013F5B0(reinterpret_cast<const void*>(&func_002ABB00), 0x450);
-    func_0013F590(reinterpret_cast<const void*>(&func_002ABAF0));
-    func_0013F570(reinterpret_cast<const void*>(&func_002ABAC0));
+    func_0013F5A0(0x002ABBF0u);
+    func_0013F5B0(0x002ABB00u, 0x450);
+    func_0013F590(0x002ABAF0u);
+    func_0013F570(0x002ABAC0u);
     return 1;
 }

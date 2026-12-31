@@ -11,7 +11,7 @@ struct GameLeafObject2AC6A0
 };
 
 extern "C" void* func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(void*, void*, uint32_t, GameLeafObject2AC6A0*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0013F530(void);
 
 extern "C" int32_t func_002AC6A0(GameLeafObject2AC6A0* object)
@@ -24,7 +24,7 @@ extern "C" int32_t func_002AC6A0(GameLeafObject2AC6A0* object)
     if (object->count_40 % 10u == 0u) {
         void* const first = func_0016F170(0x100u, 0x14u);
         void* const second = func_0016F170(0x100u, 1u);
-        func_0027EC40(first, second, object->type_47, object, 0u, 0u);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), object->type_47, object, 0u, 0u);
     }
 
     const uint16_t previous = object->count_40;

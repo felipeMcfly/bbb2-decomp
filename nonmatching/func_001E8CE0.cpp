@@ -2,11 +2,11 @@
 
 extern "C" uint32_t func_0013F430();
 extern "C" void func_0013F530();
-extern "C" uint32_t func_0014A370(float, void*, void*, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001E9220(void*, void*, uint32_t, uint32_t, uint8_t,
                                uint32_t, sceVu0FVECTOR*, uint32_t);
 extern "C" void func_00123F20(sceVu0FVECTOR*, sceVu0FVECTOR*, sceVu0FVECTOR*);
-extern "C" uint32_t func_002915F0(float, uint32_t, sceVu0FVECTOR*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" uint32_t func_001E8CE0(int32_t* self)
 {
@@ -21,7 +21,7 @@ extern "C" uint32_t func_001E8CE0(int32_t* self)
             self[0x80] = 1;
             return 0;
         }
-        uint32_t probe_output[4];
+        uint32_t probe_output[8]{};
         sceVu0FVECTOR probe_input;
         probe_input[0] = (float)self[0x10];
         probe_input[1] = (float)self[0x11] - 20.0f;
@@ -57,8 +57,7 @@ extern "C" uint32_t func_001E8CE0(int32_t* self)
     }
 
     if (self[0x1D] > 0) {
-        self[0x81] = (int32_t)func_002915F0(70.0f, 0x1B7u,
-            reinterpret_cast<sceVu0FVECTOR*>(self + 0x10), (uint32_t)self[0x81], 0x80u);
+        self[0x81] = (int32_t)func_002915F0(70.0f, 0x1B7u, reinterpret_cast<sceVu0FVECTOR*>(self + 0x10), (uint32_t)self[0x81], 0x80u);
     }
     return 0;
 }

@@ -11,10 +11,10 @@ extern "C" void func_0011C0B0(void*, uint32_t, uint32_t);
 extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t);
-extern "C" void func_001460C0(uint32_t);
-extern "C" void func_001482F0(uint32_t, uint32_t);
-extern "C" void func_001482C0(uint32_t);
-extern "C" void func_00148290(uint32_t);
+extern "C" void func_001460C0(void*);
+extern "C" void func_001482F0(void*, uint32_t);
+extern "C" void func_001482C0(void*);
+extern "C" void func_00148290(void*);
 
 extern "C" void func_0026DAA0(GameTaskObject26DAA0* object,
                                uint32_t model_resource, uint32_t matrix_source,
@@ -35,8 +35,8 @@ extern "C" void func_0026DAA0(GameTaskObject26DAA0* object,
 
     const uint32_t render_address = object->render_object_04;
     func_00148620(render_address);
-    func_001460C0(render_address);
-    func_001482F0(render_address, appearance);
-    func_001482C0(render_address);
-    func_00148290(render_address);
+    func_001460C0(reinterpret_cast<void*>(render_address));
+    func_001482F0(reinterpret_cast<void*>(static_cast<uintptr_t>(render_address)), appearance);
+    func_001482C0(reinterpret_cast<void*>(static_cast<uintptr_t>(render_address)));
+    func_00148290(reinterpret_cast<void*>(static_cast<uintptr_t>(render_address)));
 }

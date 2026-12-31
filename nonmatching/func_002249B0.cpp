@@ -1,10 +1,10 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" void* func_002CB4E0(void* argument);
 extern "C" int32_t func_002248C0(void* object);
-extern "C" void* func_0013F9F0(int32_t (*callback)(void*), uint32_t width,
-                                uint32_t height, uint32_t format,
-                                uint32_t mode, uint32_t flags);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 extern "C" float global_0032DCF0[];
 
 extern "C" void func_002249B0(const sceVu0FMATRIX* transform,
@@ -13,8 +13,7 @@ extern "C" void func_002249B0(const sceVu0FMATRIX* transform,
                                sceVu0FVECTOR* output)
 {
     void* const source = func_002CB4E0(resource);
-    uint8_t* const allocation = static_cast<uint8_t*>(
-        func_0013F9F0(func_002248C0, 0x310, 0x240, 0x309, 2, 6));
+    uint8_t* const allocation = bleach::pc::ee_data_pointer<uint8_t>(func_0013F9F0(0x002248C0u, 0x310, 0x240, 0x309, 2, 6));
     if (allocation == 0) {
         return;
     }

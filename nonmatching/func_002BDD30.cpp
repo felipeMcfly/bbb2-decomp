@@ -4,14 +4,14 @@ extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_00124610(void*, const void*);
-extern "C" void func_00124A20(float, const void*, const void*, const void*);
+extern "C" void func_00124A20(float, void*, const void*, const void*);
 extern "C" void func_00124580(void*, const void*);
 extern "C" void func_00123FF0(float, const void*, void*);
 extern "C" float func_00123128(const void*, const void*);
 
 extern "C" int32_t func_002BDD30(uint8_t* object, const void*, const void* target)
 {
-    sceVu0FVECTOR temporary_30;
+    alignas(16) float temporary_30[16]{};
     sceVu0FVECTOR temporary_50;
     sceVu0FVECTOR temporary_70;
     sceVu0FVECTOR temporary_80;

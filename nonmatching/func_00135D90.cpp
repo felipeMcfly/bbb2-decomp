@@ -17,9 +17,9 @@ extern "C" uint32_t func_00135D90(uint32_t end_address);
 
 extern "C" uint32_t func_00135D90(uint32_t end_address)
 {
-    GameSemaRecord135D90* const record =
-        reinterpret_cast<GameSemaRecord135D90*>(global_00340764);
-    const uint32_t index = ((end_address - global_00340764) >> 4) - 1u;
+    const uint32_t address = global_00340764;
+    auto* const record = reinterpret_cast<GameSemaRecord135D90*>(static_cast<uintptr_t>(address));
+    const uint32_t index = ((end_address - address) >> 4) - 1u;
     const uint32_t tag = index | 0x50000000u;
 
     record->index_00 = static_cast<uint16_t>(index);
@@ -28,5 +28,5 @@ extern "C" uint32_t func_00135D90(uint32_t end_address)
     record->unknown_04 = 0u;
     record->unknown_08 = 0u;
     record->tag_0C = tag;
-    return tag;
+    return address;
 }

@@ -18,7 +18,7 @@ extern "C" uint8_t* func_0013F470();
 extern "C" sceVu0FVECTOR* func_00149BF0(void*, int32_t, int32_t);
 extern "C" void func_00124C48(uint32_t, uint32_t, uint32_t, void*);
 extern "C" void func_00124200(void*, void*);
-extern "C" void func_00123FF0(uint32_t, void*, void*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123360(void*, uint32_t);
 extern "C" void func_00124100(void*, void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
@@ -34,14 +34,14 @@ extern "C" void func_00148480(uint32_t, int32_t, int32_t);
 extern "C" void func_0025A620(uint8_t*, int32_t);
 extern "C" void func_0025ABC0(uint8_t*, int32_t);
 extern "C" void func_00257060(uint8_t*, void*);
-extern "C" void func_0027EC40(uint32_t, uint32_t, int32_t, void*, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_002A02E0(void*, uint32_t, int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_002C67B0(uint16_t);
 extern "C" int32_t func_002C6710(uint16_t);
 extern "C" int32_t func_002C6760(uint16_t);
 extern "C" int32_t func_0025AD70(uint8_t*);
 extern "C" void func_00143CE0(uint32_t, int32_t);
-extern "C" int32_t func_0030F4C0(uint32_t, uint32_t, void*, void*, int32_t, int32_t);
+extern "C" int32_t func_0030F4C0(float, float, void*, void*, int32_t, int32_t);
 extern "C" void func_0030D290(void*);
 extern "C" void func_0025C620(uint8_t*, void*);
 
@@ -76,7 +76,7 @@ extern "C" int32_t func_0029E5C0(GameLeafObject29E5C0* object)
             sceVu0FVECTOR temp;
             func_00124C48(object->matrix_1D0[2][0], 0, object->matrix_1D0[2][2], temp);
             func_00124200(temp, temp);
-            func_00123FF0(0xC2200000u, temp, temp);
+            func_00123FF0(-0x1.4000000000000p+5f, temp, temp);
             func_00123360(&object->vector_210, 0x400);
             func_00124100(temp, temp, &object->vector_210);
             func_00123F20(&object->vector_240, temp, &object->matrix_1D0[3]);
@@ -298,7 +298,7 @@ extern "C" int32_t func_0029E5C0(GameLeafObject29E5C0* object)
             if (object->counter_290 != 0)
                 --object->counter_290;
 
-            if (func_0030F4C0(0x3F800000u, 0x3F800000u, &object->vector_140, &object->matrix_1D0[0], 0, 0) != 0)
+            if (func_0030F4C0(1.0f, 1.0f, &object->vector_140, &object->matrix_1D0[0], 0, 0) != 0)
                 func_0030D290(&object->vector_140);
             if (func_0024C590() == 0)
             {

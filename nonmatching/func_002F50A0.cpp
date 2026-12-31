@@ -1,6 +1,6 @@
 #include "ee_integer_types.hpp"
 
-extern "C" void func_0030B3B0(uint32_t, void*);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void* func_001452C0(uint32_t);
 
 extern "C" void func_002F50A0(void*, void*, void* descriptor)

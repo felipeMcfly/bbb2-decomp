@@ -5,7 +5,7 @@ extern "C" const uint8_t global_00291CC0[];
 extern "C" void* func_0013F9F0(const void* resource, uint32_t size,
                                 uint32_t heap, uint32_t type,
                                 uint32_t alignment, uint32_t flags);
-extern "C" void func_00123408(void* object, float value);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void* object, void* owner);
 
 extern "C" void func_00291DC0(void* owner, float value,
@@ -18,7 +18,7 @@ extern "C" void func_00291DC0(void* owner, float value,
     if (object == 0)
         return;
 
-    func_00123408(object, value);
+    func_00123408(value, object);
     func_00124C38(object, owner);
     object->values_40[0] = value_40;
     object->values_40[1] = value_44;

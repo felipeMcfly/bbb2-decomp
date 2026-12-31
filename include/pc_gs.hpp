@@ -35,6 +35,13 @@ struct GsFrameStats {
                                 DmaReader read, const void* context,
                                 GsFrameStats& stats) noexcept;
 
+// The EE marks FINISH on the primary chain before submitting the separate
+// composition chain. Present the display page selected by the frame record.
+[[nodiscard]] bool draw_composited_gs_frame(std::uint32_t begin, std::uint32_t composition,
+                                           std::uint32_t end, unsigned width, unsigned height,
+                                           unsigned display_page, DmaReader read,
+                                           const void* context, GsFrameStats& stats) noexcept;
+
 // Draw DMA register submissions even when there is no primary frame chain.
 // An empty queue succeeds without touching OpenGL state.
 [[nodiscard]] bool draw_pending_gs(unsigned width, unsigned height,

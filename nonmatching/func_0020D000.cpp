@@ -4,7 +4,7 @@
 
 extern "C" int32_t func_00277AC0(GameLeafActorTaskWave*);
 extern "C" int32_t func_002600F0(GameLeafActorTaskWave*, uint32_t);
-extern "C" void func_0025EE30(GameLeafActorTaskWave*, void*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_0025EE20(GameLeafActorTaskWave*);
 extern "C" uint32_t func_002771D0(GameLeafActorTaskWave*, uint32_t);
 extern "C" int32_t func_00257190(GameLeafActorTaskWave*, uint32_t);
@@ -16,16 +16,16 @@ extern "C" void func_00124C38(void*, void*);
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, float*);
 #endif
-extern "C" uint32_t func_0014A370(float, float*, float*, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001C8170(void*, void*);
-extern "C" uint32_t func_0025CEA0(GameLeafActorTaskWave*);
+extern "C" uint32_t func_0025CEA0(const void*);
 extern "C" int32_t func_001319B0();
 extern "C" void func_0020D9A0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_0020DD40(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_0020E1F0(void*, uint32_t, uint32_t, uint32_t, void*, uint32_t, uint32_t);
 extern "C" void func_00292A00(GameLeafActorTaskWave*, void*, int32_t, uint32_t,
                                 uint32_t, uint32_t, uint32_t);
-extern "C" void func_002789A0(float, GameLeafActorTaskWave*);
+extern "C" void func_002789A0(float, void*);
 
 static uint8_t* func_0020D000_bytes(GameLeafActorTaskWave* actor)
 {
@@ -53,7 +53,7 @@ extern "C" int32_t func_0020D000(GameLeafActorTaskWave* actor, void* argument)
             return 0;
         }
         actor->flags_48C &= 0xFE;
-        func_0025EE30(actor, argument);
+        func_0025EE30(actor, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(argument)));
         *reinterpret_cast<uint32_t*>(bytes + 0xA48) = 0;
         *reinterpret_cast<uint32_t*>(bytes + 0xA4C) = 0;
         actor->state_27F = 0;
@@ -115,7 +115,7 @@ extern "C" int32_t func_0020D000(GameLeafActorTaskWave* actor, void* argument)
         position[1] = transformed[0][1] - 5.0f;
         position[2] = transformed[0][2];
         position[3] = transformed[0][3];
-        float hit[4];
+        float hit[8]{};
         if (func_0014A370(10000.0f, hit, position, 0x880, 1) == 0)
             func_001C8170(&hit[2], &hit[2]);
         transformed[0][0] = hit[0] - 10.0f * transformed[1][0];

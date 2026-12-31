@@ -4,7 +4,7 @@
 #include "game_leaf_flag_layouts.hpp"
 
 extern "C" int32_t func_0024C590(void);
-extern "C" void func_00142800(uint32_t value);
+extern "C" void func_00142800(uint32_t, uint32_t);
 
 extern "C" void func_0027DBF0(GameLeafFlags27D8* object)
 {
@@ -16,5 +16,5 @@ extern "C" void func_0027DBF0(GameLeafFlags27D8* object)
         return;
     if ((bytes[0x69] & 1u) != 0)
         return;
-    func_00142800(0u);
+    func_00142800(0u, *reinterpret_cast<const uint32_t*>(bytes + 4));
 }

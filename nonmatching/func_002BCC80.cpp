@@ -2,7 +2,7 @@
 #include "game_leaf_record_30c2.hpp"
 
 extern "C" void* func_0013F470();
-extern "C" void* func_0014ACF0(void*, uint32_t, uint32_t);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" GameLeafRecord30C270* func_0030C270(uint32_t, uint32_t);
 extern "C" uint32_t func_0012C520();
 extern "C" void func_0027FFA0(uint16_t, GameLeafObject2BCC80*, void*, uint32_t, uint16_t);

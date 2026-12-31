@@ -3,7 +3,7 @@
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_0027DC60(void* subobject, uint32_t parameter);
-extern "C" void func_0027DAE0(void* subobject, int32_t enabled);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" uint32_t func_0016F170(uint32_t size, int32_t mode);
 extern "C" void func_0027EC70(uint32_t first, uint32_t second, int32_t mode,
                                int32_t zero, uint32_t parameter, int32_t trailing_zero);

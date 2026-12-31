@@ -2,7 +2,7 @@
 
 extern "C" uint32_t func_0024C590(void);
 extern "C" void func_0013F530(void);
-extern "C" uint32_t func_0030B3B0(uint32_t resource, GameLeafObject294A10* object);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_00124C38(void* destination, const void* source);
 extern "C" uint32_t func_003131F0(void* object);
 

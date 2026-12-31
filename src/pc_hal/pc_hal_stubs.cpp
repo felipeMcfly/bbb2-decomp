@@ -415,7 +415,10 @@ void update_ee_pads() noexcept
         std::array<std::uint32_t, 24> held_frames;
         std::array<std::uint8_t, 0x1c> actuator_state;
     };
-    static_assert(sizeof(PadRecord) == 0xdc && offsetof(PadRecord, pressed) == 0x54);
+    static_assert(sizeof(PadRecord) == 0xdc);
+    static_assert(offsetof(PadRecord, valid) == 0x44);
+    static_assert(offsetof(PadRecord, buttons) == 0x4c);
+    static_assert(offsetof(PadRecord, pressed) == 0x54);
     constexpr std::pair<WORD, PadButton> xinput_buttons[]{
         {XINPUT_GAMEPAD_BACK, pad_select}, {XINPUT_GAMEPAD_START, pad_start},
         {XINPUT_GAMEPAD_LEFT_THUMB, pad_l3}, {XINPUT_GAMEPAD_RIGHT_THUMB, pad_r3},
@@ -426,6 +429,15 @@ void update_ee_pads() noexcept
         {XINPUT_GAMEPAD_A, pad_cross}, {XINPUT_GAMEPAD_X, pad_square}
     };
     const auto stick_byte = [](int axis) { return static_cast<std::uint8_t>((axis + 32768) >> 8); };
+    // 0x00244A44 installs the arena context, and 0x0023C260 clears it.
+    const bool arena_active = *bleach::pc::ee_data_pointer<ee_address_t>(0x00340928u) != 0;
+    const auto directional_axis = [arena_active](int stick, bool negative, bool positive) {
+        if (!arena_active || (!negative && !positive) ||
+            std::abs(stick) > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
+            return stick;
+        }
+        return (positive ? 32767 : 0) - (negative ? 32768 : 0);
+    };
     using Pads = std::array<PadRecord, 4>;
     // This is the report and derived button state published by 0x0012FDC0
     // and 0x0012FE20 after libpad returns a stable report.
@@ -451,8 +463,11 @@ void update_ee_pads() noexcept
         report[3] = static_cast<std::uint8_t>(active_low >> 8);
         report[4] = stick_byte(controller.right_x);
         report[5] = stick_byte(std::min(-static_cast<int>(controller.right_y), 32767));
-        report[6] = stick_byte(controller.left_x);
-        report[7] = stick_byte(std::min(-static_cast<int>(controller.left_y), 32767));
+        // The combat consumer reads the left-stick axes through 0x0012FA30
+        // and 0x0012F950. Preserve the D-pad report for the button consumers.
+        report[6] = stick_byte(directional_axis(controller.left_x, buttons & pad_left, buttons & pad_right));
+        report[7] = stick_byte(directional_axis(std::min(-static_cast<int>(controller.left_y), 32767),
+                                                buttons & pad_up, buttons & pad_down));
         record.valid = connected;
         record.state = connected ? 6 : 0;
 
@@ -472,8 +487,9 @@ void update_ee_pads() noexcept
         record.pressed = held & ~record.previous;
         record.released = record.previous & ~held;
         record.previous = held;
-        if (slot == 0 && (record.pressed || record.released) && audio_trace) {
-            std::fprintf(stderr, "EE pad pressed=%04x released=%04x\n", record.pressed, record.released);
+        if ((record.pressed || record.released) && audio_trace) {
+            std::fprintf(stderr, "EE pad %u pressed=%06x released=%06x LX=%02x LY=%02x\n",
+                         slot, record.pressed, record.released, report[6], report[7]);
         }
         record.repeat = record.pressed;
         for (unsigned bit = 0; bit < record.held_frames.size(); ++bit) {

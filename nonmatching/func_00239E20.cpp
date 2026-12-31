@@ -4,7 +4,7 @@ extern "C" int32_t func_001B0FC0(int32_t selector);
 extern "C" void func_001B1000(int32_t selector, int32_t value);
 extern "C" int32_t func_00152490(void);
 extern "C" int32_t func_00152480(const void* object);
-extern "C" void* func_001514C0(int32_t size, int32_t flags, int32_t mode);
+extern "C" int32_t func_001514C0(int32_t, int32_t, int32_t);
 extern "C" void func_00151690(int32_t value);
 extern "C" void func_0013F530(void);
 extern "C" int32_t func_003057C0(const void* object);

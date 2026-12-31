@@ -8,7 +8,7 @@ extern "C" void func_0027C990(void*, const void*, const void*, uint32_t);
 extern "C" void func_0027C980(void*, uint32_t, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void* func_00159570();
-extern "C" void func_0027C720(void*, void*, uint32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, uint32_t);
 extern "C" void* func_0030C270(void*, uint32_t);
 extern "C" void func_0027C4D0(void*, uint32_t, uint8_t, uint32_t, uint32_t);
@@ -27,7 +27,7 @@ extern "C" uint32_t func_0022E630(uint8_t* object)
     func_0027C980(object + 0x120, 0x0032E090, 1);
     func_0027C8B0(object + 0x120, 0x80, 0x0032E0B0, 1, 0);
     void* table = func_00159570();
-    func_0027C720(object + 0x120, table, 9);
+    func_0027C720(object + 0x120, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(table)), 9);
     func_0027C6F0(object + 0x120, 0);
     table = func_00159570();
     uint8_t attribute = *(static_cast<uint8_t*>(func_0030C270(table, 9)) + 0x1A);

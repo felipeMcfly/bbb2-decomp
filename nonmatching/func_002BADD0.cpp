@@ -5,7 +5,7 @@ extern "C" uint32_t func_002B8E40(uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(void*, void*, uint32_t, void*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_002BB2A0(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_002B8E90(uint32_t);
 extern "C" void func_0013F530();
@@ -29,7 +29,7 @@ extern "C" uint32_t func_002BADD0(uint32_t* words)
             func_00124C38(scratch, reinterpret_cast<const void*>(static_cast<uintptr_t>(context) + 0xF0u));
             void* first = func_0016F170(0x3000u, 0u);
             void* second = func_0016F170(0x3000u, 1u);
-            func_0027EC40(first, second, 0u, scratch, 0u, 0u);
+            func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0u, scratch, 0u, 0u);
         } else if (b[0x13] != 0u) {
             func_002BB2A0(words + 8, 0, context + 0xF0u, words[0], words[1], words[2], words[3]);
         } else {

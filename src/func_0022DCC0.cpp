@@ -8,7 +8,7 @@ extern "C" void func_0027D960(void*);
 extern "C" void func_0027C990(void*, void*, void*, uint32_t);
 extern "C" void func_0027C980(void*, const void*, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, const void*, uint32_t, uint32_t);
-extern "C" uint32_t func_00159570(void);
+extern "C" void* func_00159570(void);
 extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, uint32_t);
 extern "C" void* func_0030C270(uint32_t, uint32_t);
@@ -37,10 +37,10 @@ extern "C" int32_t func_0022DCC0(uint8_t* object)
     func_0027C990(object + 0x120, object + 0x30, object + 0x80, 300);
     func_0027C980(object + 0x120, global_0032E000, 1);
     func_0027C8B0(object + 0x120, 0x80, global_0032E020, 1, 0);
-    uint32_t value = func_00159570();
+    uint32_t value = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570()));
     func_0027C720(object + 0x120, value, 6);
     func_0027C6F0(object + 0x120, 0);
-    value = func_00159570();
+    value = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570()));
     void* record = func_0030C270(value, 6);
     func_0027C4D0(object + 0x120, 0x80,
                   *(static_cast<uint8_t*>(record) + 0x1A), global_0032E050, 1);

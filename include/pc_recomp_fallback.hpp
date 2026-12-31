@@ -10,6 +10,8 @@
 #include <cstring>
 #include <type_traits>
 
+namespace pc_hal { class AudioCommandPlayer; }
+
 namespace bleach::pc::fallback {
 
 struct Quad {
@@ -31,6 +33,7 @@ struct State {
     bool fpu_condition{};
     uint32_t remaining = 1'000'000;
     uint32_t depth{};
+    unsigned shift_bytes{};
 };
 
 using Block = ee_address_t (*)(State&, ee_address_t);
@@ -44,12 +47,50 @@ struct Entry {
 Block find_lifted(ee_address_t address) noexcept;
 bool run_entry(ee_address_t address, ee_address_t argument, int32_t& result) noexcept;
 bool run_entry(ee_address_t address, ee_address_t argument, uint32_t context, int32_t& result) noexcept;
-bool initialize_audio_stream_requests(uint64_t archive_size) noexcept;
-bool service_audio_stream_requests() noexcept;
+bool initialize_audio_stream_requests() noexcept;
+bool service_audio_stream_requests(pc_hal::AudioCommandPlayer& audio) noexcept;
 void call(State& state, ee_address_t target, ee_address_t return_address);
 void checkpoint(State& state, ee_address_t pc);
 [[noreturn]] void fault(ee_address_t pc, const char* reason);
 std::byte* ram(ee_address_t pc, ee_address_t address, std::size_t size, std::size_t alignment);
+
+constexpr Quad funnel_shift_right(Quad high, Quad low, unsigned bytes)
+{
+    if (bytes >= 8) {
+        low = {low.hi, high.lo};
+        high.lo = high.hi;
+        bytes -= 8;
+    }
+    if (bytes == 0) {
+        return low;
+    }
+    const unsigned bits = bytes * 8;
+    return {(low.lo >> bits) | (low.hi << (64 - bits)),
+            (low.hi >> bits) | (high.lo << (64 - bits))};
+}
+
+template<class Operation>
+constexpr Quad packed_halfwords(Quad left, Quad right, Operation operation)
+{
+    auto lanes = std::bit_cast<std::array<uint16_t, 8>>(left);
+    const auto other = std::bit_cast<std::array<uint16_t, 8>>(right);
+    for (std::size_t lane = 0; lane < lanes.size(); ++lane) {
+        lanes[lane] = static_cast<uint16_t>(operation(lanes[lane], other[lane]));
+    }
+    return std::bit_cast<Quad>(lanes);
+}
+
+constexpr Quad interleave_bytes(Quad left, Quad right, bool upper)
+{
+    auto first = std::bit_cast<std::array<uint8_t, 8>>(upper ? right.hi : right.lo);
+    auto second = std::bit_cast<std::array<uint8_t, 8>>(upper ? left.hi : left.lo);
+    std::array<uint8_t, 16> result{};
+    for (std::size_t lane = 0; lane < first.size(); ++lane) {
+        result[lane * 2] = first[lane];
+        result[lane * 2 + 1] = second[lane];
+    }
+    return std::bit_cast<Quad>(result);
+}
 
 constexpr uint64_t sx32(uint32_t bits)
 {

@@ -112,11 +112,14 @@ resource in EE RAM at `0x00340220`, which the original scene code polls.
 The WAV convention is specific to the PC port. Original BGM sequencing,
 SPU2 envelopes and reverb still require implementation.
 
-The original EE initialization at `0x00137C30` seeds the audio stream request
-pool. The Win64 frame loop services those requests at the IOP boundary using
-the local `XA/XA.PAK` extent, the original stream offset, length and pitch,
-and the EE unlink routine at `0x00137690`. This models completion timing for
-scene logic. It does not decode or play the XA archive.
+The original EE initialization at `0x00137C30` seeds the stream request
+pool. The Win64 frame loop opens the local `XA/XA.PAK` (or `XA.PAK` at
+the asset root), reads the offset, length, Q12 pitch and volume from the EE
+request, and mixes both SPU-ADPCM channels into the same WaveOut queue as
+the other voices. It reads one pair of 256-byte channel blocks at a time.
+Playback completion and stop requests release the slot through EE routine
+`0x00137690`. A valid request retains timing emulation when WaveOut has
+no device.
 
 Build and smoke-test the Win32 executable with the local LLVM-MinGW x64,
 CMake, Ninja, and Python installations. The build uses the repository's

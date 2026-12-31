@@ -59,9 +59,9 @@ extern "C" uint32_t func_0027F3F0(GameLeafObject27F3F0* object)
     if ((state[0x4C4] & 0x80) != 0)
         bytes[0x11E] = 1;
 
-    func_0013F5A0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0027F2B0)));
-    func_0013F5B0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0027F1E0)), 0x450);
-    func_0013F590(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0027F1D0)));
-    func_0013F570(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0027F1A0)));
+    func_0013F5A0(0x0027F2B0u);
+    func_0013F5B0(0x0027F1E0u, 0x450);
+    func_0013F590(0x0027F1D0u);
+    func_0013F570(0x0027F1A0u);
     return 1;
 }

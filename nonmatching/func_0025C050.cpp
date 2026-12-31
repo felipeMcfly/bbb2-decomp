@@ -1,7 +1,6 @@
 #include "ee_vu0_types.hpp"
 
-extern "C" void* func_00149F30(void*, const void*, const void*, uint32_t,
-                                 uint32_t, uint32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void* func_00123EF0(void*, const void*, const void*);
 extern "C" void func_00124200(void*, const void*);
@@ -10,8 +9,8 @@ extern "C" void func_001459B0(uint32_t, const sceVu0FVECTOR);
 extern "C" void func_0025C050(uint8_t* object, void* first, void* second,
                                 uint32_t selector)
 {
-    sceVu0FVECTOR temporary;
-    if (func_00149F30(temporary, first, second, 0x880, 0, 1) != 0) {
+    alignas(16) float temporary[8]{};
+    if (func_00149F30(temporary, first, second, 0x880, nullptr, 1) != 0) {
         for (uint32_t component = 0; component != 4; ++component)
             (*reinterpret_cast<sceVu0FVECTOR*>(object + 0xF0))[component] = temporary[component];
     } else {

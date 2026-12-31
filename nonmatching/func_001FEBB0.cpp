@@ -1,10 +1,10 @@
 #include "ee_integer_types.hpp"
 
-extern "C" void func_0015AD30(...);
-extern "C" void func_00156520(...);
-extern "C" void func_00156400(...);
+extern "C" void func_0015AD30(uint8_t*);
+extern "C" void func_00156520(uint32_t, int32_t, int32_t, int32_t);
+extern "C" void func_00156400(uint32_t, int32_t, int32_t, int32_t, uint32_t);
 extern "C" uint32_t func_001517F0(...);
-extern "C" void func_00153DD0(...);
+extern "C" void func_00153DD0(uint32_t, int32_t, int32_t, int32_t);
 
 extern "C" void func_001FEBB0(uint32_t* object)
 {

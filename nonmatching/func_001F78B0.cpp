@@ -8,11 +8,11 @@ extern "C" float func_00246770(uint8_t);
 extern "C" void func_00291940(float, uint32_t, void*, uint32_t, uint32_t);
 extern "C" void func_001F8290(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_001484E0(float, float, float, float, uint32_t);
-extern "C" void func_0030B3B0(uint32_t, void*);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
-extern "C" void func_001460C0(uint32_t);
+extern "C" void func_001460C0(void*);
 extern "C" uint32_t func_0030F4C0(float, float, void*, void*, uint32_t, uint32_t);
 extern "C" void func_0030D290(void*);
 
@@ -93,7 +93,7 @@ extern "C" uint32_t func_001F78B0(Object1F78B0* o) {
         func_00124C38(o->transform_020, prev);
     }
     for (int i = 0; i != 8; ++i) output[i] = matrix[i];
-    func_001460C0(o->render_04);
+    func_001460C0(reinterpret_cast<void*>(o->render_04));
     if (func_0030F4C0(1.0f, 1.0f, o->query_10C, o, 0, 0) != 0)
         func_0030D290(o->query_10C);
     return 0;

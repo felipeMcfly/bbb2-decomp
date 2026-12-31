@@ -15,7 +15,7 @@ extern "C" void func_002DBCB0(GameRecordDA990Owner*, GameRecordDA990Node**, Game
 extern "C" uint8_t* func_002DBD10(uint8_t*);
 extern "C" void* func_002DBBF0();
 extern "C" void func_002DB9B0(void*, const sceVu0FVECTOR*);
-extern "C" void func_0012E140(int64_t);
+extern "C" void func_0012E140(int32_t mode);
 
 extern "C" void func_002EBCE0(int32_t frame, GameLeafColorTrackOwner* track)
 {

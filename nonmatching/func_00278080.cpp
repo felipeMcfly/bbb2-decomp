@@ -4,7 +4,7 @@
 
 extern "C" void func_0025B6C0(GameLeafActorTaskWave* actor, sceVu0FVECTOR* vector);
 extern "C" float func_002599A0(GameLeafActorTaskWave* actor, uint32_t key);
-extern "C" int32_t func_002771D0(GameLeafActorTaskWave* actor, uint16_t arg);
+extern "C" uint32_t func_002771D0(GameLeafActorTaskWave* actor, uint32_t);
 extern "C" int32_t func_00276BD0(GameLeafActorTaskWave* actor);
 extern "C" void func_00123F20(sceVu0FVECTOR* out, const sceVu0FVECTOR* a, const sceVu0FVECTOR* b);
 

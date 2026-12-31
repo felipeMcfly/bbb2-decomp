@@ -58,7 +58,7 @@ target_include_directories(bleach_pc_runtime
 
 if(WIN32)
     target_sources(bleach_pc_runtime PRIVATE src/pc_hal/pc_native_primitives.cpp)
-    add_executable(pc_abi_test tests/pc_abi_test.cpp)
+    add_executable(pc_abi_test tests/pc_abi_test.cpp nonmatching/func_0030F9B0.cpp)
     target_include_directories(pc_abi_test PRIVATE src/pc_hal)
     target_link_libraries(pc_abi_test PRIVATE bleach_pc_runtime)
     if(MINGW)
@@ -215,6 +215,38 @@ if(WIN32)
         set(code_table_assemble "${pc_masm}" /nologo /c "/Fo${code_table_object}" "${code_table_source}")
     endif()
     set(code_table_generator "${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_pc_code_table.py")
+    set(pc_elf_args)
+    set(pc_elf_dependencies)
+    if(BLEACH_PC_ABI_ELF)
+        set(pc_elf_args --elf "${BLEACH_PC_ABI_ELF}")
+        set(pc_elf_dependencies "${BLEACH_PC_ABI_ELF}" "${CMAKE_CURRENT_SOURCE_DIR}/config/target.json")
+    endif()
+    if(BLEACH_PC_ABI_ELF AND fallback_sources)
+        set(pc_arena_blocks "${generated_dir}/pc_arena_blocks.cpp")
+        set(pc_arena_generator "${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_pc_arena_blocks.py")
+        set(pc_arena_objdump "${CMAKE_CURRENT_SOURCE_DIR}/tools/ps2dev/ee/bin/mips64r5900el-ps2-elf-objdump.exe")
+        set(pc_pointer_manifest "${CMAKE_CURRENT_SOURCE_DIR}/work/pc-ee-pointer-blocks.json")
+        set(pc_pointer_blocks)
+        set(pc_pointer_args)
+        set(pc_pointer_dependencies)
+        if(EXISTS "${pc_pointer_manifest}")
+            foreach(index RANGE 0 11)
+                list(APPEND pc_pointer_blocks "${generated_dir}/pc_pointer_blocks_${index}.cpp")
+            endforeach()
+            set(pc_pointer_args --pointer-blocks "${pc_pointer_manifest}" --pointer-output ${pc_pointer_blocks})
+            set(pc_pointer_dependencies "${pc_pointer_manifest}")
+        endif()
+        add_custom_command(OUTPUT "${pc_arena_blocks}" ${pc_pointer_blocks}
+            COMMAND "${pc_python}" "${pc_arena_generator}"
+                    --elf "${BLEACH_PC_ABI_ELF}" --output "${pc_arena_blocks}" ${pc_pointer_args}
+            DEPENDS "${pc_arena_generator}" "${pc_arena_objdump}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/auto_lift_remaining.py"
+                    "${code_table_generator}" ${pc_elf_dependencies} ${pc_pointer_dependencies}
+            VERBATIM)
+        target_sources(bleach_pc_modules PRIVATE "${pc_arena_blocks}" ${pc_pointer_blocks})
+        set_property(SOURCE src/pc_hal/pc_recomp_fallback.cpp APPEND PROPERTY
+            COMPILE_DEFINITIONS BLEACH_HAS_LOCAL_EE_ARENA_BLOCKS=1)
+    endif()
     set(native_lifted_source "${generated_dir}/pc_code_table.native-lifted.cpp")
     target_sources(bleach_pc_modules PRIVATE src/pc_hal/pc_code_table.cpp)
     add_custom_command(OUTPUT "${code_table_object}"
@@ -225,10 +257,10 @@ if(WIN32)
                 --project "$<TARGET_FILE:bleach_pc_modules>" "$<TARGET_FILE:pc_win32_hal>"
                           "$<TARGET_FILE:bleach_pc_runtime>"
                 --native-dir "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/nonmatching"
-                --lifted-dir "${fallback_dir}" --host ${pc_host_libraries}
+                --lifted-dir "${fallback_dir}" ${pc_elf_args} --host ${pc_host_libraries}
         COMMAND ${code_table_assemble}
         DEPENDS "${code_table_generator}" bleach_pc_modules pc_win32_hal bleach_pc_runtime
-                ${pc_host_libraries} ${canonical_sources}
+                ${pc_host_libraries} ${canonical_sources} ${pc_elf_dependencies}
         VERBATIM)
     set_source_files_properties("${code_table_object}" PROPERTIES EXTERNAL_OBJECT TRUE)
     add_executable(pc_app src/pc_hal/pc_main.cpp "${code_table_object}" "${native_lifted_source}")

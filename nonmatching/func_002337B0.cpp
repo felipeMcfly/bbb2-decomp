@@ -3,7 +3,7 @@
 
 extern "C" void* func_0013F9F0(uint32_t, uint32_t, uint32_t, uint32_t,
                                  uint32_t, uint32_t);
-extern "C" void func_001B31E0(int32_t, int32_t);
+extern "C" void func_001B31E0(uint32_t index, uint32_t descriptor);
 extern "C" void* func_001B3E50(int32_t);
 extern "C" void func_001B0C70(void*);
 extern "C" const uint8_t global_00233160[];

@@ -10,7 +10,7 @@ extern "C" void func_0027C990(void* object, void* first, void* second,
 extern "C" void func_0027C8B0(void* object, uint32_t source,
                                const void* data, uint32_t count, uint32_t flags);
 extern "C" void* func_00159570(void);
-extern "C" void func_0027C720(void* object, void* source, uint32_t flags);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void* object, uint32_t value);
 extern "C" void* func_0030C270(void* object, uint32_t index);
 extern "C" void func_0027C4D0(void* object, uint32_t value, uint8_t type,
@@ -40,7 +40,7 @@ extern "C" int32_t func_0022CFA0(void* object)
     func_0027DC60(bytes + 0x50, object);
     func_0027C990(bytes + 0xD0, bytes + 0x30, bytes + 0x30, 0xFFFFFFFFu);
     func_0027C8B0(bytes + 0xD0, 0, global_0032DF20, 1, 0);
-    func_0027C720(bytes + 0xD0, func_00159570(), 5);
+    func_0027C720(bytes + 0xD0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570())), 5);
     func_0027C6F0(bytes + 0xD0, 0);
     void* const table = func_0030C270(func_00159570(), 5);
     func_0027C4D0(bytes + 0xD0, 0x40, *(static_cast<uint8_t*>(table) + 0x1A),

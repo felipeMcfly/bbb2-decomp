@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 
+extern "C" void* func_0030F9B0(const void* table, int32_t index);
+
 namespace {
 
 using namespace bleach::pc;
@@ -69,6 +71,20 @@ int main()
     } catch (const Fault& fault) {
         require(fault.address == state.gpr[29].lo, "stack error lost its offending address");
     }
+
+    auto* archive = ee_data_pointer<uint32_t>(mirror);
+    archive[0] = 4;
+    archive[1] = 0x28;
+    archive[2] = 0;
+    archive[3] = 0xBEBC74DAu;
+    archive[4] = 0xFFFFFFF0u;
+    require(func_0030F9B0(archive, 0) == ee_data_pointer<uint32_t>(mirror + 0x28),
+            "archive offset lost its EE alias");
+    require(!func_0030F9B0(archive, 1) && !func_0030F9B0(archive, 4),
+            "missing archive entry did not return null");
+    require(!func_0030F9B0(archive, 2), "invalid archive offset produced a host pointer");
+    require(func_0030F9B0(archive, 3) == ee_data_pointer<uint32_t>(mirror - 0x10),
+            "EE-relative negative archive offset was not resolved");
 
     unsigned char buffer[16]{};
     require(func_0011C0B0(buffer, 0xA5, sizeof(buffer)) == buffer,

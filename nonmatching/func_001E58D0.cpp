@@ -19,10 +19,9 @@ struct GameLeafCallback1E58D0
     int32_t previous_190;
 };
 
-extern "C" void func_0030BA40(GameLeafObject30BA40* object);
+extern "C" void func_0030BA40(GameLeafObject30BA40* object, uint16_t selector);
 extern "C" int32_t func_0025B510(GameTaskObject* object);
-extern "C" void func_0030B3B0(GameLeafObject30BA40* object,
-                                GameLeafCallback1E58D0* callback);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" sceVu0FMATRIX* func_00149BF0(uint32_t source,
                                          int32_t arg1, int32_t arg2);
 extern "C" void func_00145E10(uint32_t source, sceVu0FMATRIX* output);
@@ -35,12 +34,12 @@ extern "C" void func_00123EF0(sceVu0FMATRIX* output,
 extern "C" void func_001460C0(void* object);
 extern "C" int32_t func_0026D8A0(uint32_t object);
 extern "C" int32_t func_0030EE00(float x, float y, float z,
-                                  uint32_t output, uint32_t input,
+                                  void* output, const void* input,
                                   int32_t arg5, int32_t arg6);
 extern "C" void func_0030DFB0(uint32_t output, uint32_t resource,
                                int32_t selector, int32_t mode,
                                uint32_t owner_value);
-extern "C" void func_0030E140(uint32_t object);
+extern "C" void func_0030E140(void*);
 extern "C" int32_t func_002907E0(uint32_t output, uint32_t source);
 extern "C" void func_00290520(uint32_t output, uint32_t source,
                                uint32_t matrix);
@@ -58,7 +57,7 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
 
     if (callback->state_1C != *owner_state || *child_state != 0 ||
         static_cast<int32_t>(owner->value_230) < callback->previous_190) {
-        func_0030BA40(callback->resource_10);
+        func_0030BA40(callback->resource_10, *owner_state);
         callback->state_1C = *owner_state;
         *reinterpret_cast<uint32_t*>(
             reinterpret_cast<uint8_t*>(callback->child_04) + 4) = 0;
@@ -66,7 +65,7 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
     callback->previous_190 = owner->value_230;
 
     if (func_0025B510(owner) == 0) {
-        func_0030B3B0(callback->resource_10, callback);
+        func_0030B3B0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(callback->resource_10)), callback);
     }
 
     sceVu0FMATRIX* const source_matrix =
@@ -92,8 +91,8 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
 
     if (func_0026D8A0(bleach::pc::ee_address(owner) + 0x780u) != 0) {
         if (func_0030EE00(1.0f, 1.0f, 1.0f,
-                          bleach::pc::ee_address(callback) + 0x20u,
-                          callback->transform_08, 0, 0) != 0) {
+                          reinterpret_cast<uint8_t*>(callback) + 0x20u,
+                          reinterpret_cast<const void*>(static_cast<uintptr_t>(callback->transform_08)), 0, 0) != 0) {
             const uint16_t resource_kind =
                 *reinterpret_cast<const uint16_t*>(
                     reinterpret_cast<const uint8_t*>(callback->resource_10) + 4);
@@ -118,7 +117,7 @@ extern "C" int32_t func_001E58D0(GameLeafCallback1E58D0* callback)
                            owner->value_2E0,
                            selector, 1, owner->value_008);
         }
-        func_0030E140(bleach::pc::ee_address(callback) + 0x20u);
+        func_0030E140(reinterpret_cast<void*>(bleach::pc::ee_address(callback) + 0x20u));
         if (func_002907E0(bleach::pc::ee_address(callback) + 0xA0u,
                           owner->value_290 + 0x10) != 0) {
             func_00290520(bleach::pc::ee_address(callback) + 0xA0u,

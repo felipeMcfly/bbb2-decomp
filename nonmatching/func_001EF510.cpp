@@ -18,7 +18,7 @@ extern "C" void func_0013F4A0(uint32_t, uint32_t);
 extern "C" void func_0013F530();
 extern "C" void* func_0016F170(uint32_t, int32_t);
 extern "C" void func_0027EC70(void*, void*, int32_t, void*, int32_t, int32_t);
-extern "C" uint32_t func_002915F0(float, int32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int32_t func_001EF510(Func001EF510Object* object)
 {
@@ -49,8 +49,6 @@ extern "C" int32_t func_001EF510(Func001EF510Object* object)
             --object->countdown_264;
     }
 
-    object->handle_268 = func_002915F0(70.0f, 0x36D,
-                                       reinterpret_cast<uint8_t*>(object) + 0x30,
-                                       object->handle_268, 0x80);
+    object->handle_268 = func_002915F0(70.0f, 0x36D, reinterpret_cast<uint8_t*>(object) + 0x30, object->handle_268, 0x80);
     return 0;
 }

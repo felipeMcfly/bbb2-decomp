@@ -16,10 +16,10 @@ extern "C" float global_00331428[];
 extern "C" void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123FF0(float, sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" int32_t func_00149F30(sceVu0FMATRIX, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t, int32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" uint32_t func_0030C0D0(const sceVu0FVECTOR);
-extern "C" void func_00123408(uint32_t, sceVu0FVECTOR);
+extern "C" float func_0030C0D0(const sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124180(float, float, float, sceVu0FVECTOR);
 extern "C" void func_00124C38(sceVu0FMATRIX, const sceVu0FVECTOR);
 extern "C" void func_0027DC60(void*, const sceVu0FVECTOR);
@@ -28,12 +28,13 @@ extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" uint64_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027E7E0(uint64_t, uint64_t, int32_t, const sceVu0FMATRIX, int32_t, int32_t);
 extern "C" void func_0027EC70(uint64_t, uint64_t, int32_t, const sceVu0FMATRIX, int32_t, int32_t);
-extern "C" uint32_t func_002915F0(float, int32_t, const sceVu0FVECTOR, uint32_t, int32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int32_t func_002B4DF0(void* object)
 {
     uint8_t* const bytes = static_cast<uint8_t*>(object);
-    sceVu0FVECTOR first, second, third;
+    alignas(16) float first[16]{};
+    sceVu0FVECTOR second, third;
     sceVu0FMATRIX matrix, output;
     uint32_t context = func_0013F470();
     GameLeafCounter2B4* const counter = reinterpret_cast<GameLeafCounter2B4*>(object);
@@ -51,7 +52,7 @@ extern "C" int32_t func_002B4DF0(void* object)
     func_00123FF0(8.0f, first, reinterpret_cast<float*>(bytes + 0x30));
     func_00123F20(reinterpret_cast<float*>(bytes + 0x10), reinterpret_cast<float*>(bytes + 0x10), first);
     func_00123EF0(first, reinterpret_cast<float*>(bytes + 0x10), reinterpret_cast<float*>(bytes + 0x20));
-    if (func_00149F30(matrix, reinterpret_cast<float*>(bytes + 0x20), first, 0x880, 0, 1) != 0)
+    if (func_00149F30(matrix, reinterpret_cast<float*>(bytes + 0x20), first, 0x880, nullptr, 1) != 0)
         func_00123F20(reinterpret_cast<float*>(bytes + 0x10), matrix[0], matrix[0]);
     if (bytes[0x2A8] == 0 && *reinterpret_cast<uint16_t*>(bytes + 0x2A0) > 0x27) {
         counter->flags_2AB = (uint8_t)((counter->flags_2AB & 0xFE) | 1);
@@ -90,9 +91,7 @@ extern "C" int32_t func_002B4DF0(void* object)
             a = func_0016F170(0x2800, 0); b = func_0016F170(0x2800, 1);
             func_0027EC70(a, b, 4, matrix, 0, 0);
         }
-        *reinterpret_cast<uint32_t*>(bytes + 0x2A4) = func_002915F0(
-            70.0f, 0x352, reinterpret_cast<float*>(bytes + 0x20),
-            *reinterpret_cast<uint32_t*>(bytes + 0x2A4), 0x80);
+        *reinterpret_cast<uint32_t*>(bytes + 0x2A4) = func_002915F0(70.0f, 0x352, reinterpret_cast<float*>(bytes + 0x20), *reinterpret_cast<uint32_t*>(bytes + 0x2A4), 0x80);
         ++*reinterpret_cast<uint16_t*>(bytes + 0x2A0);
     }
     return 0;

@@ -1,6 +1,6 @@
 #include "game_task_layouts.hpp"
 
-extern "C" int32_t func_0028CA90();
+extern "C" int32_t func_0028CA90(const void*);
 extern "C" void func_0028F780(GameLeafObject288CE0* object);
 extern "C" uint8_t* func_002CB350(uint32_t key);
 extern "C" int32_t func_001319B0();
@@ -22,7 +22,7 @@ extern "C" int32_t func_0028F670(GameLeafObject288CE0* object)
 
     if (bytes[0x237] != 0u)
         return 0;
-    if (func_0028CA90() != 0)
+    if (func_0028CA90(object) != 0)
         return 0;
 
     func_0028F780(object);

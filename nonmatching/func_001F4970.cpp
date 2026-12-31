@@ -1,6 +1,6 @@
 #include "game_task_layouts.hpp"
 
-extern "C" uint64_t func_0025EE20(GameTaskObject*);
+extern "C" int32_t func_0025EE20(void*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint64_t func_00278080(GameTaskObject*, uint32_t, uint32_t);
 extern "C" uint64_t func_002600F0(GameTaskObject*, uint32_t);
@@ -8,7 +8,7 @@ extern "C" void func_00124C48(float*, float*, float, float);
 extern "C" void func_0025A2A0(GameTaskObject*, uint32_t);
 extern "C" void func_00123F20(float*, float*, float*);
 extern "C" void func_00292A00(GameTaskObject*, void*, int32_t, int32_t, int32_t, int32_t, int32_t);
-extern "C" uint64_t func_002789A0(float, GameTaskObject*);
+extern "C" void func_002789A0(float, void*);
 extern "C" void func_00278900(GameTaskObject*, float*);
 
 extern "C" uint64_t func_001F4970(GameTaskObject* object)
@@ -51,5 +51,5 @@ extern "C" uint64_t func_001F4970(GameTaskObject* object)
         ++object->state_27E;
     }
 finish:
-    return func_002789A0(0.38f, object);
+    { func_002789A0(0.38f, object); return 0; }
 }

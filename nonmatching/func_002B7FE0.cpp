@@ -52,19 +52,12 @@ extern "C" void func_00123918(void* destination, const void* source, void* owner
 extern "C" void func_00124C38(void* destination, const void* source);
 extern "C" void func_00123EF0(sceVu0FVECTOR* result, const void* first,
                               const void* second);
-extern "C" int32_t func_00149F30(GameWaveResult2B7FE0* result,
-                                const void* first,
-                                const sceVu0FVECTOR* second, uint32_t size,
-                                uint32_t option, uint32_t enabled);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(void* object, const void* transform);
 extern "C" void func_001241C8(sceVu0FVECTOR* result);
 extern "C" void* func_0016F170(uint32_t size, uint32_t index);
-extern "C" void func_0027EC40(void* first, void* second, uint32_t count,
-                              const sceVu0FVECTOR* transform, uint32_t option,
-                              uint32_t enabled);
-extern "C" uint32_t func_002915F0(float scale, uint32_t kind,
-                                  const void* transform, uint32_t previous,
-                                  uint32_t flags);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" void func_0027E7E0(void* first, void* second, uint32_t count,
                               const void* transform, uint32_t option,
                               uint32_t enabled);
@@ -108,7 +101,7 @@ extern "C" int32_t func_002B7FE0(GameWaveObject2B7FE0* object)
 
     GameWaveResult2B7FE0 result;
     if (func_00149F30(&result, &object->transform_20, &temporary,
-                      0x880u, 0u, 1u) == 0)
+                      0x880u, nullptr, 1u) == 0)
     {
         object->flags_2E6 = 0u;
     }
@@ -127,12 +120,12 @@ extern "C" int32_t func_002B7FE0(GameWaveObject2B7FE0* object)
         {
             if ((object->flags_2E6 & 1u) == 0u)
             {
-                sceVu0FVECTOR setup;
-                func_001241C8(&setup);
-                func_00124C38(&setup, &result.transform);
+                sceVu0FVECTOR setup[4]{};
+                func_001241C8(setup);
+                func_00124C38(setup, &result.transform);
                 void* const first = func_0016F170(0x2600u, 0u);
                 void* const second = func_0016F170(0x2600u, 1u);
-                func_0027EC40(first, second, 0xCu, &setup, 0u, 0u);
+                func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0xCu, setup, 0u, 0u);
             }
             ++object->flags_2E6;
         }
@@ -185,37 +178,35 @@ extern "C" int32_t func_002B7FE0(GameWaveObject2B7FE0* object)
 
 update_effect:
     {
-        sceVu0FVECTOR effect;
-        func_00123918(&effect, &object->transform_20, object);
+        sceVu0FVECTOR effect[4]{};
+        func_00123918(effect, &object->transform_20, object);
         if ((object->flags_2ED & 1u) == 0u)
         {
-            object->value_2E8 = func_002915F0(70.0f, 0x344u,
-                                               &object->transform_20,
-                                               object->value_2E8, 0x80u);
-            sceVu0FVECTOR setup;
-            func_001241C8(&setup);
-            func_00124C38(&setup, object);
+            object->value_2E8 = func_002915F0(70.0f, 0x344u, &object->transform_20, object->value_2E8, 0x80u);
+            sceVu0FVECTOR setup[4]{};
+            func_001241C8(setup);
+            func_00124C38(setup, object);
             if ((object->timer_2E0 % 6u) == 0u)
             {
                 void* const first = func_0016F170(0x2600u, 0u);
                 void* const second = func_0016F170(0x2600u, 1u);
                 func_0027E7E0(first, second, 6u, &object->effect_260, 0u, 0u);
-                func_00124C38(&effect, &object->transform_20);
+                func_00124C38(effect, &object->transform_20);
                 void* const third = func_0016F170(0x2600u, 0u);
                 void* const fourth = func_0016F170(0x2600u, 1u);
-                func_0027EC70(third, fourth, 7u, &effect, 0u, 0u);
+                func_0027EC70(third, fourth, 7u, effect, 0u, 0u);
             }
         }
         const float height = func_00123128(&object->transform_20, object);
-        func_00124180(&effect, envelope, envelope, -(height / 200.0f));
-        func_00124C38(&effect, &object->transform_20);
+        func_00124180(effect, envelope, envelope, -(height / 200.0f));
+        func_00124C38(effect, &object->transform_20);
         for (uint32_t i = 0; i < 4u; ++i)
         {
             object->previous_10[i] = object->transform_20[i];
         }
-        func_0027DC60(object->subobject_050, &effect);
+        func_0027DC60(object->subobject_050, effect);
         func_0027C730(object->subobject_0D0, global_00331560, 1u);
-        func_0027C5C0(object->subobject_0D0, &effect);
+        func_0027C5C0(object->subobject_0D0, effect);
         sceVu0FVECTOR target;
         sceVu0FVECTOR source;
         func_00123EF0(&target,

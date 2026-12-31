@@ -7,7 +7,7 @@ int32_t func_0027C1A0(void*);
 void func_00123FF0(float, void*, const void*);
 void func_00123F20(void*, const void*, const void*);
 void func_00123EF0(void*, const void*, const void*);
-int32_t func_00149F30(void*, const void*, const void*, uint32_t, uint32_t, uint32_t);
+int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 int32_t func_002BF4E0(void*);
 void func_00122B50(void*, const void*, const void*);
 float func_00122C80(const void*, const void*);
@@ -50,13 +50,14 @@ extern "C" int32_t func_002BF970(Func002BF970Object* self)
         func_00123FF0(4.0f,scaled,self->rotation_20);
         func_00123F20(self->position_00,self->position_00,scaled);
         func_00123EF0(moved,self->position_00,self->direction_10);
-        if (func_00149F30(self->render_250,self->direction_10,moved,0x880,0,1)!=0)
+        if (func_00149F30(self->render_250,self->direction_10,moved,0x880, nullptr,1)!=0)
         {
             self->flag_293=static_cast<uint8_t>((self->flag_293&0xFD)|2);
             for(int j=0;j<4;++j) self->position_00[j]=self->render_250[j];
             if(func_002BF4E0(game)==0)
             {
-                sceVu0FVECTOR delta, distance, turn;
+                sceVu0FVECTOR delta, distance;
+                sceVu0FMATRIX turn;
                 func_00122B50(delta,distance,self->rotation_20);
                 float len=func_00122C80(self->rotation_20,distance);
                 func_00123818(len*2.0f,turn,delta);

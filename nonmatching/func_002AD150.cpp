@@ -24,7 +24,7 @@ extern "C" void func_00148620(uint32_t object);
 extern "C" void func_00148560(uint32_t object);
 extern "C" uint32_t func_001C0E40(void);
 extern "C" void func_00148400(uint32_t object, uint32_t value);
-extern "C" void func_001460C0(uint32_t object);
+extern "C" void func_001460C0(void*);
 extern "C" uint32_t func_0030E8B0(void);
 extern "C" void func_0030E7E0(void* destination, uint32_t resource, uint8_t mode, void* render_object);
 extern "C" void func_0030E5D0(void* destination, const void* source);
@@ -62,7 +62,7 @@ extern "C" uint32_t func_002AD150(GameLeafSetupObject2AD150* object)
         for (int32_t j = 0; j < 4; ++j)
             (*destination_matrix)[i][j] = (*source_matrix)[i][j];
 
-    func_001460C0(object->render_object_04);
+    func_001460C0(reinterpret_cast<void*>(object->render_object_04));
     func_0030E7E0(reinterpret_cast<uint8_t*>(object) + 0x34, func_0030E8B0(),
                   state[0x13], reinterpret_cast<void*>(
                       static_cast<uintptr_t>(object->render_object_04) + 0x40));

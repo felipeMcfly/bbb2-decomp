@@ -5,13 +5,13 @@ extern "C" void func_002FE6F0(void);
 extern "C" const char global_002FDDE0[];
 extern "C" bool func_002EAAF0(const char* value);
 extern "C" void func_0013F590(const void* value);
-extern "C" void func_0013F5A0(GameLeafCallback callback);
+extern "C" void func_0013F5A0(uint32_t);
 
 extern "C" int32_t func_002FDD90(const char* value)
 {
     if (func_002EAAF0(value + 4)) {
         func_0013F590(global_002FDDE0);
-        func_0013F5A0(func_002FE6F0);
+        func_0013F5A0(0x002FE6F0u);
     }
     return 0;
 }

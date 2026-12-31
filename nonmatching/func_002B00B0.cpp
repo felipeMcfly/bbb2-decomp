@@ -19,7 +19,7 @@ void func_00278900(GameTaskObject*, sceVu0FVECTOR);
 void func_0025EE30(GameTaskObject*, int32_t);
 void func_0025A2A0(GameTaskObject*, int32_t);
 uint32_t func_00277B30(GameTaskObject*, int32_t, int32_t);
-void func_002789A0(float, GameTaskObject*);
+void func_002789A0(float, void*);
 }
 
 extern "C" int32_t func_002B00B0(GameTaskObject* task)

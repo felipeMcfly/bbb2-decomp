@@ -21,7 +21,7 @@ void func_00124100(float* output, const float* left, const float* right);
 void func_002B7EB0(float* first, float* second,
                    uint32_t resource, uint32_t kind, uint8_t player,
                    uint32_t owner);
-void func_002789A0(float scale, GameLeafActorTaskWave* task);
+void func_002789A0(float, void*);
 }
 
 static uint16_t* func_002B6C30_counter(GameLeafActorTaskWave* task)

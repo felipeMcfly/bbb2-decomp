@@ -25,21 +25,21 @@ extern "C" void func_001554B0(uint32_t,int32_t,int32_t,int32_t,int32_t);
 extern "C" void func_00156AB0(uint32_t,int32_t,int32_t,int32_t,int32_t);
 extern "C" uint32_t func_00139850(uint32_t,int32_t);
 extern "C" void func_00153FF0(int32_t*,int32_t*,uint32_t,int32_t);
-extern "C" void func_001540A0(uint32_t,float,float);
+extern "C" void func_001540A0(void*, float, float);
 extern "C" uint32_t func_00152180(uint32_t,int32_t,int32_t,int32_t,int32_t,int32_t);
 extern "C" void func_001529B0(uint32_t,uint32_t,int32_t,int32_t,int32_t,int32_t);
 extern "C" void func_00152780(uint32_t,int32_t,int32_t);
-extern "C" void func_001B0860(void*,int32_t,uint32_t,float,float,int32_t,uint32_t,int32_t);
-extern "C" void func_001B03E0(void*,float,float);
+extern "C" void func_001B0860(float, float, void*, int32_t, uint32_t, int32_t, uint32_t, int32_t);
+extern "C" void func_001B03E0(float, float, void*);
 extern "C" void func_00153870(uint32_t,int32_t);
-extern "C" void func_00152A60(uint32_t,int32_t,uint32_t,int32_t,int32_t);
+extern "C" void func_00152A60(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_00152680(uint32_t,int32_t);
 extern "C" void func_00151B30(uint32_t,int32_t,int32_t,int32_t);
 extern "C" void func_00228310(uint32_t*,int32_t);
 extern "C" void func_002D82A0(uint32_t,int32_t);
-extern "C" void func_0013F5A0(void*);
-extern "C" void func_0013F590(void*);
-extern "C" void func_0013F570(void*);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_00228750(void);
 extern "C" void func_002282A0(void);
 extern "C" void func_00228230(void);
@@ -74,7 +74,7 @@ extern "C" int32_t func_00228D90(uint32_t* state)
     func_001542C0(state[3],resource,0x25,0,0xC85,0xF);
     uint32_t text=func_00139850(resource,0); int32_t x=0,y=0;
     func_00153FF0(&y,&x,text,0x26);
-    func_001540A0(state[3],static_cast<float>(y+0x98),static_cast<float>(x+0xC));
+    func_001540A0(reinterpret_cast<void*>(static_cast<uintptr_t>(state[3])),static_cast<float>(y+0x98),static_cast<float>(x+0xC));
     state[0x48]=-1; state[0x14D]=state[0x49];
     if(state[0x14D]==0) state[0x14D]=1;
     if(state[0x14D]>8) state[0x14D]=8;
@@ -86,19 +86,21 @@ extern "C" int32_t func_00228D90(uint32_t* state)
         state[0xC+i*6]=icon;
         func_001529B0(icon,state[0x46],*reinterpret_cast<int32_t*>(model+4),0xC86,0x14,0x14);
         func_00152780(icon,0,0);
-        func_001B0860(reinterpret_cast<uint8_t*>(state)+0x50+i*0x18,6,*reinterpret_cast<uint32_t*>(model+8),1.0f,16.0f,0xC86,resource,0x17);
-        func_001B03E0(reinterpret_cast<uint8_t*>(state)+0x50+i*0x18,static_cast<float>(x+0x104),static_cast<float>(y+0xA));
+        func_001B0860(1.0f, 16.0f, reinterpret_cast<uint8_t*>(state)+0x50+i*0x18,
+                    6, *reinterpret_cast<uint32_t*>(model+8), 0xC86, resource, 0x17);
+        func_001B03E0(static_cast<float>(x+0x104), static_cast<float>(y+0xA),
+                        reinterpret_cast<uint8_t*>(state)+0x50+i*0x18);
     }
     uint32_t footer=func_00151820(state[0],0,0xC,1,0,0x10);
     state[0x44]=footer; func_001542C0(footer,state[0x47],0x30,0,0xC86,0xF);
     func_00153870(footer,0);
     state[0x110]=func_00152180(state[0],0,0,1,0,0x10);
-    func_00152A60(state[0x110],0,state[0x47],0xC87,0x14);
+    func_00152A60(state[0x110], state[0x47], 0, 0xC87, 0x14, 0x14);
     func_00152680(state[0x110],0x2000);
     state[0x14E]=0; func_00151B30(state[0],0,0x10,state[0x14E]);
     func_00228310(state,0); func_002D82A0(*reinterpret_cast<uint32_t*>(state[1]),2);
-    func_0013F5A0(reinterpret_cast<void*>(func_00228750));
-    func_0013F590(reinterpret_cast<void*>(func_002282A0));
-    func_0013F570(reinterpret_cast<void*>(func_00228230));
+    func_0013F5A0(0x00228750u);
+    func_0013F590(0x002282A0u);
+    func_0013F570(0x00228230u);
     return 1;
 }

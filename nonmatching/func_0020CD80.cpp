@@ -11,7 +11,7 @@ extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" uint32_t func_00278080(void*, uint32_t, uint32_t);
 extern "C" uint32_t func_002600F0(void*, uint32_t);
 extern "C" void func_00278900(void*, const void*);
-extern "C" void func_002789A0(void*, float);
+extern "C" void func_002789A0(float, void*);
 extern "C" void func_00292A00(void*, void*, int32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_0020E1F0(const void*, uint32_t, uint32_t, uint32_t, void*, uint32_t, uint32_t);
 
@@ -70,6 +70,6 @@ extern "C" uint32_t func_0020CD80(void* object)
         }
     }
 finish:
-    func_002789A0(object, 0.379999995f);
+    func_002789A0(0.379999995f, object);
     return 0;
 }

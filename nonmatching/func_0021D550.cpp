@@ -9,8 +9,7 @@ extern "C" uint32_t func_00152180(uint32_t, int32_t, int32_t, int32_t,
                                    int32_t, int32_t);
 extern "C" void* func_001ABC80(void);
 extern "C" void* func_00137D70(void*);
-extern "C" void func_00152A60(uint32_t, void*, uint32_t, uint32_t,
-                               uint32_t, uint32_t);
+extern "C" void func_00152A60(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_00152680(uint32_t, uint32_t);
 extern "C" int32_t func_00152690(uint32_t);
 extern "C" int32_t func_00305AF0(uint32_t);
@@ -32,7 +31,7 @@ extern "C" uint32_t func_0021D550(GameLeafSetup21D550* object)
     object->resource_04 = func_00152180(object->resource_00, 0, 0, 1, 0, 0);
 
     void* texture = func_00137D70(func_001ABC80());
-    func_00152A60(object->resource_04, texture, object->value_0C,
+    func_00152A60(object->resource_04, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(texture)), object->value_0C,
                   0xC8D, 0x14, 0x14);
     func_00152680(object->resource_04, 0x2000);
     const int32_t width = func_00152690(object->resource_04);

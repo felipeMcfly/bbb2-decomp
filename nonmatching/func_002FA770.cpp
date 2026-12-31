@@ -11,7 +11,7 @@ extern "C" void func_002FA7E0(void* value, const uint8_t* records);
 extern "C" void func_001265F0(
     int32_t argument_0,
     int32_t argument_1,
-    void (*callback)(void* value, const uint8_t* records),
+    uintptr_t,
     void* owner);
 
 extern "C" void func_002FA770(void* owner)
@@ -20,6 +20,6 @@ extern "C" void func_002FA770(void* owner)
         reinterpret_cast<GameLeafOwner2FA770*>(owner)->task_170;
     if (task == 0 || (task->flags_4BC & 0x09) == 0) {
         func_002F9770(owner);
-        func_001265F0(0, 0x28, &func_002FA7E0, owner);
+        func_001265F0(0, 0x28, 0x002FA7E0u, owner);
     }
 }

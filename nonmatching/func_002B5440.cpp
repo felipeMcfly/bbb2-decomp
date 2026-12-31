@@ -12,14 +12,14 @@ void func_00123238(sceVu0FVECTOR, uint16_t);
 void func_00123488(sceVu0FVECTOR, uint16_t);
 void func_00124090(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_0030C0D0(const sceVu0FVECTOR);
-void func_00123408(float, sceVu0FVECTOR);
+void func_00123408(float, void*);
 void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00122B70(const sceVu0FVECTOR);
 #ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR);
 #endif
 void func_00124100(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
-int32_t func_00149F30(void*, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t, int32_t);
+int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 void func_00123918(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00123128(const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00124180(float, float, float, sceVu0FVECTOR);
@@ -36,7 +36,8 @@ extern "C" int32_t func_002B5440(sceVu0FVECTOR* object)
 {
     uint32_t context = func_0013F470();
     uint8_t* bytes = reinterpret_cast<uint8_t*>(object);
-    sceVu0FVECTOR raw, transformed, angle_matrix, temporary, normal, collision[3];
+    sceVu0FVECTOR raw, transformed, normal, collision[3];
+    alignas(16) float angle_matrix[16]{}, temporary[16]{};
     if (func_0027C1A0(object + 0xD) != 0 || func_002B4BB0(context) != 0) {
         func_0013F530(); return 0;
     }
@@ -55,7 +56,7 @@ extern "C" int32_t func_002B5440(sceVu0FVECTOR* object)
     func_00124C48(0.0f, 0.0f, func_00122B70(raw), raw);
     func_00124100(raw, raw, temporary);
     func_00123F20(object[0], object[0], raw);
-    if (func_00149F30(collision, object[1], raw, 0x880, 0, 1) != 0) {
+    if (func_00149F30(collision, object[1], raw, 0x880, nullptr, 1) != 0) {
         for (int i = 0; i < 4; ++i) object[0][i] = collision[0][i];
     }
     float fade = 1.0f;

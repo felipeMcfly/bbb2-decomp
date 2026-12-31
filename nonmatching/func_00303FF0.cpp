@@ -1,3 +1,4 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 #include "game_leaf_wave_slice.hpp"
 
@@ -17,9 +18,8 @@ struct GameLeafCallback303FF0
 extern "C" uint32_t func_002D7D10(void* owner, uint32_t unused,
                                     int32_t index);
 extern "C" int32_t func_003040D0(void);
-extern "C" void* func_0013F9F0(int32_t (*callback)(void), int32_t size,
-                                int32_t group, int32_t id, int32_t flags,
-                                int32_t mode);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 
 extern "C" void func_00303FF0(GameLeafOwner303AA0* owner, int32_t group,
                                 int32_t id, int32_t flags, uint32_t value)
@@ -28,8 +28,8 @@ extern "C" void func_00303FF0(GameLeafOwner303AA0* owner, int32_t group,
     const uint32_t first_resource = func_002D7D10(subobject, 2u, 3);
     const uint32_t second_resource = func_002D7D10(subobject, 2u, 0);
     GameLeafCallback303FF0* const callback =
-        static_cast<GameLeafCallback303FF0*>(func_0013F9F0(
-            func_003040D0, 0xB8, group, id, flags, 6));
+        bleach::pc::ee_data_pointer<GameLeafCallback303FF0>(func_0013F9F0(
+            0x003040D0u, 0xB8, group, id, flags, 6));
 
     if (callback != 0) {
         callback->subobject_98 = static_cast<uint32_t>(

@@ -55,6 +55,132 @@ EE_BATTLE_CALLBACK_RANGES = {
     0x0023CB70: 0x0023CBD4,
     0x00248790: 0x002487D0,
     0x0024A540: 0x0024A548,
+    # Model, collision and angle routines use the EE stack and register ABI.
+    0x0025CD40: 0x0025CE9C,
+    0x0027DDD0: 0x0027DEF4,
+    0x0030C0D0: 0x0030C12C,
+    0x0030C1B0: 0x0030C224,
+    0x00255F10: 0x00256430,
+    # EE character constructors supply the allocation size to 0x00255F10.
+    0x0015F970: 0x0015F978,
+    0x00166650: 0x00166658,
+    0x00168600: 0x00168608,
+    0x00169F10: 0x00169F18,
+    0x0016B350: 0x0016B358,
+    0x0017EAE0: 0x0017EAE8,
+    0x00185CE0: 0x00185CE8,
+    0x00187270: 0x00187278,
+    0x0018F700: 0x0018F708,
+    0x00196870: 0x00196878,
+    0x0019A5B0: 0x0019A5B8,
+    0x001CBA10: 0x001CBA18,
+    0x001CDBB0: 0x001CDBB8,
+    0x001D0D50: 0x001D0D58,
+    0x001D36F0: 0x001D36F8,
+    0x001D89D0: 0x001D89D8,
+    0x001DE2C0: 0x001DE2C8,
+    0x001E3310: 0x001E3318,
+    0x001E87E0: 0x001E87E8,
+    0x001ED830: 0x001ED838,
+    0x001F5070: 0x001F5078,
+    0x00210500: 0x00210508,
+    0x0027BB10: 0x0027BB18,
+    0x00280F10: 0x00280F18,
+    0x002B1190: 0x002B1198,
+    0x002B3A00: 0x002B3A08,
+    0x002B78E0: 0x002B78E8,
+    0x002BAD60: 0x002BAD68,
+    0x002C3480: 0x002C3488,
+
+    # Constructors and initialization callbacks from the table at 0x00326E60.
+    0x001665A0: 0x00166644,
+    0x00169EA0: 0x00169F0C,
+    0x0016B340: 0x0016B34C,
+    0x00177A00: 0x00177A0C,
+    0x00177A10: 0x00177A4C,
+    0x0017A1C0: 0x0017A1EC,
+    0x0017A1F0: 0x0017A320,
+    0x0017EA70: 0x0017EADC,
+    0x0018F6B0: 0x0018F6FC,
+    0x00196860: 0x0019686C,
+    0x0019A570: 0x0019A5A4,
+    0x0019C140: 0x0019C14C,
+    0x0019C150: 0x0019C18C,
+    0x0019D550: 0x0019D560,
+    0x0019D560: 0x0019D598,
+    0x001A1D50: 0x001A1D58,
+    0x001A24C0: 0x001A24C8,
+    0x001CBA00: 0x001CBA0C,
+    0x001CDBA0: 0x001CDBAC,
+    0x001D0D40: 0x001D0D48,
+    0x001D89B0: 0x001D89C4,
+    0x001DE2B0: 0x001DE2BC,
+    0x001E32D0: 0x001E3304,
+    0x001E8740: 0x001E87D8,
+    0x001ED820: 0x001ED82C,
+    0x001F5060: 0x001F506C,
+    0x0020D760: 0x0020D770,
+    0x0020D770: 0x0020D7A8,
+    0x002104C0: 0x002104F4,
+    0x0027BAF0: 0x0027BB04,
+    0x00280F00: 0x00280F0C,
+    0x0029CD20: 0x0029CD28,
+    0x002B1140: 0x002B118C,
+    0x002B39F0: 0x002B39FC,
+    0x002BAD00: 0x002BAD58,
+    0x002C3470: 0x002C347C,
+
+    # The combat task registers EE callback words, including cleanup and frame handlers.
+    0x00200A30: 0x00200BAC,
+    0x00212180: 0x00212188,
+    0x00212190: 0x00212198,
+    0x002121A0: 0x002121A8,
+    0x00212250: 0x002122F8,
+    0x00212300: 0x00212334,
+    # Identical command handlers advance a 32-bit stream address by a word count.
+    **{entry: entry + 0x1C for entry in range(0x00283880, 0x002841A0, 0x20)},
+    # The stream selector reads a 32-bit resource address and supplies the index in a2.
+    0x00286060: 0x002862D4,
+    0x00286A60: 0x00286B14,
+    # Verified command handlers from the script dispatch table at 0x003300B0.
+    0x002885B0: 0x002885E8,
+    0x002887E0: 0x0028888C,
+    0x002888E0: 0x00288918,
+    0x00288980: 0x00288A4C,
+    0x00288B70: 0x00288BA8,
+    0x00288BB0: 0x00288BF0,
+    0x00289100: 0x00289128,
+    0x00289230: 0x00289268,
+    0x00289270: 0x00289298,
+    0x002892A0: 0x002892C8,
+    0x00289550: 0x002895C0,
+    0x002895C0: 0x00289630,
+    0x00289630: 0x00289694,
+    0x002896A0: 0x00289728,
+    0x00289890: 0x002898FC,
+    0x00289900: 0x00289930,
+    0x00289930: 0x0028994C,
+    0x00289950: 0x0028996C,
+    0x00289970: 0x00289994,
+    0x002899A0: 0x002899BC,
+    0x002899C0: 0x002899DC,
+    0x002899E0: 0x00289A48,
+    0x00289D80: 0x00289EA4,
+    0x00289EB0: 0x00289FC4,
+    0x00289FD0: 0x00289FF8,
+    0x0028A000: 0x0028A028,
+    0x0028A030: 0x0028A058,
+    0x0028A280: 0x0028A2A8,
+    0x0028A600: 0x0028A6D4,
+    0x0028A6E0: 0x0028A6FC,
+    0x0028AC00: 0x0028AC6C,
+    0x0028ADD0: 0x0028AE3C,
+    0x0028B0D0: 0x0028B130,
+    0x0028B390: 0x0028B404,
+    0x0028BC10: 0x0028BC70,
+    0x0028C380: 0x0028C3B0,
+    0x0028C580: 0x0028C610,
+
     0x002915F0: 0x00291720,
     0x002A16D0: 0x002A16D8,
     0x002A1730: 0x002A17D8,
@@ -80,6 +206,7 @@ EE_JUMP_TABLE_RANGES = {
     0x0015A7B0: 0x0015A874,
     0x0015A880: 0x0015A944,
     0x001AD680: 0x001AD6FC,
+    0x001B2680: 0x001B2748,
     0x001C7DA0: 0x001C7E64,
     0x001C7E70: 0x001C7F34,
 }
@@ -93,9 +220,17 @@ EE_MENU_SCENE_RANGES = {
     0x001EB3F0: 0x001EB928,
     0x001EB930: 0x001EBA54,
     0x001ED840: 0x001ED8D8,
-    0x001ED8E0: 0x001ED9EC,
+    0x001ED8E0: 0x001ED8E8,
+    0x001ED8F0: 0x001ED9EC,
+    0x001ED9F0: 0x001EDA8C,
     0x001EE2F0: 0x001EE62C,
     0x001EE7C0: 0x001EE828,
+    0x001F8340: 0x001F8388,
+    0x001F8390: 0x001F8398,
+    0x001FD5E0: 0x001FD628,
+    0x001FD630: 0x001FD638,
+    0x001FD9C0: 0x001FDE14,
+    0x001FEBB0: 0x001FEE40,
     0x00234EB0: 0x00234EB8,
     0x00234EC0: 0x00234ED8,
     0x00234EE0: 0x00234F30,
@@ -184,6 +319,7 @@ EE_MENU_SCENE_RANGES = {
     0x002C6A50: 0x002C6C14,
     0x00303770: 0x0030379C,
     0x00303960: 0x00303990,
+    0x00304DE0: 0x003055B4,
     0x00307840: 0x003078EC,
     0x00307B30: 0x00307F24,
     0x0030A670: 0x0030A6A8,
@@ -312,12 +448,10 @@ class Function:
     code: dict
 
 
-def load_disassembled_blocks(elf, ranges):
+def load_instructions(elf, start, stop):
     objdump = ROOT / "tools/ps2dev/ee/bin/mips64r5900el-ps2-elf-objdump.exe"
     if not elf.is_file() or not objdump.is_file():
         return {}
-    start = min(ranges)
-    stop = max(ranges.values())
     listing = subprocess.check_output(
         [str(objdump), "-Dz", f"--start-address={start:#x}", f"--stop-address={stop:#x}", str(elf)],
         text=True,
@@ -337,11 +471,18 @@ def load_disassembled_blocks(elf, ranges):
         if op in {"beqz", "bnez", "beqzl", "bnezl"}:
             op = op.replace("z", "")
             args = (args[0], "zero", args[1])
-        elif op == "negu":
-            op = "subu"
+        elif op in {"negu", "dnegu"}:
+            op = "dsubu" if op == "dnegu" else "subu"
             args = (args[0], "zero", args[1])
         instructions[int(address_text, 16)] = Instruction(op, args, delay_slot)
         delay_slot = op in CONTROL
+    return instructions
+
+
+def load_disassembled_blocks(elf, ranges):
+    instructions = load_instructions(elf, min(ranges), max(ranges.values()))
+    if not instructions:
+        return {}
     return {
         entry: Function(entry, {pc: instructions[pc] for pc in range(entry, limit, 4)})
         for entry, limit in ranges.items()
@@ -535,6 +676,38 @@ def lift_integer(op, args, pc):
         return f"divide(state, {int(op.endswith('1'))}, {gpr(args[0])}, {gpr(args[1])}, {str(op != 'divu').lower()});"
     if op in {"mfhi", "mflo", "mflo1"}:
         return assign(args[0], f"state.{op[2:4]}[{int(op.endswith('1'))}]")
+    if op in {"pextlb", "pextub"}:
+        dest, left, right = args
+        upper = str(op == "pextub").lower()
+        return assign_quad(dest, f"interleave_bytes({quad(left)}, {quad(right)}, {upper})")
+    if op in {"psllh", "psrlh", "psrah", "paddh", "pcgth"}:
+        dest, left, right = args
+        if op.startswith("ps"):
+            shift = int(right, 0)
+            operands = f"{quad(left)}, Quad{{}}"
+            value = "std::bit_cast<int16_t>(x)" if op == "psrah" else "uint32_t{x}"
+            direction = "<<" if op == "psllh" else ">>"
+            operation = f"[](uint16_t x, uint16_t) {{ return {value} {direction} {shift}; }}"
+        else:
+            operands = f"{quad(left)}, {quad(right)}"
+            operation = (
+                "[](uint16_t x, uint16_t y) { return x + y; }" if op == "paddh" else
+                "[](uint16_t x, uint16_t y) { return std::bit_cast<int16_t>(x) > std::bit_cast<int16_t>(y) ? 0xffff : 0; }"
+            )
+        return assign_quad(dest, f"packed_halfwords({operands}, {operation})")
+    if op == "por":
+        dest, left, right = args
+        return assign_quad(dest, f"Quad{{{gpr(left)} | {gpr(right)}, ({quad(left)}).hi | ({quad(right)}).hi}}")
+    if op == "pnor":
+        dest, left, right = args
+        return assign_quad(dest, f"Quad{{~({gpr(left)} | {gpr(right)}), ~(({quad(left)}).hi | ({quad(right)}).hi)}}")
+    if op in {"mtsab", "mtsah"}:
+        source, immediate = args
+        mask, scale = (15, 1) if op == "mtsab" else (7, 2)
+        return f"state.shift_bytes = (({gpr(source)} ^ {int(immediate, 0)}u) & {mask}u) * {scale}u;"
+    if op == "qfsrv":
+        dest, high, low = args
+        return assign_quad(dest, f"funnel_shift_right({quad(high)}, {quad(low)}, state.shift_bytes)")
     if op in {"pcpyld", "pcpyud"}:
         dest, left, right = args
         if op == "pcpyld":
@@ -640,6 +813,17 @@ def lift_vector(op, args, pc):
         if op == "vdiv":
             return f"state.q = ee_divide({component(args[1])}, {component(args[2])});"
         return f"state.q = std::sqrt(std::fabs({component(args[1])}));"
+    if op.startswith("vmr32."):
+        dest, source = map(vf, args)
+        if not dest:
+            return ""
+        lanes = op.split(".")[1]
+        moves = " ".join(
+            f"state.vf[{dest}][{lane}] = original[{(lane + 1) % 4}];"
+            for lane, component_name in enumerate("xyzw")
+            if component_name in lanes
+        )
+        return f"{{ const auto original = state.vf[{source}]; {moves} }}"
     if op.startswith("vclipw."):
         return f"vector_clip(state, {vf(args[-2])}, {vf(args[-1])});"
     if op == "vrinit":

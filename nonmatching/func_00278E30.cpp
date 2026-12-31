@@ -4,7 +4,7 @@
 extern "C" GameLeafResource278E30* func_002CB350(uint32_t);
 extern "C" float func_00310090(sceVu0FVECTOR, void*, int32_t,
                                 sceVu0FVECTOR, void*);
-extern "C" float func_00256670(uint32_t, uint32_t, uint16_t);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" float func_00118918(float);
 extern "C" void func_00123EF0(sceVu0FVECTOR, sceVu0FVECTOR,
                                sceVu0FVECTOR);

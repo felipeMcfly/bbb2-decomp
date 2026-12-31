@@ -11,7 +11,7 @@ extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
 #endif
 extern "C" void func_00124C38(void*, const sceVu0FVECTOR*);
 extern "C" int32_t func_001319B0();
-extern "C" int32_t func_00131960();
+extern "C" float func_00131960();
 extern "C" void func_00123360(void*, int32_t);
 extern "C" void func_00124090(void*, void*, const void*);
 extern "C" void func_0027DC60(void*, void*);

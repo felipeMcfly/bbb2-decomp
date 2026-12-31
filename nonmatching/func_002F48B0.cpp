@@ -1,12 +1,12 @@
 #include "game_leaf_record_2fb.hpp"
 
-extern "C" void func_0030B3B0(uint32_t resource, GameLeafObject2F4660* object);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void* func_002DBBF0(void);
 extern "C" void func_001241C8(sceVu0FVECTOR* vector);
 extern "C" void func_00124C38(
     sceVu0FVECTOR* destination,
     const sceVu0FVECTOR* source);
-extern "C" void func_002DB0B0(
+extern "C" int32_t func_002DB0B0(
     sceVu0FVECTOR* destination,
     int16_t first,
     int16_t second,

@@ -5,7 +5,7 @@
 extern "C" uint32_t func_00149BF0(uint32_t, uint32_t, uint32_t);
 extern "C" float func_00123128(const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_001240D0(sceVu0FVECTOR*, const sceVu0FVECTOR*, uint32_t);
-extern "C" int32_t func_0014A370(float, sceVu0FVECTOR*, const sceVu0FVECTOR*, int32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_00123EF0(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
 extern "C" void func_00124200(sceVu0FVECTOR*, const sceVu0FVECTOR*);
@@ -44,9 +44,9 @@ extern "C" void func_002D0DE0(GameLeafRecord2D0C40* record, int32_t animate)
             if ((record->flags_21 & 1) == 0) {
                 if (output[0][1] > 0.0f) output[0][1] = 0.0f;
             } else {
-                sceVu0FVECTOR hit;
-                if (func_0014A370(0.5f + reinterpret_cast<float*>(record)[6], &hit, output, 0x880, 1) != 0)
-                    for (int component = 0; component < 4; ++component) (*output)[component] = hit[component];
+                sceVu0FVECTOR hit[2]{};
+                if (func_0014A370(0.5f + reinterpret_cast<float*>(record)[6], hit, output, 0x880, 1) != 0)
+                    for (int component = 0; component < 4; ++component) (*output)[component] = hit[0][component];
             }
         }
         if ((record->flags_21 & 0x80) != 0) {

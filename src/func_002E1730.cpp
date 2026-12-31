@@ -3,7 +3,7 @@
 #include "game_leaf_records_2e7.hpp"
 
 extern "C" uint32_t global_00334D60[];
-extern "C" void func_00131B30(uint32_t value, uint8_t mode);
+extern "C" void func_00131B30(int32_t, int32_t);
 
 extern "C" uint32_t func_002E1730(GameLeafCommandStream2E* stream)
 {

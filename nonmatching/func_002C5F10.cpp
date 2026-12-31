@@ -4,7 +4,7 @@ extern "C" uint8_t* func_0013F470(void);
 extern "C" int32_t func_0026D8F0(void* resource_slot);
 extern "C" void func_0026D920(void* resource_slot);
 extern "C" void* func_00149BF0(const void* name, int32_t first, int32_t second);
-extern "C" void func_001460C0(uint32_t resource);
+extern "C" void func_001460C0(void*);
 extern "C" int32_t func_00245450(void);
 extern "C" void func_0013F530(void);
 extern "C" void func_002D0DD0(void* subobject);
@@ -47,8 +47,8 @@ extern "C" int32_t func_002C5F10(GameLeafObject2C5F10* object)
             reinterpret_cast<uint8_t*>(object->matrix_04) + 0x10);
     copy_matrix(second_destination, second_source);
 
-    func_001460C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->matrix_04)));
-    func_001460C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->matrix_18)));
+    func_001460C0(reinterpret_cast<void*>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->matrix_04))));
+    func_001460C0(reinterpret_cast<void*>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->matrix_18))));
 
     if (reinterpret_cast<uint32_t*>(manager + 0x498)[0] == 0 ||
         func_00245450() != 0) {

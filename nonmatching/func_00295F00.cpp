@@ -1,8 +1,7 @@
 #include "ee_integer_types.hpp"
 
 extern "C" void func_0013F470(void);
-extern "C" uint64_t func_0014ACF0(void* object, uint32_t size,
-                                  uint32_t alignment);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void* func_0016F170(uint32_t size, uint32_t mode);
 extern "C" void func_0027EC70(void* first, void* second, uint32_t count,
                                void* destination, uint32_t fifth,

@@ -12,10 +12,10 @@ extern "C" void func_0027C6F0(void* destination, uint32_t value);
 extern "C" void func_001319B0(void);
 extern "C" void func_00291940(float value, uint32_t arg1, void* object,
                                 uint32_t arg3, uint32_t arg4);
-extern "C" void func_0013F5A0(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(const void* callback, uint32_t size);
-extern "C" void func_0013F590(const void* callback);
-extern "C" void func_0013F570(const void* callback);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_0020BF00(void);
 extern "C" void func_0020BE90(void);
 extern "C" void func_0020BE60(void);
@@ -38,9 +38,9 @@ extern "C" int32_t func_0020BFA0(void* object)
     func_00291940(70.0f, 0x194u, bytes + 0x30, 0u, 0x80u);
     *reinterpret_cast<uint32_t*>(bytes + 0x250) = 0;
     *reinterpret_cast<uint32_t*>(bytes + 0x254) = 0xCu;
-    func_0013F5A0(reinterpret_cast<const void*>(&func_0020BF00));
+    func_0013F5A0(0x0020BF00u);
     func_0013F5B0(global_0020BEA0, 0x450u);
-    func_0013F590(reinterpret_cast<const void*>(&func_0020BE90));
-    func_0013F570(reinterpret_cast<const void*>(&func_0020BE60));
+    func_0013F590(0x0020BE90u);
+    func_0013F570(0x0020BE60u);
     return 1;
 }

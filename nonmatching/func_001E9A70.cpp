@@ -2,7 +2,7 @@
 #include "game_task_layouts.hpp"
 
 extern "C" uint32_t func_001319B0();
-extern "C" void func_001235C0(void*, int16_t, int16_t, int32_t);
+extern "C" void func_001235C0(void*, int32_t, int32_t, int32_t);
 extern "C" void func_00124090(void*, const void*, void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
@@ -11,7 +11,7 @@ extern "C" void func_0027DC60(void*, void*);
 extern "C" void func_0027C990(uint32_t, void*, void*, uint32_t);
 extern "C" void func_0027C8B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_0027C7F0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" void func_0027C720(uint32_t, uint32_t, uint32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(uint32_t, uint32_t);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(uint32_t, uint32_t);
@@ -24,7 +24,7 @@ static void func_001E9A70_emit(GameTaskObject* object, uint32_t destination,
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(object);
     const int16_t x = static_cast<int16_t>(func_001319B0() % 0x4B0) - 600;
     const int16_t y = static_cast<int16_t>(func_001319B0() % 600);
-    sceVu0FVECTOR point;
+    sceVu0FMATRIX point;
     func_001235C0(point, x, y, 0);
     func_00124090(bytes + 0x40, point, object);
     func_00124C38(bytes + 0x40, bytes + 0x30);
@@ -49,7 +49,7 @@ extern "C" uint32_t func_001E9A70(GameTaskObject* object)
         func_0027C7F0(resource,
                       *reinterpret_cast<uint32_t*>(bytes + 0xE0) + 0x14,
                       0x32C2F0, 1, 0);
-    func_0027C720(resource, *reinterpret_cast<uint32_t*>(bytes + 0xD0),
+    func_0027C720(reinterpret_cast<void*>(static_cast<uintptr_t>(resource)), *reinterpret_cast<uint32_t*>(bytes + 0xD0),
                   *reinterpret_cast<uint32_t*>(bytes + 0xD4));
     func_0027C6F0(resource, *reinterpret_cast<uint32_t*>(bytes + 0xDC));
     *reinterpret_cast<uint32_t*>(bytes + 0x374) = 10;

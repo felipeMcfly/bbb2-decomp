@@ -7,7 +7,7 @@ extern "C" int16_t func_002C3B30(uint32_t);
 extern "C" float func_0026DCF0(uint32_t, int32_t, float);
 extern "C" void func_0013F530();
 extern "C" void func_00123FF0(float, sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" int32_t func_00149F30(sceVu0FMATRIX, uint32_t, const sceVu0FVECTOR, uint32_t, int32_t, int32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_001241C8(sceVu0FMATRIX);
 #ifndef _WIN64
@@ -38,8 +38,8 @@ extern "C" int32_t func_002D24E0(void* object)
         if (frame++ >= 10) { frame = 0; ++bytes[0x54]; }
         if (amount - (amount / 20.0f) * 4.0f >= 0.0f) {
             func_00123FF0(amount, temporary, reinterpret_cast<float*>(bytes + 0x30));
-            if (func_00149F30(matrix, *reinterpret_cast<uint32_t*>(bytes + 4), temporary,
-                              0xA80, 0, 1) != 0) {
+            if (func_00149F30(matrix, reinterpret_cast<const void*>(static_cast<uintptr_t>(*reinterpret_cast<uint32_t*>(bytes + 4))), temporary,
+                              0xA80, nullptr, 1) != 0) {
                 frame = 0;
                 ++bytes[0x54];
             }

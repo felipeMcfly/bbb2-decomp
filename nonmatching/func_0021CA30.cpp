@@ -21,7 +21,7 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00123918(...);
+extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" uint32_t func_00124C38(...);
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
@@ -31,18 +31,18 @@ extern "C" uint32_t func_0013F570(...);
 extern "C" uint32_t func_0013F590(...);
 extern "C" uint32_t func_0013F5A0(...);
 extern "C" uint64_t func_00151820(...);
-extern "C" uint32_t func_00151A00(...);
-extern "C" uint32_t func_00152320(...);
-extern "C" uint32_t func_00152DA0(...);
-extern "C" uint32_t func_00152DB0(...);
-extern "C" uint32_t func_00152E10(...);
-extern "C" uint32_t func_001531C0(...);
+extern "C" void func_00151A00(uint32_t, int32_t, int32_t, int32_t);
+extern "C" uint32_t func_00152320(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_00152DA0(uint32_t, uint32_t);
+extern "C" void func_00152DB0(uint32_t, uint32_t);
+extern "C" void func_00152E10(float, uint32_t);
+extern "C" void func_001531C0(uint32_t);
 extern "C" uint32_t func_001542C0(...);
 extern "C" uint32_t func_00156050(...);
 extern "C" uint32_t func_00156E90(...);
 extern "C" uint32_t func_00156FA0(...);
-extern "C" uint64_t func_001B1980(...);
-extern "C" uint64_t func_001B30F0(...);
+extern "C" uint32_t func_001B1980(uint32_t);
+extern "C" uint32_t func_001B30F0(int32_t);
 
 extern "C"
 undefined4 func_0021CA30(undefined4 *param_1)
@@ -55,7 +55,7 @@ undefined4 func_0021CA30(undefined4 *param_1)
   undefined4 *puVar5;
   undefined8 unaff_s2;
   short sVar6;
-  DecompilerVector auStack_10;
+  alignas(16) float auStack_10[4];
   
   uVar2 = func_001B30F0(9);
   uVar2 = func_00137D70(uVar2);
@@ -93,23 +93,24 @@ undefined4 func_0021CA30(undefined4 *param_1)
     uVar1 = func_00152320(*param_1,0,sVar6,1,0,0);
     puVar5[0x25] = uVar1;
     uVar2 = func_001B1980(unaff_s2);
-    func_001531C0(0x40c00000,puVar5[0x25],uVar2,0);
-    func_00152E10(0,puVar5[0x25]);
+    func_001531C0(puVar5[0x25]);
+    func_00152E10(0.0f,puVar5[0x25]);
     func_00152DA0(puVar5[0x25],2);
     func_00152DB0(puVar5[0x25],0x15);
     uVar1 = func_00152320(*param_1,0,sVar6 + 4,1,0,0);
     puVar5[0x29] = uVar1;
     uVar2 = func_001B1980((int)unaff_s2 + 1);
-    func_001531C0(0x40c00000,puVar5[0x29],uVar2,0);
-    func_00152E10(0,puVar5[0x29]);
+    func_001531C0(puVar5[0x29]);
+    func_00152E10(0.0f,puVar5[0x29]);
     sVar6 = sVar6 + 1;
     puVar5 = puVar5 + 1;
   } while (sVar6 < 4);
   iVar4 = param_1[1];
   func_00124C48(*(float *)(iVar4 + 0x10),
                *(float *)(iVar4 + 0x3c) * -110.0f + *(float *)(iVar4 + 0x14) + 0.0f,
-               *(float *)(iVar4 + 0x3c) * -90.0f + *(float *)(iVar4 + 0x18) + 0.0f,&auStack_10);
-  func_00123918(param_1 + 4,auStack_10,param_1[1] + 0x10);
+               *(float *)(iVar4 + 0x3c) * -90.0f + *(float *)(iVar4 + 0x18) + 0.0f,auStack_10);
+  func_00123918(param_1 + 4, auStack_10,
+      reinterpret_cast<const void*>(static_cast<uintptr_t>(param_1[1]) + 0x10u));
   func_00124C38(param_1 + 4,auStack_10);
   puVar5 = param_1 + 4;
   param_1 = param_1 + 0x14;

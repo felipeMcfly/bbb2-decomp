@@ -20,10 +20,10 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00123538(...);
+extern "C" void func_00123538(float, void*);
 extern "C" uint32_t func_00148480(...);
 extern "C" uint32_t func_001484A0(...);
-extern "C" uint32_t func_0030C130(...);
+extern "C" float func_0030C130(int32_t);
 
 extern "C"
 void func_00259200(int *param_1)
@@ -31,7 +31,7 @@ void func_00259200(int *param_1)
 {
   char cVar1;
   int iVar2;
-  undefined4 uVar3;
+  float angle;
   float fVar4;
   float fVar5;
   
@@ -86,10 +86,10 @@ void func_00259200(int *param_1)
       if (fVar4 <= 1.0f) {
         fVar5 = fVar4;
       }
-      uVar3 = func_0030C130((int)(fVar5 * -13.309906f));
-      func_00123538(uVar3,param_1 + 4);
-      uVar3 = func_0030C130((int)(fVar5 * 17.2444f));
-      func_00123538(uVar3,param_1 + 0x14);
+      angle = func_0030C130((int)(fVar5 * -13.309906f));
+      func_00123538(angle,param_1 + 4);
+      angle = func_0030C130((int)(fVar5 * 17.2444f));
+      func_00123538(angle,param_1 + 0x14);
       func_001484A0(*param_1,1,0);
       func_00148480(*param_1,1,0);
       func_001484A0(*param_1,2,0);

@@ -8,7 +8,7 @@ GameLeafObject278E30* func_002CB350(uint32_t resource);
 int32_t func_0025D0E0(GameLeafObject278E30* object);
 float func_00310090(sceVu0FMATRIX* output, void* candidate, uint32_t flags,
                     const sceVu0FVECTOR* origin, float* scratch);
-float func_00256670(uint32_t resource, uint32_t key, uint16_t kind);
+float func_00256670(uint32_t, uint32_t, uint32_t);
 float func_00118918(float value);
 void func_00123EF0(sceVu0FVECTOR* destination, const sceVu0FVECTOR* left,
                    const sceVu0FVECTOR* right);

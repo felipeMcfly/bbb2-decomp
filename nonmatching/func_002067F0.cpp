@@ -11,16 +11,16 @@ extern "C" float func_00123128(float*, float*);
 extern "C" void func_00123EF0(float*, float*, float*);
 extern "C" float func_00124200(float*, float*);
 extern "C" void func_00123FF0(float, float*, float*);
-extern "C" int32_t func_00149F30(void*, float*, float*, uint32_t, uint32_t, uint32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" void func_00124180(float, float, float, float*);
 extern "C" void func_00144DA0(uint32_t);
-extern "C" void func_001460C0(uint32_t);
+extern "C" void func_001460C0(void*);
 extern "C" void func_001241C8(float*);
 extern "C" int32_t func_00149BF0(void*, uint32_t, uint32_t);
 extern "C" void func_00124C38(float*, float*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027EC70(uint32_t, uint32_t, uint32_t, uint32_t, float*, uint32_t);
-extern "C" uint32_t func_002915F0(uint32_t, uint32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int32_t func_002067F0(void* object)
 {
@@ -32,7 +32,7 @@ extern "C" int32_t func_002067F0(void* object)
     float distance;
     sceVu0FVECTOR point;
     sceVu0FVECTOR shifted;
-    sceVu0FVECTOR work;
+    alignas(16) float work[8]{};
     float* from;
     float* to;
     uint32_t owner = *reinterpret_cast<uint32_t*>(p + 0xB8);
@@ -92,7 +92,7 @@ extern "C" int32_t func_002067F0(void* object)
     *reinterpret_cast<float*>(p + 0x250) = 1.0f;
     for (index = 0; index < 4; ++index) point[index] = *reinterpret_cast<float*>(p + 0x40 + index * 4);
     func_00123FF0(-200.0f, point, point);
-    status = func_00149F30(work, reinterpret_cast<float*>(p + 0x50), point, 0x880, 0, 1);
+    status = func_00149F30(work, reinterpret_cast<float*>(p + 0x50), point, 0x880, nullptr, 1);
     if (status != 0) *reinterpret_cast<float*>(p + 0x250) = func_00123128(reinterpret_cast<float*>(p + 0x50), work) / 200.0f;
     if (*reinterpret_cast<float*>(p + 0x250) < *reinterpret_cast<float*>(p + 0x24C)) *reinterpret_cast<float*>(p + 0x24C) = *reinterpret_cast<float*>(p + 0x250);
     if (*reinterpret_cast<int32_t*>(p + 0x240) > 2 && *reinterpret_cast<float*>(p + 0x24C) < *reinterpret_cast<float*>(p + 0x250)) {
@@ -111,7 +111,7 @@ extern "C" int32_t func_002067F0(void* object)
         to[0] = from[0]; to[1] = from[1];
     }
     owner = *reinterpret_cast<uint32_t*>(p + 4);
-    func_00144DA0(owner); func_001460C0(owner);
+    func_00144DA0(owner); func_001460C0(reinterpret_cast<void*>(owner));
     func_001241C8(reinterpret_cast<float*>(p + 0x260));
     status = func_00149BF0(object, 0, 0);
     func_00124C38(reinterpret_cast<float*>(p + 0x260), reinterpret_cast<float*>(status + 0x30));
@@ -131,6 +131,6 @@ extern "C" int32_t func_002067F0(void* object)
     *reinterpret_cast<float*>(*reinterpret_cast<uint32_t*>(p + 0xE8) + 0x10) = *reinterpret_cast<float*>(p + 0x80) * -200.0f;
     *reinterpret_cast<float*>(*reinterpret_cast<uint32_t*>(p + 0xE8) + 0x14) = *reinterpret_cast<float*>(p + 0x84) * -200.0f;
     *reinterpret_cast<float*>(*reinterpret_cast<uint32_t*>(p + 0xE8) + 0x18) = *reinterpret_cast<float*>(p + 0x88) * -200.0f;
-    *reinterpret_cast<uint32_t*>(p + 0x304) = func_002915F0(0x428C0000, 0x2A9, p + 0x290, *reinterpret_cast<uint32_t*>(p + 0x304), 0x80);
+    *reinterpret_cast<uint32_t*>(p + 0x304) = func_002915F0(70.0f, 0x2A9, p + 0x290, *reinterpret_cast<uint32_t*>(p + 0x304), 0x80);
     return 0;
 }

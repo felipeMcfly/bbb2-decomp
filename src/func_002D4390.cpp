@@ -13,8 +13,7 @@ extern "C" void func_00124C38(void* output, const void* input);
 extern "C" void* func_0016F170(uint32_t heap, uint32_t size);
 extern "C" void func_0027DDD0(void* destination, void* first, void* second,
                                 int32_t flags, void* context);
-extern "C" void func_0027EC40(void* first, void* second, uint32_t count,
-                                void* context, int32_t fifth, int32_t sixth);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027C990(void* widget, const void* owner,
                                const void* position, int64_t duration);
 extern "C" void func_0027C8B0(void* widget, uint32_t value,
@@ -41,7 +40,7 @@ extern "C" int32_t func_002D4390(uint8_t* object)
 
     void* const first = func_0016F170(0x3000u, 0u);
     void* const second = func_0016F170(0x3000u, 1u);
-    func_0027EC40(first, second, 0x0Cu, object + 0x270, 0, 0);
+    func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0x0Cu, object + 0x270, 0, 0);
 
     func_0027C990(object + 0xE0, object, object + 0x10, -1);
     func_0027C8B0(object + 0xE0,

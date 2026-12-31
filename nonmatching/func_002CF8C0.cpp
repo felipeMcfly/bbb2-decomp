@@ -3,7 +3,7 @@
 extern "C" uint32_t func_0027C1A0(uint32_t* resource);
 extern "C" void func_0013F530();
 extern "C" float func_0030C0D0(sceVu0FVECTOR* position);
-extern "C" void func_00123408(float angle, sceVu0FVECTOR* output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR* matrix,
                                 GameLeafCallback2CF8C0* owner);
 extern "C" void func_0027DC60(uint8_t* destination, sceVu0FVECTOR* source);

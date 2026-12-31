@@ -10,7 +10,7 @@ extern "C" uint32_t func_00151820(uint32_t, uint32_t, uint32_t, uint32_t, uint32
 extern "C" void func_001542C0(uint32_t, uint64_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_00152180(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint64_t func_001ABC90();
-extern "C" void func_00152A60(uint32_t, uint64_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_00152A60(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" int32_t func_00305AF0(uint32_t);
 extern "C" void func_00305A00(uint32_t, int32_t, int32_t);
 extern "C" void func_0013F5A0(uint32_t);

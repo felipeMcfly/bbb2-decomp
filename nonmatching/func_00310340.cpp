@@ -1,19 +1,33 @@
-#include "ee_leaf_types.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" uint32_t global_00340A60;
+#include <stddef.h>
+
+namespace {
+struct ListNodeHeader {
+    ee_address_t previous;
+    ee_address_t next;
+    uint8_t unknown_08[0x0A];
+    uint16_t flags;
+};
+static_assert(sizeof(ListNodeHeader) == 0x14);
+static_assert(offsetof(ListNodeHeader, next) == 0x04);
+static_assert(offsetof(ListNodeHeader, flags) == 0x12);
+}
 
 extern "C" void* func_00310340(void* start, uint16_t mask)
 {
-    uint8_t* current = start != 0
-        ? *reinterpret_cast<uint8_t**>(reinterpret_cast<uint8_t*>(start) + 4)
-        : reinterpret_cast<uint8_t*>(global_00340A60);
+    using bleach::pc::ee_data_pointer;
+    auto address = start != nullptr
+        ? static_cast<const ListNodeHeader*>(start)->next
+        : *ee_data_pointer<ee_address_t>(0x00340A60u);
 
-    while (current != 0)
-    {
-        const uint16_t flags = *reinterpret_cast<uint16_t*>(current + 0x12);
-        if ((flags & 0x400) == 0 && (flags & mask) != 0)
+    while (address != 0) {
+        auto* current = ee_data_pointer<ListNodeHeader>(address);
+        if (current == nullptr)
+            return nullptr;
+        if ((current->flags & 0x400u) == 0 && (current->flags & mask) != 0)
             return current;
-        current = *reinterpret_cast<uint8_t**>(current + 4);
+        address = current->next;
     }
-    return 0;
+    return nullptr;
 }

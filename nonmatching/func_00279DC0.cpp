@@ -6,8 +6,8 @@
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void func_0025A2A0(GameLeafActorTaskWave*, uint32_t);
-extern "C" uint64_t func_0025EE30(GameLeafActorTaskWave*, uint32_t);
-extern "C" uint64_t func_0025EE20(GameLeafActorTaskWave*);
+extern "C" void func_0025EE30(void*, uint32_t);
+extern "C" int32_t func_0025EE20(void*);
 extern "C" uint64_t func_002600F0(GameLeafActorTaskWave*, uint32_t);
 extern "C" int32_t func_00277AC0(GameLeafActorTaskWave*);
 extern "C" void func_00290480(uint16_t, int32_t);

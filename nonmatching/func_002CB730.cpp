@@ -56,17 +56,17 @@ extern "C" void func_002CB730(GameLeafLinkNode2CB730* node, uint8_t value,
     if (context == 0) {
         return;
     }
-    uint32_t active = flags & 0xFF;
-    node->value_12 = value;
+    const uint32_t active = flags & 0xFF;
     if (active == 0) {
-        uint32_t next = global_003403C4 + 1;
-        if (next != 0) {
-            global_003403C4 = next;
-        } else {
-            global_003403C4 = 0x80000000u;
-        }
-        node->value_08 = global_003403C4;
+        // The EE assigns the current key before bumping the allocator counter.
+        const uint32_t key = global_003403C4;
+        node->value_08 = key;
+        const uint32_t next = key + 1;
+        global_003403C4 = next ? next : 0x80000000u;
     }
+    // 0x002CB774 stores the participant index at +0x22. The side byte
+    // at +0x12 was initialized by the caller and is published separately.
+    node->index_22 = static_cast<int8_t>(value);
     if (object != 0) {
         ++context->count_DC;
         if (active == 0 && node->index_22 != -1) {

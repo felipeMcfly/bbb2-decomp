@@ -12,7 +12,7 @@ struct GameLeafVectorRequest2EC120
 
 extern "C" void* func_0012D8D0(int32_t index);
 extern "C" void func_001241C8(sceVu0FMATRIX matrix);
-extern "C" void func_00123788(sceVu0FVECTOR destination, float x, float y, float z);
+extern "C" void func_00123788(float x, float y, float z, void* destination);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR destination, float x, float y, float z);
 #endif
@@ -28,7 +28,7 @@ extern "C" void func_002EC120(void*, void*, const GameLeafVectorRequest2EC120* r
     sceVu0FVECTOR* const transform = static_cast<sceVu0FVECTOR*>(func_0012D8D0(-1)) +
         request->kind_0C;
     func_001241C8(matrix);
-    func_00123788(matrix[0], request->x_00, request->y_04, request->z_08);
+    func_00123788(request->x_00, request->y_04, request->z_08, matrix);
     func_00124C48(*transform, 0.0f, 0.0f, -1.0f);
     func_00124100(transform, transform, matrix);
 }

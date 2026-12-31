@@ -4,7 +4,7 @@
 
 extern "C" int64_t func_00274460(GameTaskObject*, uint32_t);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
-extern "C" int64_t func_0025EE20(GameTaskObject*);
+extern "C" int32_t func_0025EE20(void*);
 extern "C" int64_t func_002600F0(GameTaskObject*, uint32_t);
 
 extern "C" int64_t func_00271710(GameTaskObject* object)

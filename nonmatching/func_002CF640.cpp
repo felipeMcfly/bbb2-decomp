@@ -2,7 +2,7 @@
 
 extern "C" uint8_t* func_0013F470(void);
 extern "C" float func_0030C0D0(const void*);
-extern "C" void func_00123408(void*, float);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, uint32_t, uint32_t,
@@ -34,7 +34,7 @@ extern "C" int32_t func_002CF640(GameLeafObject2CF110* object)
     }
     sceVu0FMATRIX temporary;
     const float scale = func_0030C0D0(bytes + 0x20);
-    func_00123408(temporary, scale);
+    func_00123408(scale, temporary);
     func_00124C38(temporary, &object->vector_10);
     void* const resource_a = func_0016F170(0x2800, 8);
     void* const resource_b = func_0016F170(0x2800, 1);

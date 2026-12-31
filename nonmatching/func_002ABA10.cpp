@@ -1,10 +1,9 @@
 #include "ee_vu0_types.hpp"
 #include "game_leaf_layouts_2a.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" void func_002AB880(void);
-extern "C" GameLeafPayload2ABA10* func_0013f9f0(
-    void (*callback)(void), uint32_t allocation_size, uint32_t stack_size,
-    uint32_t task_id, uint32_t priority, uint32_t flags);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 
 static void copy_vector_002ABA10(sceVu0FVECTOR& dst, const sceVu0FVECTOR& src)
 {
@@ -20,8 +19,8 @@ extern "C" void func_002ABA10(uint32_t value_00,
                                 uint32_t value_40, uint32_t value_44,
                                 uint32_t value_48)
 {
-    GameLeafPayload2ABA10* payload = func_0013f9f0(
-        func_002AB880, 0x2E0u, 0x240u, 0x309u, 2u, 1u);
+    auto* payload = bleach::pc::ee_data_pointer<GameLeafPayload2ABA10>(
+        func_0013F9F0(0x002AB880u, 0x2E0u, 0x240u, 0x309u, 2u, 1u));
     if (payload == 0)
         return;
 

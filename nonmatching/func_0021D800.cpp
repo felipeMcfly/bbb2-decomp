@@ -1,6 +1,6 @@
 #include "ee_integer_types.hpp"
 extern "C" void func_00156050(uint32_t); extern "C" void func_00156FA0(uint32_t,uint32_t); extern "C" void func_00156E90(uint32_t,uint32_t,uint32_t);
-extern "C" void func_00152180(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);
+extern "C" uint32_t func_00152180(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_001ABC70(); extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" void func_001529B0(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t); extern "C" uint32_t func_00152690(uint32_t);
 extern "C" uint32_t func_00152700(uint32_t); extern "C" void func_00152780(uint32_t,uint32_t,uint32_t);

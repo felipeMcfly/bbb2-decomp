@@ -1,11 +1,10 @@
 #include "ee_integer_types.hpp"
 
-extern "C" int32_t func_0023AFD0(void* task);
-extern "C" void* func_0013F9F0(int32_t (*callback)(void*), int32_t size,
-                               int32_t group, uint32_t id,
-                               int32_t flags, int32_t mode);
+extern "C" uint32_t func_0013F9F0(uint32_t step, uint32_t size,
+                                 uint16_t priority, uint16_t tag,
+                                 uint32_t callback, uint32_t flags);
 
 extern "C" void func_0023B1C0(void)
 {
-    func_0013F9F0(func_0023AFD0, 4, 0xB00, 0x701, 0x8000, 6);
+    func_0013F9F0(0x0023AFD0u, 4, 0xB00, 0x701, 0x8000, 6);
 }

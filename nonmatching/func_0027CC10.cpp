@@ -5,13 +5,13 @@ extern "C" int32_t func_0027C1A0(void*);
 extern "C" int32_t func_0027C130(void*);
 extern "C" int32_t func_0027C120(void*);
 extern "C" uint32_t func_0030C270(uint32_t, uint32_t);
-extern "C" uint64_t func_0012C520();
+extern "C" uint32_t func_0012C520();
 extern "C" void func_0027FFA0(uint16_t, sceVu0FVECTOR, sceVu0FVECTOR, uint64_t, uint16_t);
 extern "C" void func_0013F530();
 extern "C" void func_00123FF0(float, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" void func_00123F20(sceVu0FVECTOR, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" float func_0030C0D0(sceVu0FVECTOR);
-extern "C" void func_00123408(float, sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" uint32_t func_0027DC60(void*, sceVu0FVECTOR);
 
@@ -49,7 +49,7 @@ extern "C" int32_t func_0027CC10(GameLeafPayload27D080* object)
         func_00123FF0(scale.value, delta, object->vector_30);
         func_00123F20(object->vector_10, object->vector_10, delta);
     }
-    sceVu0FVECTOR transformed;
+    alignas(16) float transformed[16]{};
     func_00123408(func_0030C0D0(object->vector_30), transformed);
     func_00124C38(transformed, object->vector_10);
     object->value_48 = func_0027DC60(p + 0x50, transformed);

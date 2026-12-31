@@ -14,7 +14,7 @@ extern "C" void func_00257190(void*, uint32_t);
 extern "C" void func_001F1FB0(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t*, uint32_t);
 extern "C" void func_0025B0D0(void*);
 extern "C" uint32_t func_0025AFD0(void*);
-extern "C" void func_002789A0(uint32_t, void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint32_t func_0020C770(GameLeafObject20C770* self)
 {
@@ -56,6 +56,6 @@ extern "C" uint32_t func_0020C770(GameLeafObject20C770* self)
         }
     }
 done:
-    func_002789A0(0x3EC28F5C, self);
+    func_002789A0(0.38f, self);
     return 0;
 }

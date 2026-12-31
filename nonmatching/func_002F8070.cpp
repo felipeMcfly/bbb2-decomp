@@ -10,8 +10,7 @@ struct GameLeafObject2F8070
 };
 
 extern "C" void func_0030AC20(uint32_t value, uint8_t* result);
-extern "C" void func_003084B0(uint8_t* flags, uint32_t value);
-extern "C" volatile uint8_t global_00000C7C[];
+extern "C" void func_003084B0(uint32_t flags, uint32_t value);
 
 extern "C" void func_002F8070(uint32_t unused_00, uint32_t unused_04,
                                 GameLeafObject2F8070* object)
@@ -27,7 +26,7 @@ extern "C" void func_002F8070(uint32_t unused_00, uint32_t unused_04,
             uint8_t result;
             func_0030AC20(value, &result);
             const uint32_t flag_index = (result == 0x80u) ? 1u : 0u;
-            func_003084B0(const_cast<uint8_t*>(&global_00000C7C[flag_index]), value);
+            func_003084B0(0xC7Cu + flag_index, value);
         }
     }
     (void)unused_00;

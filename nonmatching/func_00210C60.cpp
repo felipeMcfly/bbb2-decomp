@@ -6,7 +6,7 @@ extern "C" void func_0027DDD0(void*, void*, void*, int, void*);
 extern "C" void func_0027DC60(void*, void*);
 extern "C" void func_0027C990(void*, void*, void*, int);
 extern "C" void func_0027C7F0(void*, int, const char*, int, int);
-extern "C" void func_0027C720(void*, int, int);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, int);
 extern "C" void func_0030E630(void*);
 extern "C" void func_00290C90(void*, void*, int);

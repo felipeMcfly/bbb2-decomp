@@ -17,15 +17,15 @@ struct GameLeafObject261EB0
 extern "C" void* func_00137D70(uint32_t resource);
 #ifdef _WIN64
 extern "C" void bleach_pc_setup_model(float scale, void* object, void* resource, uint32_t flags);
-extern "C" void func_0013F5A0(ee_address_t callback);
-extern "C" void func_0013F590(ee_address_t callback);
-extern "C" void func_0013F570(ee_address_t callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 #else
 extern "C" void func_00149DF0(float scale, void* object, void* resource,
                                 uint32_t flags);
-extern "C" void func_0013F5A0(const void* callback);
-extern "C" void func_0013F590(const void* callback);
-extern "C" void func_0013F570(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_00261E10(void);
 extern "C" void func_00261D70(void);
 extern "C" void func_00261CF0(void);
@@ -67,9 +67,9 @@ extern "C" int32_t func_00261EB0(GameLeafObject261EB0* object)
     func_0013F590(0x00261D70u);
     func_0013F570(0x00261CF0u);
 #else
-    func_0013F5A0(reinterpret_cast<const void*>(&func_00261E10));
-    func_0013F590(reinterpret_cast<const void*>(&func_00261D70));
-    func_0013F570(reinterpret_cast<const void*>(&func_00261CF0));
+    func_0013F5A0(0x00261E10u);
+    func_0013F590(0x00261D70u);
+    func_0013F570(0x00261CF0u);
 #endif
     return 1;
 }

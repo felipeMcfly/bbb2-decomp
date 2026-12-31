@@ -23,7 +23,7 @@ extern "C" void func_002EF3F0(uint32_t unused_00, uint32_t unused_04,
 
     bool use_auxiliary_vector = false;
     if (object->resource_id_3C != -1) {
-        uint32_t lookup_output[12];
+        uint32_t lookup_output[16];
         if (func_002DB0B0(lookup_output, object->resource_id_3C,
                           object->resource_arg_3E,
                           object->resource_arg_40) != 0) {

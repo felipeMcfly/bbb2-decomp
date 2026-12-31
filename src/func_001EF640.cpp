@@ -11,7 +11,7 @@ extern "C" void* func_0030C270(uint32_t, uint32_t);
 extern "C" void func_0027C4D0(void*, int32_t, uint8_t, const void*, int32_t);
 extern "C" void func_0027C430(void*, const void*, void*);
 extern "C" int32_t func_001EF510(void*);
-extern "C" void func_0013F5A0(int32_t (*)(void*));
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(const void*, uint32_t);
 extern "C" void func_0013F590(const void*);
 extern "C" void func_0013F570(const void*);
@@ -43,7 +43,7 @@ extern "C" int32_t func_001EF640(void* object)
                   global_0032C630, 2);
     func_0027C430(bytes + 0xE0, global_001EF470, object);
     *reinterpret_cast<uint32_t*>(bytes + 0x264) = 0;
-    func_0013F5A0(func_001EF510);
+    func_0013F5A0(0x001EF510u);
     func_0013F5B0(global_001EF4C0, 0x450u);
     func_0013F590(global_001EF460);
     func_0013F570(global_001EF430);

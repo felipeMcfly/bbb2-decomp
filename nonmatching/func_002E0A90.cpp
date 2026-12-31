@@ -11,7 +11,7 @@ struct GameLeafAllocation2E0A90
 };
 
 extern "C" {
-void* func_0013EE60(const char*);
+uint32_t func_0013EE60(const char*);
 void* func_0013F220(const char*, uint32_t, uint32_t, uint32_t);
 #ifndef _WIN64
 void func_0011C0B0(void*, uint32_t, uint32_t);

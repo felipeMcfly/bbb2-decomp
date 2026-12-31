@@ -1,8 +1,9 @@
 #include "ee_leaf_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" void* func_002cb350(uint32_t);
-extern "C" uint32_t func_0030c0d0(void*);
-extern "C" void func_00123408(uint32_t, EeVector128*);
+extern "C" float func_0030c0d0(void*);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector128*);
 extern "C" float func_00122c80(const EeVector128*, const EeVector128*);
 extern "C" void func_00123ff0(float, EeVector128*, EeVector128*);
@@ -24,7 +25,7 @@ extern "C" void func_0025C1F0(void* self, uint32_t object_id,
     EeVector128 working;
     EeVector128 offset;
     EeVector128 result;
-    EeVector128 temp;
+    EeVector128 temp[4]{};
     float extent = *reinterpret_cast<float*>(bytes + 0xF4);
     bool collided = false;
 
@@ -41,8 +42,8 @@ extern "C" void func_0025C1F0(void* self, uint32_t object_id,
             if (func_00122c80(reinterpret_cast<EeVector128*>(bytes + 0x110), &working) >= 0.0f) {
                 func_00123ff0(-1.0f, &working,
                               reinterpret_cast<EeVector128*>(other_bytes + 0x110));
-                func_00123408(func_0030c0d0(&working), &temp);
-                func_00123408(func_0030c0d0(other_bytes + 0x110), &temp);
+                func_00123408(func_0030c0d0(&working), temp);
+                func_00123408(func_0030c0d0(other_bytes + 0x110), temp);
             }
             func_00124100(&candidate, proposed, &working);
         }
@@ -88,13 +89,14 @@ extern "C" void func_0025C1F0(void* self, uint32_t object_id,
     }
     if (other != 0 && *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(other) + 0x0C) == 0x1200 &&
         *reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(other) + 0x498) != 0) {
-        func_00124c48(0.0f, -12.0f, 0.0f, &temp);
-        if (func_00149f30(&offset, &temp, &candidate, 0x880, 0, 1) != 0) result = offset;
+        func_00124c48(0.0f, -12.0f, 0.0f, temp);
+        if (func_00149f30(&offset, temp, &candidate, 0x880, 0, 1) != 0) result = offset;
     }
-    if (*reinterpret_cast<int32_t*>(bytes + 0x290) != 0) {
-        func_00123ef0(&temp, &candidate,
-                      reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(bytes + 0x290)) + 0x40);
-        func_001459b0(*reinterpret_cast<void**>(bytes + 0x290), &temp);
+    const auto address = *reinterpret_cast<const ee_address_t*>(bytes + 0x290);
+    if (address != 0) {
+        auto* record = bleach::pc::ee_data_pointer<uint8_t>(address);
+        func_00123ef0(temp, &candidate, record + 0x40);
+        func_001459b0(record, temp);
     }
     *reinterpret_cast<EeVector128*>(bytes + 0x0F0) = result;
     *reinterpret_cast<EeVector128*>(bytes + 0x100) = result;

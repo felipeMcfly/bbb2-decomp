@@ -1,14 +1,14 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" void* func_0016F170(uint32_t size, int32_t mode);
-extern "C" void func_00149DF0(float scale, void* object, void* resource, int32_t flags);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t value);
 extern "C" void func_00148560(uint32_t value);
 extern "C" int32_t func_001319B0();
 extern "C" void func_00123360(void* object, int32_t angle);
 extern "C" void func_00124C38(const void* source, void* destination);
 extern "C" void func_0027DDD0(void* object, void* first, void* second, int32_t enabled, void* context);
-extern "C" void func_0027DAE0(void* object, int32_t enabled);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void func_0027DC60(void* object, void* context);
 extern "C" void func_0027C990(void* object, const void* first, const void* second, int32_t duration);
 extern "C" void func_0027C8B0(void* object, uint32_t value, uint32_t text, int32_t enabled, int32_t extra);
@@ -23,7 +23,7 @@ extern "C" void func_0013F570(uint32_t resource);
 extern "C" int32_t func_00237FE0(uint8_t* object)
 {
     void* resource = func_0016F170(0x2400, 2);
-    func_00149DF0(6.0f, object, resource, 0);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
     func_00148620(*(uint32_t*)(object + 4));
     func_00148560(*(uint32_t*)(object + 4));
     int32_t angle = func_001319B0();

@@ -11,7 +11,7 @@ extern "C" uint32_t func_002600F0(GameLeafActorTaskWave* actor, uint32_t result)
 extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* result);
 #endif
 extern "C" float func_0030C0D0(const sceVu0FMATRIX* matrix);
-extern "C" void func_00123408(float angle, sceVu0FMATRIX* result);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(uint32_t* result, const uint32_t* left, const uint32_t* right);
 extern "C" void func_00123F20(sceVu0FVECTOR* result, const sceVu0FVECTOR* left,
                               const sceVu0FVECTOR* right);
@@ -25,8 +25,7 @@ extern "C" void func_00124090(sceVu0FMATRIX* result, const sceVu0FMATRIX* left,
                               const sceVu0FMATRIX* right);
 extern "C" void func_00124C38(sceVu0FMATRIX* result, const sceVu0FVECTOR* source);
 extern "C" uint32_t func_0016F170(uint32_t size, uint32_t alignment);
-extern "C" void func_0027EC40(uint32_t first, uint32_t second, uint32_t third,
-                              const sceVu0FMATRIX* matrix, uint32_t fifth, uint32_t sixth);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_00293040(const sceVu0FVECTOR* position, const sceVu0FMATRIX* matrix,
                               uint32_t resource, uint32_t kind, uint8_t character, uint32_t owner);
 extern "C" void func_00293050(const sceVu0FVECTOR* position, const sceVu0FMATRIX* matrix,

@@ -33,7 +33,7 @@ extern "C" void func_0027EC70(uint32_t, uint32_t, uint32_t, void*, uint32_t, uin
 extern "C" void func_0027C990(uint32_t, const void*, const void*, uint32_t);
 extern "C" void func_0027C8B0(uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027C7F0(uint32_t, const void*, const void*, uint32_t, uint32_t);
-extern "C" void func_0027C720(uint32_t, uint32_t, uint32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(uint32_t, uint32_t);
 extern "C" void func_0013F5A0(const void*);
 extern "C" void func_0013F5B0(const void*, uint32_t);
@@ -56,7 +56,7 @@ extern "C" int32_t func_001E9100(GameLeafObject1E9100* object)
             reinterpret_cast<const uint8_t*>(object->value_60) + 0x14;
         func_0027C7F0(renderer, source, global_0032C2C0, 1u, 0u);
     }
-    func_0027C720(renderer, object->value_50, object->value_54);
+    func_0027C720(reinterpret_cast<void*>(static_cast<uintptr_t>(renderer)), object->value_50, object->value_54);
     func_0027C6F0(renderer, object->value_5C);
     object->state_274 = 10u;
 

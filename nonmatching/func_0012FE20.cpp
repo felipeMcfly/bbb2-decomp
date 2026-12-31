@@ -6,16 +6,16 @@ typedef uint8_t byte;
 typedef uint16_t ushort;
 
 extern "C" int64_t func_00114A00(...);
-extern "C" int64_t func_00114D50(...);
-extern "C" int64_t func_00114DD0(...);
-extern "C" int64_t func_00114EE8(...);
-extern "C" int64_t func_00114F70(...);
-extern "C" int64_t func_001151B0(...);
-extern "C" int64_t func_001152E8(...);
-extern "C" int64_t func_001153A0(...);
-extern "C" int64_t func_00115460(...);
-extern "C" int64_t func_001156A0(...);
-extern "C" int64_t func_00115700(...);
+extern "C" int64_t func_00114D50(uint32_t, uint32_t, char*);
+extern "C" int64_t func_00114DD0(uint32_t, uint32_t);
+extern "C" int64_t func_00114EE8(uint32_t, uint32_t);
+extern "C" int64_t func_00114F70(uint32_t, uint32_t, int32_t, int32_t);
+extern "C" int64_t func_001151B0(uint32_t, uint32_t, int32_t, int32_t);
+extern "C" int64_t func_001152E8(uint32_t, uint32_t, int32_t, int32_t);
+extern "C" int64_t func_001153A0(uint32_t, uint32_t, char*);
+extern "C" int64_t func_00115460(uint32_t, uint32_t, const char*);
+extern "C" int64_t func_001156A0(uint32_t, uint32_t);
+extern "C" int64_t func_00115700(uint32_t, uint32_t);
 
 extern uint8_t global_003406FC;
 
@@ -89,7 +89,7 @@ extern "C" void func_0012FE20(char* param_1, uint64_t param_2)
                       (lVar3 = func_001156A0(*(uint32_t *)(param_1 + 0x28),
                                             *(uint32_t *)(param_1 + 0x2c)), lVar3 == 1)) {
                 lVar3 = func_00114F70(*(uint32_t *)(param_1 + 0x28),*(uint32_t *)(param_1 + 0x2c),
-                                     0xffffffffffffffff,0);
+                                     -1,0);
                 if (lVar3 == 0) {
                   param_1[0x22] = '\x02';
                   param_1[0x23] = '\0';

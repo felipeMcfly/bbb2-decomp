@@ -8,7 +8,7 @@ extern "C" uint32_t func_001B21A0(uint32_t);
 extern "C" void func_001B2010(int32_t*, uint32_t);
 extern "C" int32_t func_001B2680(uint32_t);
 extern "C" uint32_t func_00152420(uint32_t, int32_t);
-extern "C" uint32_t func_00153870(uint32_t, int32_t);
+extern "C" void func_00153870(uint32_t, int32_t);
 extern "C" uint32_t func_001537C0(uint32_t, int32_t);
 extern "C" uint32_t func_00153710(uint32_t, int32_t);
 extern "C" uint32_t func_001B30A0(int32_t);

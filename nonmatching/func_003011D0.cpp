@@ -2,7 +2,7 @@
 
 extern "C" uint32_t func_0013EBD0(void);
 extern "C" uint16_t func_00302E10(uint32_t value);
-extern "C" uint16_t func_001A09D0(uint16_t value, uint32_t slot);
+extern "C" int16_t func_001A09D0(uint16_t, uint8_t);
 extern "C" uint32_t func_0012FD20(uint32_t pad);
 extern "C" uint32_t func_0012FCD0(uint32_t pad);
 extern "C" void func_001325A0(uint32_t value);

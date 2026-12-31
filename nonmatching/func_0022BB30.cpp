@@ -2,8 +2,8 @@
 
 extern "C" uint64_t func_001208E0(...);
 extern "C" uint64_t func_00120E60(...);
-extern "C" void func_001537C0(...);
-extern "C" void func_00153870(...);
+extern "C" uint32_t func_001537C0(uint32_t, uint32_t);
+extern "C" void func_00153870(uint32_t, int32_t);
 
 extern "C" void func_0022BB30(uint32_t* state, uint64_t value, int32_t force, int32_t mode)
 {
@@ -37,11 +37,11 @@ extern "C" void func_0022BB30(uint32_t* state, uint64_t value, int32_t force, in
                 uint64_t digit = func_00120E60(quotient, 10);
                 uint32_t digitValue = static_cast<uint32_t>(digit);
                 uint8_t* cell = reinterpret_cast<uint8_t*>(state[0]) + offset;
-                func_001537C0(cell, state[5] + digitValue);
+                func_001537C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cell)), state[5] + digitValue);
                 if (digitValue != 0) {
                     anyNonzero = true;
                 }
-                func_00153870(cell, (force != 0 || index == 0 || anyNonzero) ? 1 : 0);
+                func_00153870(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cell)), (force != 0 || index == 0 || anyNonzero) ? 1 : 0);
                 --index;
                 offset -= 0xA0;
             } while (index >= 0);

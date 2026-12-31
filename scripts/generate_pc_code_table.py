@@ -2,8 +2,11 @@
 
 import argparse
 from collections import defaultdict, deque
+import hashlib
+import json
 from pathlib import Path
 import re
+import struct
 import subprocess
 
 
@@ -18,7 +21,8 @@ EE_LEGACY_DATA = re.compile(r"(?:DAT_|PTR_DAT_|PTR_PTR_|s_Infinity_|iRam)([0-9a-
 EE_LEGACY_CODE = re.compile(r"(?:_Z\d+)?(?:FUN_[0-9a-fA-F]{8}|GetThreadId|WaitSema|SignalSema)\w*$")
 NM_LINE = re.compile(r"^(.+\[[^\]]+\]): (\S+) (\S)(?: |$)")
 NATIVE_OBJECT = re.compile(r"\[(func_[0-9A-Fa-f]{8})\.ee\.cpp\.obj\]$")
-NATIVE_LINKAGE = re.compile(r'extern\s+"C"\s+(?:\{([^{}]*)\}|([^;{}]+;))')
+NATIVE_LINKAGE = re.compile(r'extern\s+"C"\s*(\{|[^;{}]+;)')
+DECLARATION_TOKEN = re.compile(r'''[{};]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*' ''', re.VERBOSE)
 NATIVE_DECLARATION = re.compile(r'\s*([^;{}()]+?)\b(func_[0-9A-Fa-f]{8})\s*\(([^;{}()]*)\)\s*;')
 SCALAR_TYPES = {
     "bool", "float", "double", "void",
@@ -36,6 +40,89 @@ TYPE_ALIASES = {
     "size_t": "uint64_t",
 }
 ARRAY_PARAMETERS = {"sceVu0FVECTOR", "sceVu0FMATRIX"}
+
+
+INTEGER_ABI_TYPES = {
+    f"{prefix}{bits}_t": bits
+    for prefix in ("int", "uint") for bits in (8, 16, 32, 64)
+}
+
+
+class ElfCode:
+    def __init__(self, path, target):
+        self.image = path.read_bytes()
+        expected = json.loads(target.read_text(encoding="utf-8"))["sha256"]
+        if hashlib.sha256(self.image).hexdigest() != expected:
+            raise SystemExit(f"EE ABI target fingerprint mismatch: {path}")
+        start, = struct.unpack_from("<I", self.image, 28)
+        size, count = struct.unpack_from("<HH", self.image, 42)
+        self.loads = [
+            (offset, address, length)
+            for kind, offset, address, _, length, _, flags, _ in (
+                struct.unpack_from("<8I", self.image, start + size * index)
+                for index in range(count)
+            )
+            if kind == 1 and flags & 1
+        ]
+
+    def words(self, address, count):
+        for offset, base, length in self.loads:
+            if base <= address < base + length:
+                size = min(count, (base + length - address) // 4)
+                return struct.unpack_from(f"<{size}I", self.image, offset + address - base)
+        return ()
+
+    def argument_masks(self, address):
+        # Only an in-place narrowing before a possible read proves that the
+        # upper bits supplied by other C++ declarations are unobservable.
+        masks = {}
+        words = iter(self.words(address, 16))
+        for word in words:
+            op, rs, rt = word >> 26, (word >> 21) & 31, (word >> 16) & 31
+            if op == 12 and rs == rt and 4 <= rt <= 11:
+                masks.setdefault(rt - 4, (word & 0xffff).bit_length())
+            elif word == 0 or (op in (9, 25) and rs == rt == 29):
+                continue
+            elif rs == 29 and rt not in range(4, 12) and op in (0x1f, 0x2b, 0x3f):
+                # An EE stack store of a non-argument register cannot read a0-a7.
+                continue
+            elif op == 0x39 and rs == 29:
+                continue
+            elif op == rs == (word & 63) == 0 and 4 <= rt <= 11 and (word >> 11) & 31 == rt:
+                shift = (word >> 6) & 31
+                if not shift or next(words, None) not in (word | 2, word | 3):
+                    break
+                # An in-place SLL followed by SRL or SRA discards high input bits.
+                masks.setdefault(rt - 4, 32 - shift)
+            else:
+                break
+        return masks
+
+
+def merge_elf_integer_abi(signatures, elf, address):
+    if not elf.words(address, 1):
+        return None
+    results = {result for result, _ in signatures} - {"void"}
+    if results and not results <= INTEGER_ABI_TYPES.keys():
+        return None
+    args = {parameters for _, parameters in signatures}
+    if len({len(parameters) for parameters in args}) != 1:
+        return None
+    merged = []
+    masks = elf.argument_masks(address)
+    for index, variants in enumerate(map(set, zip(*args))):
+        if len(variants) == 1 and variants.isdisjoint({None, "void"}):
+            merged.append(variants.pop())
+        elif variants <= INTEGER_ABI_TYPES.keys() and index in masks:
+            bits = min(INTEGER_ABI_TYPES[variant] for variant in variants)
+            if masks[index] > bits:
+                return None
+            merged.append(f"uint{bits}_t")
+        else:
+            return None
+    # Every integral result travels in RAX. Returning the full EE word also
+    # preserves callers that consume only AL, AX or EAX.
+    return "uint64_t" if results else "void", tuple(merged)
 
 
 def archive_symbols(nm, archive):
@@ -87,7 +174,7 @@ def abi_type(declaration, parameter=False):
     declaration = " ".join(declaration.replace(" *", "*").split())
     declaration = declaration.removeprefix("extern ")
     pointer = re.fullmatch(
-        r"(?:const |volatile )?(?:struct |class )?\w+(?:::\w+)*(?: const| volatile)?\*+"
+        r"(?:const |volatile )?(?:struct |class )?(?:unsigned int|signed int|\w+(?:::\w+)*)(?: const| volatile)?\*+"
         + (r"(?:\s*\w+)?" if parameter else ""),
         declaration,
     )
@@ -107,7 +194,29 @@ def abi_type(declaration, parameter=False):
     return None
 
 
-def native_lifted_bindings(objects, native_dirs, defined, lifted):
+def c_linkage_declarations(source):
+    for linkage in NATIVE_LINKAGE.finditer(source):
+        if linkage[1] != "{":
+            yield from NATIVE_DECLARATION.findall(linkage[1])
+            continue
+        depth = 1
+        start = linkage.end()
+        for token in DECLARATION_TOKEN.finditer(source, start):
+            if token[0] == "{":
+                depth += 1
+            elif token[0] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+                if depth == 1:
+                    start = token.end()
+            elif token[0] == ";" and depth == 1:
+                declaration = source[start:token.end()]
+                yield from NATIVE_DECLARATION.findall(declaration)
+                start = token.end()
+
+
+def native_lifted_bindings(objects, native_dirs, defined, lifted, elf=None):
     sources = {path.stem: path for directory in native_dirs for path in directory.glob("func_*.cpp")}
     users = defaultdict(list)
     for name, (_, required) in objects.items():
@@ -124,17 +233,19 @@ def native_lifted_bindings(objects, native_dirs, defined, lifted):
         source = sources[match[1]].read_text(encoding="utf-8-sig", errors="replace")
         source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.DOTALL)
         by_symbol = defaultdict(set)
-        for block, single in NATIVE_LINKAGE.findall(source):
-            for result, symbol, parameters in NATIVE_DECLARATION.findall(block or single):
-                result = abi_type(result)
-                parameters = parameters.strip()
-                args = tuple(abi_type(arg, parameter=True) for arg in parameters.split(",")) \
-                    if parameters not in ("void", "") else ()
-                by_symbol[symbol].add((result, args))
+        for result, symbol, parameters in c_linkage_declarations(source):
+            result = abi_type(result)
+            parameters = parameters.strip()
+            args = tuple(abi_type(arg, parameter=True) for arg in parameters.split(",")) \
+                if parameters not in ("void", "") else ()
+            by_symbol[symbol].add((result, args))
         declarations[name] = by_symbol
 
     bindings = {}
     for symbol, names in sorted(users.items()):
+        address = int(symbol[5:], 16)
+        if elf and not elf.words(address, 1):
+            continue
         signatures = [declarations.get(name, {}).get(symbol) for name in names]
         if not all(signatures):
             continue
@@ -142,10 +253,13 @@ def native_lifted_bindings(objects, native_dirs, defined, lifted):
         if len(agreed) == 2:
             # A Win64 void caller discards an otherwise compatible scalar result.
             for result, parameters in agreed:
-                if result in SCALAR_TYPES - {"void"} and ("void", parameters) in agreed:
+                if (result == "void*" or result in SCALAR_TYPES - {"void"}) and ("void", parameters) in agreed:
                     agreed = {(result, parameters)}
                     break
         if len(agreed) != 1:
+            merged = merge_elf_integer_abi(agreed, elf, address) if elf else None
+            if merged:
+                bindings[symbol] = merged
             continue
         result, parameters = agreed.pop()
         # Reject ellipses, unrecognized types and conflicting call layouts.
@@ -237,7 +351,10 @@ def main():
     parser.add_argument("--host", nargs="*", default=[])
     parser.add_argument("--native-dir", nargs="+", type=Path, default=[])
     parser.add_argument("--lifted-dir", type=Path)
+    parser.add_argument("--elf", type=Path)
     args = parser.parse_args()
+    target = Path(__file__).resolve().parents[1] / "config" / "target.json"
+    elf = ElfCode(args.elf, target) if args.elf else None
 
     project_objects = {}
     host_objects = {}
@@ -252,7 +369,7 @@ def main():
     if args.format == "gas":
         defined = available | {name for symbols, _ in members for name, _ in symbols}
         lifted = {int(match[1] or match[2], 16) for name in defined if (match := EE_LIFTED.fullmatch(name))}
-        native_lifted = native_lifted_bindings(project_objects, args.native_dir, defined, lifted)
+        native_lifted = native_lifted_bindings(project_objects, args.native_dir, defined, lifted, elf)
         available.update(native_lifted)
     write_native_lifted(args.output, native_lifted)
     support, stubs = gas_support(members, available, native_lifted) if args.format == "gas" else ([], set())

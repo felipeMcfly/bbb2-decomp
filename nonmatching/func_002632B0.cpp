@@ -10,7 +10,7 @@ extern "C" void func_00123FF0(float, sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" int func_00276BD0(GameTaskObject*);
 extern "C" void func_0025EE20(GameTaskObject*);
-extern "C" float func_00256670(uint32_t, uint32_t, int);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" void func_00123F20(const sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" int func_00277AC0(GameTaskObject*);
 extern "C" uint64_t func_002C67B0(uint16_t);

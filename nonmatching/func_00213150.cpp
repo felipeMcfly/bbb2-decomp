@@ -2,7 +2,7 @@ extern "C" void func_0025EE30(void*, int);
 extern "C" int func_0025EE20(void*);
 extern "C" void* func_00149BF0(void*, int, int);
 extern "C" void func_0021FA00(void*, void*, int, int, void*);
-extern "C" void func_002789A0(void*, float);
+extern "C" void func_002789A0(float, void*);
 extern "C" void func_002600F0(void*, int);
 extern "C" void func_00213150(void* object)
 {
@@ -16,5 +16,5 @@ extern "C" void func_00213150(void* object)
         func_0021FA00(item,*reinterpret_cast<void**>(p+0x2E0),0xF,*reinterpret_cast<unsigned char*>(p+0x13),*reinterpret_cast<void**>(p+8));
         nested[0xA6]=0;
     }
-    func_002789A0(object,0.379999995f);
+    func_002789A0(0.379999995f, object);
 }

@@ -6,7 +6,7 @@
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
 #endif
 extern "C" float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" void func_00123FF0(sceVu0FVECTOR, float, const sceVu0FVECTOR);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" int32_t func_00277AC0(GameTaskObject*);
@@ -23,7 +23,7 @@ extern "C" uint32_t func_0026A020(GameTaskObject* self)
     uint32_t first_key;
     uint32_t second_key;
     uint32_t action;
-    uint32_t callback;
+
     float attenuation;
 
     if (bytes[0x3c8] == 2) {
@@ -39,10 +39,10 @@ extern "C" uint32_t func_0026A020(GameTaskObject* self)
         if ((self->flags_48F & 0x80) != 0) return func_002600F0(self, 0x201c);
         func_00124C48(direction, (*source_vector)[0], 0.0f, (*source_vector)[2]);
         if (func_00124200(direction, direction) <= 0.0f) direction[3] = 1.0f;
-        func_00123FF0(self->vector_110, -1.0f, direction);
+        func_00123FF0(-1.0f, self->vector_110, direction);
         attenuation = func_00256670(self->value_2DC, first_key, 0);
-        func_00123FF0(self->vector_A60, attenuation, direction);
-        callback = func_0025EE30(self, action);
+        func_00123FF0(attenuation, self->vector_A60, direction);
+        func_0025EE30(self, action);
         self->state_27E = (int8_t)(self->state_27E + 1);
     }
     if (func_00277AC0(self) != 0) return func_002600F0(self, 9);

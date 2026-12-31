@@ -3,7 +3,7 @@
 extern "C" void* func_002DBD30(uint32_t, uint32_t);
 extern "C" GameLeafObject2F4660* func_002DBD10(void*);
 extern "C" void* func_00137D70(uint32_t);
-extern "C" void func_00149DF0(float, GameLeafObject2F4660*, const void*, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_0030BCE0(uint32_t, uint32_t);
 extern "C" void func_00313650(void*, const void*, uint32_t);
 extern "C" void func_001241C8(void*);
@@ -29,7 +29,7 @@ extern "C" void func_002F4990(uint32_t unused, uint32_t resource_key,
     if (selected != 0) {
         void* resource = func_00137D70(selected);
         if (resource != 0) {
-            func_00149DF0(6.0f, object, resource, 0);
+            func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
             func_0030BCE0(*reinterpret_cast<uint32_t*>(
                 reinterpret_cast<uint8_t*>(object) + 8), 0x002F4AB0u);
         }

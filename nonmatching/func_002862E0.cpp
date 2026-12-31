@@ -8,7 +8,7 @@ extern "C" void func_00123EF0(EeVector128*, const EeVector128*, const EeVector12
 extern "C" int32_t func_0028FBA0(void*, EeVector128**);
 extern "C" uint32_t func_001319B0(void);
 extern "C" float func_00124200(const EeVector128*, const EeVector128*);
-extern "C" void func_00123408(float, EeVector128*);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector128*);
 extern "C" void func_00123FF0(float, EeVector128*, const EeVector128*);
 extern "C" int32_t func_0014A230(void*, const EeVector128*, const EeVector128*,
@@ -82,25 +82,25 @@ extern "C" int32_t func_002862E0(void* object, EeVector128* output,
                 angle = -angle;
 
             EeVector128 direction;
-            EeVector128 rotation;
+            EeVector128 rotation[4]{};
             EeVector128 rotated;
             func_00123EF0(&direction,
                           reinterpret_cast<EeVector128*>(bytes + 0xF0),
                           alternate_offset);
             direction.words[1] = 0;
             func_00124200(&direction, &direction);
-            func_00123408(angle, &rotation);
-            func_00124100(&rotated, &direction, &rotation);
+            func_00123408(angle, rotation);
+            func_00124100(&rotated, &direction, rotation);
 
             EeVector128 ray;
             func_00123FF0(30.0f, &ray, &rotated);
-            EeVector128 hit;
-            if (func_0014A230(&hit,
+            EeVector128 hit[3]{};
+            if (func_0014A230(hit,
                               reinterpret_cast<EeVector128*>(bytes + 0xF0),
                               &ray, 0x880, 1) == 0)
             {
-                func_00123408(angle, &rotation);
-                func_00124100(output, &direction, &rotation);
+                func_00123408(angle, rotation);
+                func_00124100(output, &direction, rotation);
                 return 1;
             }
             rotate ^= 1u;

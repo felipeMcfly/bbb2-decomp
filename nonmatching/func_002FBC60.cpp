@@ -11,7 +11,7 @@ void func_00124C48(float,float,float,sceVu0FVECTOR);
 void* func_002D7D10(void*,int32_t,uint32_t); void func_00124100(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR);
 void func_00123EF0(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR); void func_00124200(sceVu0FVECTOR,const sceVu0FVECTOR);
 void func_00124C38(const sceVu0FVECTOR,const sceVu0FVECTOR); void func_00123A60(void*,const sceVu0FVECTOR,const sceVu0FVECTOR);
-void func_00124180(float,float,float,void*); int32_t func_0014A370(float,void*,uint32_t,uint32_t,int32_t); void func_0013F530();
+void func_00124180(float,float,float,void*); int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t); void func_0013F530();
 }
 extern "C" int32_t func_002FBC60(uint8_t* object)
 {
@@ -52,7 +52,7 @@ extern "C" int32_t func_002FBC60(uint8_t* object)
         func_00123EF0(normal,*reinterpret_cast<sceVu0FVECTOR*>(*reinterpret_cast<uint32_t*>(descriptor+0x24)+0x30),*reinterpret_cast<sceVu0FVECTOR*>(reinterpret_cast<uint8_t*>(last)+0x30));
         func_00124200(normal,normal); func_00123A60(end,normal,tangent);
         func_00124C38(reinterpret_cast<float*>(end),*reinterpret_cast<sceVu0FVECTOR*>(*reinterpret_cast<uint32_t*>(descriptor+0x24)+0x30));
-        if(*reinterpret_cast<uint32_t*>(descriptor+0x28)!=0) { uint8_t scratch[0x30]; func_0014A370(20.0f,scratch,*reinterpret_cast<uint32_t*>(descriptor+0x28),0x880,1); }
+        if(*reinterpret_cast<uint32_t*>(descriptor+0x28)!=0) { uint8_t scratch[0x30]; func_0014A370(20.0f,scratch, reinterpret_cast<const void*>(static_cast<uintptr_t>(*reinterpret_cast<uint32_t*>(descriptor+0x28))),0x880,1); }
     }
     return 0;
 }

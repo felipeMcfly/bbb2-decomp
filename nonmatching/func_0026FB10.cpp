@@ -6,12 +6,12 @@ extern "C" void func_0024BE10(int, int);
 extern "C" void func_00124C48(void*, float, float, float);
 #endif
 extern "C" float func_0030C0D0(void*);
-extern "C" void func_00123408(void*, float);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(void*, void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
 extern "C" void func_00124C38(void*, void*);
 extern "C" void func_0027EF30(int, void*, int, int);
-extern "C" void func_00123FF0(void*, void*, float);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_0025EE30(void*, int);
 extern "C" int func_0025EE20(void*);
 extern "C" int func_002600F0(void*, int);
@@ -26,15 +26,15 @@ extern "C" int func_0026FB10(void* object)
         }
         func_0024BE10(*reinterpret_cast<int16_t*>(p + 0xE), *reinterpret_cast<uint16_t*>(p + 0x10));
         sceVu0FVECTOR rotation;
-        sceVu0FVECTOR direction;
+        alignas(16) float direction[16]{};
         func_00124C48(rotation, 0.0f, -15.0f, -15.0f);
         float angle = func_0030C0D0(p + 0x3F0);
-        func_00123408(direction, angle);
+        func_00123408(angle, direction);
         func_00124100(rotation, rotation, direction);
         func_00123F20(rotation, rotation, p + 0xF0);
         func_00124C38(direction, rotation);
         func_0027EF30(3, direction, 0, 0);
-        func_00123FF0(p + 0x110, p + 0x3F0, -1.0f);
+        func_00123FF0(-1.0f, p + 0x110, p + 0x3F0);
         func_0025EE30(object, 0x17);
         p[0x48C] &= 0xFE;
         ++p[0x27E];

@@ -1,12 +1,12 @@
 #include "ee_integer_types.hpp"
 #include "game_task_layouts.hpp"
 
-extern "C" void func_0012E720(int32_t, int32_t, int32_t, int64_t);
+extern "C" void func_0012E720(uint32_t, uint32_t, uint32_t, int32_t);
 extern "C" uint8_t* func_0012E230(int64_t);
 extern "C" void func_00123EF0(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
-extern "C" void func_0012E7C0(float, int64_t);
-extern "C" void func_0012E140(int64_t);
+extern "C" void func_0012E7C0(float, int32_t);
+extern "C" void func_0012E140(int32_t mode);
 extern "C" void func_0012C890(void*, int32_t);
 
 extern "C" void func_0024F330(void* callback, GameTaskObject* task)

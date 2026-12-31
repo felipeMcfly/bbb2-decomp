@@ -20,10 +20,9 @@ struct GameLeafObject2F51E0
 extern "C" uint32_t* func_002DBD30(const void* object, uint32_t key);
 extern "C" uint8_t* func_002DBD10(uint8_t* object);
 extern "C" void* func_00137D70(uint32_t key);
-extern "C" void func_00149DF0(float scale, void* object, void* resource,
-                                int32_t mode);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t resource);
-extern "C" void func_001460C0(uint32_t resource);
+extern "C" void func_001460C0(void*);
 extern "C" uint32_t global_00389EB0[];
 
 extern "C" void func_002F51E0(void* unused, const void* lookup,
@@ -44,9 +43,9 @@ extern "C" void func_002F51E0(void* unused, const void* lookup,
     }
 
     void* const resource = func_00137D70(resource_key);
-    func_00149DF0(6.0f, object, resource, 0);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
     func_00148620(object->resource_04);
-    func_001460C0(object->resource_04);
+    func_001460C0(reinterpret_cast<void*>(object->resource_04));
     object->unknown_3C = -1;
     object->unknown_3E = -1;
     object->unknown_40 = 0;

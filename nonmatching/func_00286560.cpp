@@ -1,14 +1,14 @@
 #include "ee_leaf_types.hpp"
 
 extern "C" void func_00123EF0(EeVector128*, const EeVector128*, const EeVector128*);
-extern "C" void func_00123408(float, EeVector128*);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(EeVector128*, const EeVector128*, const EeVector128*);
 extern "C" float func_00124200(const EeVector128*, const EeVector128*);
 extern "C" void func_00123FF0(float, EeVector128*, const EeVector128*);
 extern "C" int32_t func_0014A230(void*, const EeVector128*, const EeVector128*,
                                   uint32_t, int32_t);
 extern "C" void func_00123F20(EeVector128*, const EeVector128*, const EeVector128*);
-extern "C" int32_t func_0014A370(float, void*, const EeVector128*, uint32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" uint32_t func_001319B0(void);
 
 extern "C" void func_00286560(EeVector128* output,
@@ -19,17 +19,17 @@ extern "C" void func_00286560(EeVector128* output,
     bool keep_searching = true;
     int32_t attempt = 0;
     EeVector128 candidate;
-    EeVector128 rotation;
+    EeVector128 rotation[4]{};
     EeVector128 ray;
-    EeVector128 hit;
+    EeVector128 hit[3]{};
 
     do
     {
         if (orientation == 3)
         {
             func_00123EF0(&candidate, first_position, second_position);
-            func_00123408(-1.5707964f, &rotation);
-            func_00124100(&candidate, &candidate, &rotation);
+            func_00123408(-1.5707964f, rotation);
+            func_00124100(&candidate, &candidate, rotation);
         }
         else if (orientation == 2)
         {
@@ -40,8 +40,8 @@ extern "C" void func_00286560(EeVector128* output,
             func_00123EF0(&candidate, first_position, second_position);
             if (orientation == 1)
             {
-                func_00123408(1.5707964f, &rotation);
-                func_00124100(&candidate, &candidate, &rotation);
+                func_00123408(1.5707964f, rotation);
+                func_00124100(&candidate, &candidate, rotation);
             }
         }
 
@@ -51,18 +51,18 @@ extern "C" void func_00286560(EeVector128* output,
         if (alternate_test == 0)
         {
             func_00123FF0(30.0f, &ray, &candidate);
-            int32_t collision = func_0014A230(&hit, second_position, &ray, 0x880, 1);
+            int32_t collision = func_0014A230(hit, second_position, &ray, 0x880, 1);
             if (collision == 0)
             {
                 func_00123F20(&ray, &ray, second_position);
                 ray.floats[1] -= 5.0f;
-                blocked = func_0014A370(10.0f, &hit, &ray, 0x880, 1) != 0;
+                blocked = func_0014A370(10.0f, hit, &ray, 0x880, 1) != 0;
             }
         }
         else
         {
             func_00123FF0(30.0f, &ray, &candidate);
-            blocked = func_0014A230(&hit, second_position, &ray, 0x880, 1) != 0;
+            blocked = func_0014A230(hit, second_position, &ray, 0x880, 1) != 0;
         }
 
         if (!blocked)

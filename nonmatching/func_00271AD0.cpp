@@ -13,7 +13,7 @@ extern "C" int32_t func_002600F0(uint8_t*, uint32_t);
 extern "C" void func_0025EE30(uint8_t*, uint32_t);
 extern "C" int32_t func_00274630(uint8_t*, uint8_t);
 extern "C" int32_t func_002778D0(uint8_t*);
-extern "C" uint32_t func_002771D0(uint8_t*, uint16_t);
+extern "C" uint32_t func_002771D0(uint8_t*, uint32_t);
 extern "C" int32_t func_00279210(uint8_t*, uint32_t*, uint32_t*);
 extern "C" int32_t func_0025EE20(uint8_t*);
 

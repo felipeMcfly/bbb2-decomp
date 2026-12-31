@@ -6,7 +6,7 @@ extern "C" uint32_t func_001BE880();
 extern "C" uint32_t func_001BEA70();
 extern "C" int32_t func_0014E430(uint32_t table);
 extern "C" uint32_t func_00125C00(int32_t bytes);
-extern "C" void func_001531C0(uint32_t scale, uint32_t destination, uint32_t source, int32_t mode);
+extern "C" void func_001531C0(uint32_t);
 extern "C" uint32_t func_0014E440(uint32_t table, int16_t index);
 extern "C" void func_00153160(uint32_t destination, uint32_t source);
 extern "C" void func_0013F5A0(uint32_t callback);
@@ -25,7 +25,7 @@ extern "C" int32_t func_0020A700(GameLeafOwner201070* owner)
     owner->records_00 = func_00125C00(owner->record_count_04 * 0xA0);
     for (i = 0; i < owner->record_count_04; ++i) {
         const uint32_t destination = owner->records_00 + i * 0xA0;
-        func_001531C0(0x40C00000, destination, record_table, 0);
+        func_001531C0(destination);
         const uint32_t record = func_0014E440(first_table, (int16_t)i);
         func_00153160(destination, record);
     }

@@ -8,16 +8,16 @@ struct GameLeafObject201AC0 {
 extern "C" void* func_002CB350(uint32_t resource);
 extern "C" void* func_0016EF80();
 extern "C" void* func_00137D70(void* resource);
-extern "C" void func_00149DF0(float scale, void* object, void* resource, uint32_t mode);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t engine);
 extern "C" void func_00148560(uint32_t engine);
 extern "C" void func_00144CF0(uint32_t engine, uint32_t mode);
 extern "C" void func_00143CE0(uint32_t engine, uint32_t flags);
-extern "C" void func_001460C0(uint32_t engine);
+extern "C" void func_001460C0(void*);
 extern "C" void func_002D5230(uint32_t engine, uint16_t index, uint32_t mode);
 extern "C" void func_002D51D0(uint32_t engine, uint16_t index, uint32_t mode);
 extern "C" void* func_001C0E40();
-extern "C" void func_00148400(uint32_t engine, void* context);
+extern "C" void func_00148400(uint32_t, uint32_t);
 extern "C" void* func_00161A00(uint32_t kind, uint32_t mode);
 extern "C" void* func_0016F170(uint32_t kind, uint32_t index);
 extern "C" void func_0027EC70(void* first, void* second, uint32_t mode,
@@ -47,10 +47,10 @@ extern "C" int32_t func_00201AC0(GameLeafObject201AC0* object)
 {
     void* descriptor = func_002CB350(object->resource_BC);
     void* resource = func_00137D70(func_0016EF80());
-    func_00149DF0(6.0f, object, resource, 0);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
     func_00148620(object->engine_04); func_00148560(object->engine_04);
     func_00144CF0(object->engine_04, 0x37); func_00143CE0(object->engine_04, 0x3000);
-    func_001460C0(object->engine_04);
+    func_001460C0(reinterpret_cast<void*>(object->engine_04));
     if (descriptor != 0) {
         uint8_t* data = static_cast<uint8_t*>(descriptor);
         uint16_t index = *reinterpret_cast<uint16_t*>(data + 0x0C);
@@ -58,9 +58,9 @@ extern "C" int32_t func_00201AC0(GameLeafObject201AC0* object)
             func_002D5230(object->engine_04, index, 0);
         else func_002D51D0(object->engine_04, index, 0);
     }
-    func_00148400(object->engine_04, func_001C0E40());
+    func_00148400(object->engine_04, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_001C0E40())));
     resource = func_00137D70(func_00161A00(0x1100, 0));
-    func_00149DF0(6.0f, reinterpret_cast<uint8_t*>(object) + 0x14, resource, 0);
+    func_00149DF0(6.0f, reinterpret_cast<uint8_t*>(object) + 0x14, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0);
     void* first = func_0016F170(0x1100, 0);
     void* second = func_0016F170(0x1100, 1);
     uint8_t* data = reinterpret_cast<uint8_t*>(object);

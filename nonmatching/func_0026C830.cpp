@@ -2,7 +2,7 @@
 
 extern "C" uint32_t func_001611B0(uint16_t);
 extern "C" void func_00149B40(uint32_t, uint32_t);
-extern "C" void* func_00161D20(uint32_t);
+extern "C" void* func_00161D20(uint16_t);
 extern "C" uint32_t func_00256D60(uint16_t);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F570(uint32_t);
@@ -43,7 +43,7 @@ extern "C" int32_t func_0026C830(uint16_t* object)
     if (*word_14 != 0)
         func_00149B40(*word_14, 0x10u);
 
-    func_0013F5A0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0026C7F0)));
-    func_0013F570(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_0026C4A0)));
+    func_0013F5A0(0x0026C7F0u);
+    func_0013F570(0x0026C4A0u);
     return 1;
 }

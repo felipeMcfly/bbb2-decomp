@@ -11,10 +11,10 @@ extern "C" void func_0027C990(void* destination, void* source, void* vector, int
 extern "C" void func_0027C8B0(void* destination, uint32_t key, const void* table, uint32_t mode, uint32_t flags);
 extern "C" void func_0027C720(void* destination, uint32_t first, uint32_t second);
 extern "C" void func_0027C6F0(void* destination, uint32_t value);
-extern "C" void func_0013F5A0(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(const void* callback, uint32_t size);
-extern "C" void func_0013F590(const void* callback);
-extern "C" void func_0013F570(const void* callback);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_001F5100(void);
 extern "C" void func_001F50B0(void);
 extern "C" void func_001F5080(void);
@@ -47,9 +47,9 @@ extern "C" int32_t func_001F5580(void* object)
     *reinterpret_cast<uint32_t*>(bytes + 0x26C) = 0;
     *reinterpret_cast<uint32_t*>(bytes + 0x278) = 2;
     *reinterpret_cast<uint32_t*>(bytes + 0x300) = 0x3F800000u;
-    func_0013F5A0(reinterpret_cast<const void*>(&func_001F5100));
+    func_0013F5A0(0x001F5100u);
     func_0013F5B0(global_001F50C0, 0x450u);
-    func_0013F590(reinterpret_cast<const void*>(&func_001F50B0));
-    func_0013F570(reinterpret_cast<const void*>(&func_001F5080));
+    func_0013F590(0x001F50B0u);
+    func_0013F570(0x001F5080u);
     return 1;
 }

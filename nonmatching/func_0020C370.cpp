@@ -9,7 +9,7 @@ extern "C" void func_0020D9A0(void*, uint32_t, int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_0025A2C0(void*);
 extern "C" void func_00257400(void*);
 extern "C" void func_00292A00(void*, uint8_t*, int32_t, int32_t, int32_t, int32_t, int32_t);
-extern "C" void func_002789A0(uint32_t, void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_0020C370(GameLeafStateHandlerFields* state)
 {
@@ -53,6 +53,6 @@ extern "C" int32_t func_0020C370(GameLeafStateHandlerFields* state)
             reinterpret_cast<uint8_t*>(state->resource_294)[0xA5], 1, 0xFF, 0xFF, 0xFF);
         reinterpret_cast<uint8_t*>(state->resource_294)[0xA5] = 0;
     }
-    func_002789A0(0x3EC28F5C, state);
+    func_002789A0(0.38f, state);
     return 0;
 }

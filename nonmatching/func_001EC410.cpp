@@ -18,7 +18,7 @@ extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* result);
 #endif
 extern "C" void func_0025C150(GameLeafActorTaskWave* actor, sceVu0FVECTOR* vector,
                               uint32_t a2, uint32_t a3, uint32_t a4);
-extern "C" void func_002789A0(float value, GameLeafActorTaskWave* actor);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint32_t func_001EC410(GameLeafActorTaskWave* actor)
 {
@@ -78,6 +78,6 @@ extern "C" uint32_t func_001EC410(GameLeafActorTaskWave* actor)
         }
     }
 finish:
-    func_002789A0(0x3EC28F5Cu, actor);
+    func_002789A0(0.38f, actor);
     return 0;
 }

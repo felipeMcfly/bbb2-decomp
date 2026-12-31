@@ -7,7 +7,7 @@ struct GameLeafOwner2FB440 {
     uint32_t count_0C; float* values_10;
 };
 extern "C" void func_0030BA40(uint32_t resource, uint16_t index);
-extern "C" void func_0030B3B0(uint32_t resource, uint32_t mode);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_00124180(float x, float y, float z, sceVu0FVECTOR output);
 extern "C" void func_001460C0(void* object);
 #ifndef _WIN64
@@ -39,7 +39,7 @@ extern "C" void func_002FB440(const GameLeafOwner2FB440* owner,
                       *reinterpret_cast<uint16_t*>(bytes + 0xAA));
     }
     if (object->value_AA != -1)
-        func_0030B3B0(*reinterpret_cast<uint32_t*>(bytes + 0x94), 0);
+        func_0030B3B0(*reinterpret_cast<uint32_t*>(bytes + 0x94), nullptr);
     float angle = object->value_AC;
     func_00124180(angle, angle, angle, output[1]);
     func_001460C0(output);

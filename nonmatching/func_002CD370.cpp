@@ -9,7 +9,7 @@ extern "C" void func_0027DDD0(void*, void*, void*, uint32_t, const void*);
 extern "C" void func_00291940(float, uint32_t, void*, uint32_t, uint32_t);
 extern "C" void func_00123FF0(float, sceVu0FVECTOR*, const void*);
 extern "C" void func_00123F20(sceVu0FVECTOR*, const sceVu0FVECTOR*, const void*);
-extern "C" void* func_0025CEA0(uint32_t);
+extern "C" uint32_t func_0025CEA0(const void*);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F590(uint32_t);
 extern "C" void func_0013F570(uint32_t);
@@ -43,7 +43,8 @@ extern "C" uint32_t func_002CD370(GameLeafObject2CD370* object)
     object->state_D1 = 1;
     func_00123FF0(10.0f, &object->vector_C0, reinterpret_cast<const void*>(state + 0x110u));
     func_00123F20(&object->vector_C0, &object->vector_C0, object);
-    void* resource = func_0025CEA0(state);
+    void* resource = reinterpret_cast<void*>(static_cast<uintptr_t>(
+        func_0025CEA0(reinterpret_cast<const void*>(static_cast<uintptr_t>(state)))));
     if (resource != 0) {
         const sceVu0FVECTOR* source = reinterpret_cast<const sceVu0FVECTOR*>(
             static_cast<const uint8_t*>(resource) + 0xF0);

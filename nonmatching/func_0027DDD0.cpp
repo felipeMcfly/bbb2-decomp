@@ -2,11 +2,11 @@
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_00245590();
-extern "C" void func_00149DF0(void*, const void*, uint32_t, float);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_0030BA40(void*, const void*);
 extern "C" void func_0030BCE0(void*, const void*);
 extern "C" void func_00124180(float, float, float, float*);
-extern "C" void func_00148620();
+extern "C" void func_00148620(uint32_t);
 extern "C" void func_001460C0(void*);
 extern "C" uint8_t global_0027D800[];
 
@@ -21,7 +21,7 @@ extern "C" void func_0027DDD0(GameTaskObject* task, const void* target,
         flags[0x72] = static_cast<uint8_t>((flags[0x72] & 0xF7u) | 8u);
 
     *reinterpret_cast<uint32_t*>(object + 0x6C) = value_6C;
-    func_00149DF0(object, target, 0u, 6.0f);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target)), 0u);
     func_0030BA40(reinterpret_cast<void*>(words[2]), owner);
     func_0030BCE0(reinterpret_cast<void*>(words[2]), global_0027D800);
 
@@ -38,7 +38,7 @@ extern "C" void func_0027DDD0(GameTaskObject* task, const void* target,
 
     if (words[1] != 0)
     {
-        func_00148620();
+        func_00148620(words[1]);
         sceVu0FMATRIX* target_matrix = reinterpret_cast<sceVu0FMATRIX*>(
             reinterpret_cast<uint8_t*>(reinterpret_cast<void*>(words[1])) + 0x10);
         for (int row = 0; row < 4; ++row)

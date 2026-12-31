@@ -16,16 +16,14 @@ extern "C" void func_0027E7E0(uint32_t first, uint32_t second, uint32_t flags,
 #ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z, float* out);
 #endif
-extern "C" uint32_t func_0030C0D0(void* object);
-extern "C" void func_00123408(uint32_t value, float* matrix);
+extern "C" float func_0030C0D0(void* object);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(float* a, float* b, float* c);
 extern "C" void func_00123F20(float* a, float* b, float* c);
-extern "C" uint32_t func_0014A370(float range, float* result, float* vector,
-                                  uint32_t flags, uint32_t mode);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(float* matrix);
 extern "C" void func_00124C38(float* destination, float* source);
-extern "C" void func_0027EC40(uint32_t first, uint32_t second, uint32_t flags,
-                               float* matrix, uint32_t a, uint32_t b);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" uint32_t func_00249E50(uint8_t value);
 extern "C" void func_00296E80(uint32_t a, void* b, uint32_t c, uint32_t d,
                               uint8_t e, uint32_t f);
@@ -33,7 +31,7 @@ extern "C" void func_00257400(GameLeafActorTaskWave* actor);
 extern "C" void func_00257190(GameLeafActorTaskWave* actor, uint32_t value);
 extern "C" void func_0025A250(GameLeafActorTaskWave* actor);
 extern "C" uint32_t func_00277150(GameLeafActorTaskWave* actor);
-extern "C" void func_002789A0(float rate, GameLeafActorTaskWave* actor);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_002809A0(GameLeafActorTaskWave* actor, uint32_t mode)
 {
@@ -95,6 +93,6 @@ extern "C" int32_t func_002809A0(GameLeafActorTaskWave* actor, uint32_t mode)
     if (func_0025EE20(actor)) return static_cast<int32_t>(func_002600F0(actor,1));
     if (func_00277150(actor) && *reinterpret_cast<uint32_t*>(p+0xA48))
         return static_cast<int32_t>(func_002600F0(actor,*reinterpret_cast<uint32_t*>(p+0xA48)&0xFFFF));
-    func_002789A0(0.39285713f,actor);
+    func_002789A0(0.39285713f, actor);
     return 0;
 }

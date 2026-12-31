@@ -5,7 +5,7 @@
 
 extern "C" int32_t func_002597E0();
 extern "C" int32_t func_002600F0(uint32_t, int32_t);
-extern "C" int32_t func_00274D20(uint32_t);
+extern "C" int32_t func_00274D20(uint8_t*);
 extern "C" int32_t func_00279500(uint32_t, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" float func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR);
 #ifndef _WIN64
@@ -14,8 +14,8 @@ extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
 extern "C" float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00123360(sceVu0FVECTOR, int32_t);
 extern "C" void func_00124100(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" void func_0025EE30(uint32_t);
-extern "C" int32_t func_0025EE20(uint32_t);
+extern "C" void func_0025EE30(void*, uint32_t);
+extern "C" int32_t func_0025EE20(void*);
 
 extern "C" int64_t func_00274170(uint32_t address)
 {
@@ -32,7 +32,7 @@ extern "C" int64_t func_00274170(uint32_t address)
     result = func_002597E0();
     if (result != 0) return func_002600F0(address, 0x1A);
     if (bytes[0x48F] & 0x20) return func_002600F0(address, 0x201C);
-    result = func_00274D20(address);
+    result = func_00274D20(reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address)));
     if (result != 0) return result;
     result = func_00279500(address, output, reinterpret_cast<float*>(scratch));
     if (result == 1 || result == 2) return func_002600F0(address, 3);
@@ -54,10 +54,10 @@ extern "C" int64_t func_00274170(uint32_t address)
     if (state == 0) {
         bytes[0x48C] &= 0xFE;
         bytes[0x484] = (bytes[0x484] & 0xEF) | 0x10;
-        func_0025EE30(address);
+        func_0025EE30(reinterpret_cast<void*>(address),1);
         ++bytes[0x27E];
     }
-    func_0025EE20(address);
+    func_0025EE20(reinterpret_cast<void*>(address));
     bytes[0x4BA] = (bytes[0x4BA] & 0xFE) | 1;
     bytes[0x4BF] = (bytes[0x4BF] & 0x7F) | 0x80;
     return 0;

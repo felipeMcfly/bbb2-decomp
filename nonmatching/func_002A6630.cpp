@@ -2,9 +2,7 @@
 #include "game_leaf_wave_slice_continuation.hpp"
 
 extern "C" GameLeafTaskRecord* func_0013F470(void);
-extern "C" int32_t func_002915F0(float amount, uint32_t id,
-                                  const sceVu0FVECTOR* position,
-                                  uint32_t current, uint32_t flags);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" int32_t func_00249810(uint32_t resource);
 extern "C" int32_t func_0027C120(void* object);
 extern "C" int32_t func_0027C1A0(void* object);
@@ -32,9 +30,7 @@ extern "C" bool func_002A6630(GameLeafObject2A6630* object)
         ++object->progress_062;
         *reinterpret_cast<float*>(static_cast<uintptr_t>(object->value_198) + 0x18) =
             global_00330B88[0] * (static_cast<float>(object->progress_062) / 8.0f);
-        object->resource_2F0 = static_cast<uint32_t>(func_002915F0(
-            70.0f, 0x1FBu, &object->vector_40,
-            object->resource_2F0, 0x80u));
+        object->resource_2F0 = static_cast<uint32_t>(func_002915F0(70.0f, 0x1FBu, &object->vector_40, object->resource_2F0, 0x80u));
     }
 
     bool stop = (task->unknown_4C0_4C2[1] & 0x80) != 0;

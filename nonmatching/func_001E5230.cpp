@@ -5,14 +5,14 @@ extern "C" int32_t func_00277AC0(GameLeafStateHandlerFields* state);
 extern "C" int32_t func_002600F0(GameLeafStateHandlerFields* state, int32_t code);
 extern "C" void func_0025EE30(GameLeafStateHandlerFields* state, int32_t code);
 extern "C" int32_t func_0025EE20(GameLeafStateHandlerFields* state);
-extern "C" void func_00123FF0(sceVu0FVECTOR* output, const sceVu0FVECTOR* input, float scale);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(sceVu0FVECTOR* output, const sceVu0FVECTOR* first, const sceVu0FVECTOR* second);
 extern "C" float func_00122B70(const sceVu0FVECTOR* vector);
 extern "C" void* func_00149BF0(void* object, int32_t index, int32_t mode);
 extern "C" void func_00124C38(const sceVu0FVECTOR* source, sceVu0FVECTOR* destination);
 extern "C" void* func_0016F170(int32_t size, int32_t mode);
-extern "C" void func_0027EC40(void* first, void* second, int32_t count, const uint32_t* values, int32_t mode, int32_t flags);
-extern "C" void func_002789A0(GameLeafStateHandlerFields* state, float value);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_001E5230(GameLeafStateHandlerFields* state)
 {
@@ -43,14 +43,14 @@ extern "C" int32_t func_001E5230(GameLeafStateHandlerFields* state)
 
     if (*reinterpret_cast<int8_t*>(owner + 0xA6) == 1)
     {
-        func_00123FF0(vector_130, vector_110, 8.0f);
+        func_00123FF0(8.0f, vector_130, vector_110);
         *reinterpret_cast<int8_t*>(owner + 0xA6) = 2;
     }
 
     if (*reinterpret_cast<int8_t*>(owner + 0xA6) == 2)
     {
         func_00123F20(vector_f0, vector_f0, vector_130);
-        func_00123FF0(vector_130, vector_130, 0.9f);
+        func_00123FF0(0.9f, vector_130, vector_130);
         if (func_00122B70(vector_130) > 1.0f)
         {
             if (state->value_A48 < 1)
@@ -67,7 +67,7 @@ extern "C" int32_t func_001E5230(GameLeafStateHandlerFields* state)
                               reinterpret_cast<sceVu0FVECTOR*>(resource + 0x30));
                 void* const first = func_0016F170(0xA00, 0);
                 void* const second = func_0016F170(0xA00, 1);
-                func_0027EC40(first, second, 0xE,
+                func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0xE,
                               reinterpret_cast<const uint32_t*>(stack_values), 0, 0);
                 state->value_A48 = 0;
             }
@@ -79,6 +79,6 @@ extern "C" int32_t func_001E5230(GameLeafStateHandlerFields* state)
     }
 
 finish:
-    func_002789A0(state, 0.3799999952316284f);
+    func_002789A0(0.3799999952316284f, state);
     return 0;
 }

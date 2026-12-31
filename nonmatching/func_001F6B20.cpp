@@ -7,9 +7,9 @@ int32_t func_0027DC60(void*, const void*);
 void* func_00149BF0(void*, int32_t, int32_t);
 void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00124C38(const sceVu0FVECTOR, const sceVu0FVECTOR);
-int32_t func_0014A370(float, void*, const sceVu0FVECTOR, uint32_t, int32_t);
+int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 void func_00123FF0(float, sceVu0FVECTOR, const sceVu0FVECTOR);
-int32_t func_00149F30(void*, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t, int32_t);
+int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 void* func_0016F170(int32_t, int32_t);
 void func_0027EC70(void*, void*, int32_t, const void*, int32_t, int32_t);
 void func_0027DDD0(void*, void*, void*, int32_t, void*);
@@ -41,7 +41,7 @@ extern "C" int32_t func_001F6B20(GameTaskObject* object)
                 if (func_0014A370(8.0f, scratch, resource[3], 0x880, 1) == 0) {
                     sceVu0FVECTOR projected;
                     func_00123FF0(-8.0f, projected, reinterpret_cast<sceVu0FVECTOR*>(bytes + 8)[0]);
-                    if (func_00149F30(scratch, resource[3], projected, 0x880, 0, 1) != 0) {
+                    if (func_00149F30(scratch, resource[3], projected, 0x880, nullptr, 1) != 0) {
                         func_0027EC70(func_0016F170(0x2B00, 0xC), func_0016F170(0x2B00, 1), 0, snapshot, 0, 0);
                         words[0x9A] = 0;
                     }

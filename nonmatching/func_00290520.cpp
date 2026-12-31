@@ -3,7 +3,7 @@
 
 extern "C" void func_00124200(void* destination, const void* source);
 extern "C" float func_0030C0D0(const void* vector);
-extern "C" void func_00123408(float value, void* destination);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00123E10(void* matrix, const void* vector);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
 extern "C" void func_00123EF0(void* destination, const void* left, const void* right);

@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" float func_0030C0D0(const sceVu0FVECTOR*);
-extern "C" void func_00123408(float, sceVu0FVECTOR*);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void* func_0016F170(int32_t, int32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, uint32_t, void*);

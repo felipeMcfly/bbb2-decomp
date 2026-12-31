@@ -22,7 +22,7 @@ extern "C" void func_00149DF0(float scale, GameLeafObject26CD30* object,
 extern "C" void func_00148620(uint32_t resource);
 extern "C" int32_t func_00149D00(uint32_t object, int32_t start, int32_t count);
 extern "C" const sceVu0FMATRIX* func_00145960(uint32_t model);
-extern "C" void func_001460C0(uint32_t resource);
+extern "C" void func_001460C0(void*);
 extern "C" void func_001484A0(uint32_t resource, int32_t id, int32_t value);
 extern "C" void func_00148480(uint32_t resource, int32_t id, int32_t value);
 extern "C" uint32_t func_002D12A0(void* destination, void* source,
@@ -69,7 +69,7 @@ extern "C" uint32_t func_0026CD30(GameLeafObject26CD30* object, void* source,
                 (*destination_matrix)[row][column] = (*frame_matrix)[row][column];
             }
         }
-        func_001460C0(object->resource_04);
+        func_001460C0(reinterpret_cast<void*>(object->resource_04));
         if (kind == 0x0C00 && object->resource_04 != 0) {
             func_001484A0(object->resource_04, 9, 0);
             func_00148480(object->resource_04, 9, 0);

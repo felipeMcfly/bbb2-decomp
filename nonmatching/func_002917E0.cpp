@@ -1,12 +1,12 @@
 #include "game_task_layouts.hpp"
 
 extern "C" volatile uint32_t global_003409A4;
-extern "C" int32_t func_00131C70(float, int32_t*, uint32_t*, sceVu0FVECTOR*);
-extern "C" uint32_t func_001337B0(uint32_t*, int32_t);
+extern "C" void func_00131C70(float, int32_t*, uint32_t*, const void*);
+extern "C" int32_t func_001337B0(int32_t, int32_t);
 extern "C" void func_00131C60();
 extern "C" void func_00131C50(void*);
-extern "C" void* func_00132300(uint32_t*, int32_t, uint32_t);
-extern "C" void func_001343E0(void*);
+extern "C" int32_t func_00132300(int32_t, int32_t, uint32_t);
+extern "C" int32_t func_001343E0(uint32_t resource);
 
 extern "C" void* func_002917E0(float scale, GameTaskResourceCache291720* task, uint32_t* output,
                                  int32_t mode, uint32_t size)
@@ -30,16 +30,17 @@ extern "C" void* func_002917E0(float scale, GameTaskResourceCache291720* task, u
     if (amount > 0x80) {
         amount = 0x80;
     }
-    if (func_001337B0(output, amount) >= 0x19) {
+    if (func_001337B0(static_cast<int32_t>(reinterpret_cast<uintptr_t>(output)), amount) >= 0x19) {
         void* old_resource = task->resource_370;
         if (old_resource != 0) {
             if (size == 0 || size < task->size_374) {
                 return old_resource;
             }
-            func_001343E0(old_resource);
+            func_001343E0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(old_resource)));
         }
         task->size_374 = size;
-        task->resource_370 = func_00132300(output, amount, auxiliary);
+        task->resource_370 = reinterpret_cast<void*>(static_cast<uintptr_t>(static_cast<uint32_t>(
+            func_00132300(static_cast<int32_t>(reinterpret_cast<uintptr_t>(output)), amount, auxiliary))));
     }
     return task->resource_370;
 }

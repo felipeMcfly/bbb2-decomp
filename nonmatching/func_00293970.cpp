@@ -2,8 +2,8 @@
 #include "ee_leaf_types.hpp"
 
 extern "C" {
-uint32_t func_0030C0D0(void*);
-void func_00123408(uint32_t, void*);
+float func_0030C0D0(void*);
+void func_00123408(float, void*);
 void func_00124C38(void*, void*);
 void* func_0016F170(int32_t, int32_t);
 void func_0027DDD0(void*, void*, void*, int32_t, void*);
@@ -26,7 +26,7 @@ extern "C" uint32_t func_00293970(void* object)
 {
     unsigned char scratch[0x40];
     unsigned char* bytes = static_cast<unsigned char*>(object);
-    const uint32_t descriptor = func_0030C0D0(bytes + 0x20);
+    const float descriptor = func_0030C0D0(bytes + 0x20);
     func_00123408(descriptor, scratch);
     func_00124C38(scratch, object);
 

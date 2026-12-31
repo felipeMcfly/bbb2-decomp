@@ -7,7 +7,7 @@ extern "C" void func_002F95A0(uint8_t* object, uint32_t resource,
                                uint32_t mode,
                                GameLeafDescriptor2FB030* descriptor);
 extern "C" void func_002F9E00(float value, uint8_t* object);
-extern "C" void func_0013F5A0(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_002FB1F0(void);
 
 extern "C" uint32_t func_002FB030(GameLeafOwner2FB030* owner)
@@ -29,6 +29,6 @@ extern "C" uint32_t func_002FB030(GameLeafOwner2FB030* owner)
                                       object->resource_C0);
     func_002F95A0(object->subobject_40, resource, 0, &descriptor);
     func_002F9E00(5.5f, object->subobject_40);
-    func_0013F5A0(reinterpret_cast<const void*>(&func_002FB1F0));
+    func_0013F5A0(0x002FB1F0u);
     return 1;
 }

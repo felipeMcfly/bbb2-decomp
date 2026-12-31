@@ -3,10 +3,10 @@
 extern "C" void* func_0027C1A0(const void*);
 extern "C" void* func_0027C160(const void*);
 extern "C" uint32_t func_0027DC60(void*, const void*);
-extern "C" void func_0027DAE0(void*);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void func_0027EC70(void*, void*, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void* func_002CB350(uint32_t);
-extern "C" void* func_0025CEA0(void*);
+extern "C" uint32_t func_0025CEA0(const void*);
 extern "C" void* func_00149BF0(void*, uint32_t, uint32_t);
 extern "C" void func_00123EF0(void*, const void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
@@ -39,7 +39,7 @@ extern "C" uint32_t func_001F1180(void* self)
             *reinterpret_cast<int32_t*>(b + 0x70) = ticks;
             if (ticks == 0) {
                 found = func_002CB350(*reinterpret_cast<uint32_t*>(b + 0x6C));
-                void* item = found != 0 ? func_0025CEA0(found) : 0;
+                void* item = found != 0 ? reinterpret_cast<void*>(static_cast<uintptr_t>(func_0025CEA0(found))) : nullptr;
                 if (item == 0) {
                     func_00124200(b + 0x40, b + 0x20);
                     func_00123FF0(-2.0f, b + 0x40, b + 0x40);
@@ -65,7 +65,7 @@ extern "C" uint32_t func_001F1180(void* self)
     }
 
     if (status == 1) {
-        func_0027DAE0(b + 0x90);
+        func_0027DAE0(b + 0x90, 1);
         ++*reinterpret_cast<uint32_t*>(b + 0x290);
     } else if (status != 2) {
             return 0;

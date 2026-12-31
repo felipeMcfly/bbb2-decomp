@@ -31,9 +31,18 @@ if ($ElfPath) {
     $ElfPath = (Resolve-Path -LiteralPath $ElfPath).ProviderPath
 }
 
+$abiElf = ''
+if ($ElfPath) {
+    $target = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'config\target.json') | ConvertFrom-Json
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $ElfPath).Hash -ieq $target.sha256) {
+        $abiElf = $ElfPath
+    }
+}
+
 $configureArgs = @(
     '-S', $repoRoot, '-B', $buildDir, '-G', 'Ninja',
-    "-DCMAKE_CXX_COMPILER=$clang", "-DCMAKE_MAKE_PROGRAM=$ninja", '-DCMAKE_BUILD_TYPE=Release'
+    "-DCMAKE_CXX_COMPILER=$clang", "-DCMAKE_MAKE_PROGRAM=$ninja", '-DCMAKE_BUILD_TYPE=Release',
+    "-DBLEACH_PC_ABI_ELF=$abiElf"
 )
 & $cmake @configureArgs
 if ($LASTEXITCODE -ne 0) {

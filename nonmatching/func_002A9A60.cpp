@@ -8,9 +8,9 @@ extern "C" void func_0027C8B0(void* object, uint32_t value, const void* table, i
 extern "C" void func_0027C720(void* object, uint32_t first, uint32_t second);
 extern "C" void func_0027C6F0(void* object, uint32_t value);
 extern "C" void func_0027C7F0(void* object, void* value, const void* table, int32_t enabled, int32_t mode);
-extern "C" void func_0013F5A0(void (*callback)());
-extern "C" void func_0013F5B0(void (*callback)(), uint32_t size);
-extern "C" void func_0013F570(void (*callback)());
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t size);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_002A99D0();
 extern "C" void func_002A9860();
 extern "C" void func_002A9830();
@@ -48,8 +48,8 @@ extern "C" uint32_t func_002A9A60(GameLeafObject2A9A60* object)
     func_0027C720(second_render, resources[0], resources[1]);
     func_0027C6F0(second_render, resources[3]);
     object->value_360 = 0x14;
-    func_0013F5A0(&func_002A99D0);
-    func_0013F5B0(&func_002A9860, 0x450);
-    func_0013F570(&func_002A9830);
+    func_0013F5A0(0x002A99D0u);
+    func_0013F5B0(0x002A9860u, 0x450);
+    func_0013F570(0x002A9830u);
     return 1;
 }

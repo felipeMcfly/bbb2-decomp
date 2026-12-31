@@ -72,7 +72,7 @@ extern "C" int32_t func_002017E0(Func002017E0Object* self)
     self->position_0A0[0] += angle[0] * 10.0f;
     self->position_0A0[1] -= 10.0f;
     self->position_0A0[2] += angle[2] * 10.0f;
-    sceVu0FVECTOR rotation;
+    sceVu0FMATRIX rotation;
     func_00123818(-0.7853982f, rotation, angle);
     func_00124090(self->current_070, self->current_070, rotation);
     void* resource = func_00149BF0(self, 0, 0x15);

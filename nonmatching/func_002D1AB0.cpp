@@ -5,7 +5,7 @@
 extern "C" void* func_0013F470();
 extern "C" void func_002D1D60(void* resource);
 extern "C" float func_0030C0D0(float* source);
-extern "C" void func_00123408(float value, sceVu0FVECTOR output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR source,
                                GameLeafObject2D1AB0* object);
 extern "C" void* func_0016F170(uint16_t model, uint32_t kind);
@@ -13,7 +13,7 @@ extern "C" void func_0027DDD0(void* destination, void* first,
                                void* second, uint32_t flags,
                                sceVu0FVECTOR transform);
 extern "C" void* func_001C0E40();
-extern "C" void func_00148400(uint32_t resource, void* context);
+extern "C" void func_00148400(uint32_t, uint32_t);
 extern "C" void func_00291940(float value, uint32_t kind,
                                GameLeafObject2D1AB0* object,
                                uint32_t flags, uint32_t count);
@@ -44,7 +44,7 @@ extern "C" uint8_t global_00333370[];
 
 extern "C" int32_t func_002D1AB0(GameLeafObject2D1AB0* object)
 {
-    sceVu0FVECTOR transform;
+    alignas(16) float transform[16]{};
     void* resource = func_0013F470();
     func_002D1D60(resource);
 
@@ -55,7 +55,7 @@ extern "C" int32_t func_002D1AB0(GameLeafObject2D1AB0* object)
     void* second = func_0016F170(object->model_42, 1);
     func_0027DDD0(&object->subobject_50[0], first, second, 0, transform);
 
-    func_00148400(object->value_34, func_001C0E40());
+    func_00148400(object->value_34, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_001C0E40())));
 
     first = func_0016F170(object->model_42, 0xC);
     second = func_0016F170(object->model_42, 1);

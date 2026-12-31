@@ -1,12 +1,12 @@
+#include "pc_runtime_memory.hpp"
 // Provisional reconstruction from work/current_wave_slice.tsv INS.
 // Exported inclusive extent: 0x002AD630-0x002AD69F; boundary is provisional.
 #include "game_leaf_layouts_2a.hpp"
 #include "pc_native_primitives.hpp"
 
 extern "C" void func_002AD430(void);
-extern "C" void* func_0013F9F0(uint32_t entry, int32_t priority,
-                               int32_t stack_size, int32_t argument_size,
-                               int32_t argument_count, int32_t flags);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 #ifndef _WIN64
 extern "C" void func_00124C48(float x, float y, float z,
                               sceVu0FVECTOR* vector);
@@ -14,8 +14,8 @@ extern "C" void func_00124C48(float x, float y, float z,
 
 extern "C" void func_002AD630(GameLeafObject2AD3E0* object, uint32_t value)
 {
-    void* const allocation = func_0013F9F0(
-        reinterpret_cast<uintptr_t>(&func_002AD430), 4, 0x460, 0x304, 2, 6);
+    void* const allocation = bleach::pc::ee_data_pointer<uint8_t>(func_0013F9F0(
+        0x002AD430u, 4, 0x460, 0x304, 2, 6));
     if (allocation != 0) {
         *reinterpret_cast<uint32_t*>(allocation) =
             static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object));

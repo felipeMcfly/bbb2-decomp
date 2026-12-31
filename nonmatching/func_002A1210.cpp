@@ -3,7 +3,7 @@
 extern "C" void* func_0027D580(void);
 extern "C" uint32_t func_0027D500(uint32_t);
 extern "C" void* func_0027D5B0(void);
-extern "C" void func_00149DF0(GameLeafObject2A1210*, void*, float, int32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_0030BA40(uint32_t, uint16_t);
 extern "C" void func_0030BCE0(uint32_t, const void*);
 extern "C" void func_00313650(void*, void*, int32_t);
@@ -19,7 +19,7 @@ extern "C" const uint8_t global_002A1140[];
 extern "C" int32_t func_002A1210(GameLeafObject2A1210* object)
 {
     void* const setup = func_0027D580();
-    func_00149DF0(object, setup, 6.0f, 0);
+    func_00149DF0(6.0f, object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(setup)), 0);
     func_0030BA40(object->value_08,
                   static_cast<uint16_t>(func_0027D500(0x1Du)));
     func_0030BCE0(object->value_08, global_002A1080);

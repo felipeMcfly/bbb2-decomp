@@ -4,7 +4,7 @@ typedef uint8_t byte; typedef uint16_t ushort; typedef uint32_t uint; typedef un
 extern "C" uint64_t func_00149BF0(...);
 extern "C" uint64_t func_0016F170(...);
 extern "C" uint64_t func_0026D880(...);
-extern "C" uint64_t func_0027EC10(...);
+extern "C" void func_0027EC10(uint32_t, uint32_t, int32_t, int32_t, uint32_t, int32_t);
 
 extern "C" void func_0020C180(int param_1)
 

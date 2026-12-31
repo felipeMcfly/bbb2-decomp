@@ -8,7 +8,7 @@ extern "C" void func_00156FA0(uint32_t, uint32_t);
 extern "C" void func_00156E90(uint32_t, uint32_t, uint32_t);
 extern "C" void* func_00151820(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_001542C0(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" void func_00154130(void*, uint32_t);
+extern "C" void func_00154130(uint32_t, const void*);
 extern "C" void func_00153840(void*, uint32_t);
 extern "C" void func_00153830(float, void*);
 extern "C" void func_00153820(float, void*);
@@ -38,7 +38,7 @@ extern "C" uint32_t func_00231BB0(GameLeafObject231BB0* object)
     func_00156E90(object->resource_00, 0, 0);
     void* handle = func_00151820(object->resource_00, 0, 0, 1, 0, 0);
     func_001542C0(handle, resource, 0x4E, 0, 0xC7E, 0xF);
-    func_00154130(handle, object->value_08);
+    func_00154130(bleach::pc::ee_address(handle), bleach::pc::ee_data_pointer<float>(object->value_08));
     func_00153840(handle, 1);
     func_00153830(128.0f, handle);
     func_00153820(128.0f, handle);

@@ -13,7 +13,7 @@ struct GameLeafObject26CC60
 
 extern "C" int32_t func_00149D00(uint32_t, uint32_t, uint32_t);
 extern "C" sceVu0FVECTOR* func_00145960(uint32_t);
-extern "C" void func_001460C0(uint32_t);
+extern "C" void func_001460C0(void*);
 extern "C" void func_002D0DD0(uint8_t*);
 
 extern "C" void func_0026CC60(GameLeafObject26CC60* object)
@@ -28,7 +28,7 @@ extern "C" void func_0026CC60(GameLeafObject26CC60* object)
             for (uint32_t component = 0; component != 4u; ++component)
                 destination[i][component] = source[index * 4 + i][component];
         }
-        func_001460C0(object->value_04);
+        func_001460C0(reinterpret_cast<void*>(object->value_04));
     }
     if ((object->flags_3D & 2u) != 0u)
         func_002D0DD0(reinterpret_cast<uint8_t*>(object) + 0x18);

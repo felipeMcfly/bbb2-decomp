@@ -1,8 +1,8 @@
 #include "game_leaf_record_2fb.hpp"
 #include "pc_native_primitives.hpp"
 
-extern "C" void func_00148390(void);
-extern "C" void func_001483B0(...);
+extern "C" void func_00148390(uint32_t);
+extern "C" void func_001483B0(uint32_t, uint32_t);
 extern "C" void func_00303690(uint32_t resource, uint32_t context);
 extern "C" void func_00144DA0(uint32_t context);
 extern "C" void func_001241C8(const void* matrix);
@@ -14,14 +14,14 @@ extern "C" void func_00123788(float x, float y, float z, void* matrix);
 extern "C" void func_002EED00(uint32_t first, uint32_t second, uint32_t third,
                                 void* matrix, uint32_t arg4);
 extern "C" void func_00124048(void* destination, const void* left, const void* right);
-extern "C" void func_0030B3B0(uint32_t object, GameLeafObject2F2540* context);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_00145E50(uint32_t object, sceVu0FVECTOR out);
 extern "C" void func_002D7940(float x, float y, float z, const void* vector);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
 extern "C" uint32_t func_002DBBF0(void);
 extern "C" uint8_t func_002DBA10(uint32_t object, int8_t selector);
 extern "C" void func_00259050(void* destination, uint8_t value);
-extern "C" void func_001460C0(uint32_t object);
+extern "C" void func_001460C0(void*);
 
 extern "C" void func_002F2540(void* arg0, void* arg1, GameLeafObject2F2540* object)
 {
@@ -34,15 +34,15 @@ extern "C" void func_002F2540(void* arg0, void* arg1, GameLeafObject2F2540* obje
         {
             if ((object->flags_18E & 1u) == 0)
             {
-                func_00148390();
+                func_00148390(*reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(object) + 4));
                 func_00303690(object->resource_12C, 0);
                 func_00303690(object->resource_130, 0);
                 if (object->owner_18 != 0)
-                    func_00148390();
+                    func_00148390(object->owner_18);
             }
             else
             {
-                func_001483B0();
+                func_001483B0(*reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(object) + 4), context);
                 if (object->owner_18 != 0)
                     func_001483B0(object->owner_18, context);
                 func_00303690(object->resource_12C, context);
@@ -100,7 +100,7 @@ extern "C" void func_002F2540(void* arg0, void* arg1, GameLeafObject2F2540* obje
         if ((object->flags_18E & 0x80u) != 0)
         {
             object->updated_188 = 1;
-            func_001460C0(*reinterpret_cast<uint32_t*>(object->object_04));
+            func_001460C0(reinterpret_cast<void*>(*reinterpret_cast<uint32_t*>(object->object_04)));
         }
     }
 }

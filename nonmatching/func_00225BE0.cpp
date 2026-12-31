@@ -3,8 +3,8 @@
 extern "C" int32_t func_001B31B0(void);
 extern "C" int32_t func_00303A70(void);
 extern "C" int32_t func_00151750(int32_t value);
-extern "C" void* func_001B30F0(int32_t index);
-extern "C" void* func_00137D70(void* object);
+extern "C" uint32_t func_001B30F0(int32_t index);
+extern "C" void* func_00137D70(uint32_t);
 extern "C" void func_00156050(void* object);
 extern "C" void func_00156FA0(uint32_t owner, int32_t value);
 extern "C" void func_00156E90(uint32_t owner, int32_t first, int32_t second);
@@ -13,13 +13,12 @@ extern "C" void* func_00151820(uint32_t owner, int32_t first, int32_t index,
                                  int32_t fourth, int32_t fifth, int32_t sixth);
 extern "C" void func_001542C0(void* object, void* resource, int32_t index,
                                int32_t fourth, int32_t fifth, int32_t sixth);
-extern "C" void* func_001B2F80(void);
-extern "C" uint32_t func_002D8370(void* object, int32_t first, int32_t second,
-                                   int32_t third, int32_t fourth);
+extern "C" uint32_t func_001B2F80(void);
+extern "C" uint32_t func_002D8370(uint32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" void func_002DA1C0(uint32_t object, int32_t value);
 extern "C" void func_002D9FE0(uint32_t object, int32_t first, int32_t second,
                                int32_t third);
-extern "C" void* func_001B30A0(int32_t index);
+extern "C" uint32_t func_001B30A0(uint32_t);
 extern "C" void func_001EE660(GameLeafObject1EE660* output, void* resource,
                                const float* first, const float* second,
                                int32_t count, const float* third, void* fourth,
@@ -28,16 +27,14 @@ extern "C" void func_001EE640(GameLeafObject1EE660* object, int32_t value);
 extern "C" void func_001EE650(GameLeafObject1EE660* object, int32_t value);
 extern "C" void func_001EE630(GameLeafObject1EE660* object, int32_t x, int32_t y);
 extern "C" void func_001EE7C0(GameLeafObject1EE660* object);
-extern "C" void func_001B0860(float x, float y, void* output, int32_t count,
-                                uint32_t value, int32_t key, void* resource,
-                                int32_t mode);
+extern "C" void func_001B0860(float, float, void*, int32_t, uint32_t, int32_t, uint32_t, int32_t);
 extern "C" void* func_00139850(void* object, int32_t value);
 extern "C" void func_003078F0(int32_t* x, int32_t* y, void* object, int32_t mode);
 extern "C" void func_001B03E0(float x, float y, void* object);
 extern "C" void func_002D82A0(uint32_t object, int32_t value);
 extern "C" void func_00151730(void);
-extern "C" void* func_001B3E50(int32_t index);
-extern "C" void func_001B0B80(void* object, int32_t value);
+extern "C" uint32_t func_001B3E50(int32_t);
+extern "C" void func_001B0B80(uint32_t, int32_t);
 extern "C" void func_0013F5A0(const void* resource);
 extern "C" void func_0013F590(const void* resource);
 extern "C" void func_0013F570(const void* resource);
@@ -135,7 +132,8 @@ extern "C" int32_t func_00225BE0(void* object)
     func_001EE630(text, -0x60, -0x10);
     func_001EE7C0(text);
 
-    func_001B0860(1.0f, 20.0f, p + 0x58, 7, func_001A13C0(), 0xC88, resource, 0x17);
+    func_001B0860(1.0f, 20.0f, p + 0x58, 7, func_001A13C0(), 0xC88,
+                  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(resource)), 0x17);
     void* const coordinate = func_00139850(resource, 0);
     int32_t x;
     int32_t y;

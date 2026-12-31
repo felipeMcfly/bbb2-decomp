@@ -13,9 +13,9 @@ struct GameLeafObject2978C0
     int16_t index_44;
 };
 
-extern "C" void* func_00149DF0(float scale, void* destination, uint32_t resource, int32_t flags);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" float func_0030C0D0(void* object);
-extern "C" void func_00123408(sceVu0FVECTOR* output, float value);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00123238(void* object, int16_t index);
 extern "C" void func_00124090(void* destination, const void* source, const sceVu0FVECTOR* value);
 extern "C" void func_00124C38(void* object, const sceVu0FVECTOR* value);
@@ -29,13 +29,13 @@ extern "C" uint8_t global_00297780[];
 
 extern "C" int32_t func_002978C0(GameLeafObject2978C0* object)
 {
-    sceVu0FVECTOR temporary;
+    sceVu0FVECTOR temporary[4]{};
     object->value_40 = func_0030C0D0(&object->transform_30);
     func_00149DF0(6.0f, &object->subobject_04, object->resource_00, 0);
-    func_00123408(&temporary, object->value_40);
+    func_00123408(object->value_40, temporary);
     func_00123238(reinterpret_cast<void*>(object->model_08 + 0x10), object->index_44);
     func_00124090(reinterpret_cast<void*>(object->model_08 + 0x10),
-                  reinterpret_cast<void*>(object->model_08 + 0x10), &temporary);
+                  reinterpret_cast<void*>(object->model_08 + 0x10), temporary);
     func_00124C38(reinterpret_cast<void*>(object->model_08 + 0x10), &object->rotation_20);
     object->transform_30[1] = 3.0f;
     func_00123FF0(-0.5f, &object->transform_30, &object->transform_30);

@@ -3,7 +3,7 @@
 extern "C" void* func_0013F470(void);
 extern "C" void func_00123F20(void* first, void* second, void* owner);
 extern "C" float func_0030C0D0(const sceVu0FVECTOR* vector);
-extern "C" void func_00123408(float angle, sceVu0FMATRIX* matrix);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FMATRIX* destination,
                                 const sceVu0FVECTOR* source);
 extern "C" void* func_0016F170(uint32_t size, uint32_t alignment);

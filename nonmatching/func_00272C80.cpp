@@ -18,7 +18,7 @@ uint32_t func_002771D0(GameLeafActorTaskWave*, uint32_t);
 uint32_t func_00276BD0(GameLeafActorTaskWave*);
 void func_0025B6C0(GameLeafActorTaskWave*, sceVu0FVECTOR);
 uint32_t func_00160E40(uint16_t);
-void func_00123FF0(sceVu0FVECTOR, const sceVu0FVECTOR, float);
+void func_00123FF0(float, void*, const void*);
 void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 #ifndef _WIN64
 void func_00124C48(sceVu0FVECTOR, float, float, float);
@@ -27,7 +27,7 @@ float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_00123360(sceVu0FVECTOR, int32_t);
 void func_00124100(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
-uint32_t func_0014A370(float, sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, uint32_t);
+int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern const float global_0034031C;
 extern const float global_00340320;
 extern const float global_00340324;
@@ -38,7 +38,7 @@ extern "C" uint32_t func_00272C80(GameLeafActorTaskWave* task)
 {
     sceVu0FVECTOR position;
     sceVu0FVECTOR direction;
-    sceVu0FVECTOR temporary;
+    alignas(16) float temporary[8]{};
     sceVu0FVECTOR temporary2;
     sceVu0FVECTOR temporary3;
     uint8_t state = static_cast<uint8_t>(task->state_27E);
@@ -51,7 +51,7 @@ extern "C" uint32_t func_00272C80(GameLeafActorTaskWave* task)
             uint32_t collision = func_00279210(task, position, direction);
             if (collision == 2 || collision == 1) {
                 task->movement_limit_350 = func_002599A0(task, 0x303);
-                func_00123FF0(position, position, task->movement_limit_350);
+                func_00123FF0(task->movement_limit_350, position, position);
                 func_00124C48(task->velocity_130, position[0],
                               func_002599A0(task, 0x302), position[2]);
             } else if (collision == 0) {
@@ -105,7 +105,8 @@ extern "C" uint32_t func_00272C80(GameLeafActorTaskWave* task)
         task->flags_4BE = static_cast<uint8_t>((task->flags_4BE & 0xFB) | ((mode & 1) << 2));
     }
     ++task->counter_A4C;
-    if ((task->flags_48C & 0x04) != 0) {
+    constexpr uint8_t contact_mask = 0x02;
+    if ((task->flags_48C & contact_mask) != 0) {
         if ((task->flags_48C & 0x08) == 0 && task->resource_294 != 0 &&
             *reinterpret_cast<int8_t*>(static_cast<uintptr_t>(task->resource_294) + 0xA6) != 0 &&
             func_002778D0(task) != 0) {
@@ -130,27 +131,26 @@ extern "C" uint32_t func_00272C80(GameLeafActorTaskWave* task)
     }
 
     vertical_delta = func_002599A0(task, 0x306);
-    if (task->state_27F != 1) {
-        if (task->state_27F != 0 || task->velocity_130[1] < 0.0f) {
-            // Continue through the common movement update.
-        } else {
+    // While rising, the EE branches straight to the movement update at 0x00273194.
+    const bool begin_descent = task->state_27F == 0 && !(task->velocity_130[1] < 0.0f);
+    if (task->state_27F == 1 || begin_descent) {
+        if (begin_descent) {
             func_0025EE30(task, 10);
             ++task->state_27F;
         }
+        if ((task->flags_48C & contact_mask) == 0) {
+            if ((task->flags_496 & 1) != 0)
+                func_0025B6C0(task, task->velocity_130);
+            task->flags_48C = static_cast<uint8_t>(task->flags_48C & 0xFE);
+            return func_002600F0(task, 8);
+        }
+        if (task->value_00C == 0xC00 && task->active_498 != 0)
+            vertical_delta = func_002599A0(task, 0x30A);
     }
-    if ((task->flags_48C & 0x04) == 0) {
-        if ((task->flags_496 & 1) != 0)
-            func_0025B6C0(task, task->velocity_130);
-        task->flags_48C = static_cast<uint8_t>(task->flags_48C & 0xFE);
-        return func_002600F0(task, 8);
-    }
-    if ((task->flags_48C & 0x04) != 0 &&
-        task->value_00C == 0xC00 && task->active_498 != 0)
-        vertical_delta = func_002599A0(task, 0x30A);
 
     func_0025EE20(task);
     func_00279210(task, position, direction);
-    func_00123FF0(position, position, func_002599A0(task, 0x304));
+    func_00123FF0(func_002599A0(task, 0x304), position, position);
     func_00123F20(task->velocity_130, task->velocity_130, position);
     {
         float x = task->velocity_130[0];

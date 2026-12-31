@@ -27,7 +27,7 @@ struct GameLeafObject208050
 extern "C" uint32_t func_0016F0C0(void);
 extern "C" uint32_t func_0016F1A0(void);
 extern "C" void* func_00137D70(uint32_t);
-extern "C" void func_00149DF0(float, void*, void*, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_001460C0(void*);
 extern "C" void func_0027C990(void*, void*, void*, int32_t);
 extern "C" void func_0027C980(void*, const void*, uint32_t);
@@ -38,10 +38,10 @@ extern "C" GameLeafTable30C270* func_0030C270(uint32_t, uint32_t);
 extern "C" void func_0027C4D0(void*, uint32_t, uint8_t, const void*, uint32_t);
 extern "C" void func_0027C0E0(void*);
 extern "C" void func_0014B3B0(void*, void*, uint32_t);
-extern "C" void func_0013F5A0(void (*)(void));
-extern "C" void func_0013F5B0(void (*)(int32_t), uint32_t);
-extern "C" void func_0013F590(void (*)(uint32_t));
-extern "C" void func_0013F570(void (*)(int32_t));
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_00207CE0(int32_t);
 extern "C" void func_00207E70(void);
 extern "C" void func_00207E10(int32_t);
@@ -54,7 +54,7 @@ extern "C" const uint8_t global_0032D0F0[];
 extern "C" int32_t func_00208050(GameLeafObject208050* object)
 {
     void* const model = func_00137D70(func_0016F0C0());
-    func_00149DF0(6.0f, &object->unknown_70_73[0], model, 0);
+    func_00149DF0(6.0f, &object->unknown_70_73[0], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(model)), 0);
 
     uint32_t* destination = reinterpret_cast<uint32_t*>(object->resource_74) + 4;
     const uint32_t* source = object->values_00_4F;
@@ -93,9 +93,9 @@ extern "C" int32_t func_00208050(GameLeafObject208050* object)
         object->value_224 = 0x2D;
     }
 
-    func_0013F5A0(func_00207E70);
-    func_0013F5B0(func_00207E10, 0x450u);
-    func_0013F590(func_00207D10);
-    func_0013F570(func_00207CE0);
+    func_0013F5A0(0x00207E70u);
+    func_0013F5B0(0x00207E10u, 0x450u);
+    func_0013F590(0x00207D10u);
+    func_0013F570(0x00207CE0u);
     return 1;
 }

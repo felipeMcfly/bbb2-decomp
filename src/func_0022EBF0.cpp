@@ -1,6 +1,6 @@
 #include "ee_vu0_types.hpp"
 
-extern "C" sceVu0FVECTOR* func_00153140(const void* source);
+extern "C" uint32_t func_00153140(const void* source);
 extern "C" void func_00123EF0(sceVu0FVECTOR* destination,
                                const sceVu0FVECTOR* left,
                                const sceVu0FVECTOR* right);
@@ -13,8 +13,8 @@ extern "C" int32_t func_0022EBF0(void* object,
                                  const sceVu0FVECTOR* direction)
 {
     sceVu0FVECTOR temporary;
-    func_00123EF0(&temporary, func_00153140(
-                      static_cast<uint8_t*>(object) + 0x50), direction);
+    const auto address = func_00153140(static_cast<uint8_t*>(object) + 0x50);
+    func_00123EF0(&temporary, reinterpret_cast<const sceVu0FVECTOR*>(static_cast<uintptr_t>(address)), direction);
     func_00124200(&temporary, &temporary);
     temporary[1] = -0.8f;
     func_00124200(&temporary, &temporary);

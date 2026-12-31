@@ -5,12 +5,12 @@
 extern "C" GameTaskObject* func_0013F470();
 extern "C" void func_0013F530();
 extern "C" uint32_t func_002C1130(GameTaskObject*);
-extern "C" void* func_0025CEA0(GameTaskObject*);
+extern "C" uint32_t func_0025CEA0(const void*);
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, void*);
 #endif
 extern "C" void func_001240D0(void*, const void*, const void*);
-extern "C" uint32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" uint32_t func_001C8170(void*, void*);
 extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123238(void*, uint32_t);
@@ -48,7 +48,7 @@ extern "C" uint32_t func_002CC9C0(Object2CC9C0* object) {
     }
     if (func_002C1130(task) != 0) return 0;
     if (object->update_count == 0) {
-        void* source = func_0025CEA0(task);
+        void* source = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0025CEA0(task)));
         if (source != 0) {
             for (int i = 0; i != 4; ++i)
                 object->position[i] = reinterpret_cast<sceVu0FVECTOR*>(

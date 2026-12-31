@@ -16,11 +16,11 @@ extern "C" void func_00124C48(float, float, float, void*);
 extern "C" void func_00124180(float, float, float, void*);
 extern "C" uint32_t func_0016F170(uint32_t, int32_t);
 extern "C" void func_0027EC70(uint32_t, uint32_t, int32_t, void*, int32_t, int32_t);
-extern "C" void func_00291250(float, int32_t, uint32_t, int32_t, int32_t);
+extern "C" int32_t func_00291250(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" void func_0027DC60(void*, const void*);
 extern "C" void func_0027E9E0(uint32_t, uint32_t, uint32_t, void*, int32_t);
-extern "C" int32_t func_00131960(void);
-extern "C" uint32_t func_002915F0(float, int32_t, void*, int32_t, int32_t);
+extern "C" float func_00131960(void);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int32_t func_001F1770(int32_t* data)
 {
@@ -65,7 +65,7 @@ extern "C" int32_t func_001F1770(int32_t* data)
             for (int32_t i=0;i<16;++i) data[0x18+i]=data[8+i];
             func_00124180(values[0xAE],values[0xAE],values[0xAE],data+8);
             if (data[0xB0] == 0) { func_0027EC70(func_0016F170(0x2A00,0),func_0016F170(0x2A00,1),5,data+0x18,0,0); data[0xB0]=1; }
-            if (bytes[0x149] != 0) func_00291250(70.0f,0x1B,static_cast<uint32_t>(data[0])+0xF0,0,0x80);
+            if (bytes[0x149] != 0) func_00291250(70.0f, 0x1B, reinterpret_cast<const void*>(static_cast<uintptr_t>(static_cast<uint32_t>(data[0])+0xF0)), 0, 0x80);
         }
     }
     func_0027DC60(data+0x2C,data+8);
@@ -78,6 +78,6 @@ extern "C" int32_t func_001F1770(int32_t* data)
     *reinterpret_cast<float*>(static_cast<uint32_t>(data[0x73])+0x10)=values[0xAE]*3.0f;
     *reinterpret_cast<float*>(static_cast<uint32_t>(data[0x56])+0x20)=values[0xAE]*5.5f;
     *reinterpret_cast<float*>(static_cast<uint32_t>(data[0x88])+0x10)=values[0xAE]*6.0f;
-    data[0xD7]=static_cast<int32_t>(func_002915F0(70.0f,0x364,data+0x14,data[0xD7],0x80));
+    data[0xD7]=static_cast<int32_t>(func_002915F0(70.0f, 0x364, data+0x14, data[0xD7], 0x80));
     return 0;
 }

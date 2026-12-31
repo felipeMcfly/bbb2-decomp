@@ -7,7 +7,7 @@ void* func_002CB350(uint32_t object);
 GameLeafResourceVector2020B0* func_00149BF0(void* object, int32_t a1, int32_t a2);
 void func_0027C990(void* destination, void* first, void* second, int32_t duration);
 void func_0027C8B0(void* object, uint32_t value, const void* callback, int32_t enabled, int32_t zero);
-void func_0027C720(void* object, uint32_t value, int32_t mode);
+void func_0027C720(void*, uint32_t, uint32_t);
 void func_0027C6F0(void* object, uint32_t value);
 void func_0013F530();
 void func_0013F5A0(const void* resource);

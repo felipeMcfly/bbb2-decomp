@@ -3,7 +3,7 @@
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" uint32_t func_0013F470(void);
-extern "C" uint32_t func_00131960(void);
+extern "C" float func_00131960(void);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR*, float, float, float);
 #endif

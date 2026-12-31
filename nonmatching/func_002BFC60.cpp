@@ -15,10 +15,10 @@ extern "C" void func_0027DDD0(void*, uint32_t, uint32_t, int32_t, void*);
 extern "C" void func_0027C990(uint32_t, void*, void*, int32_t);
 extern "C" void func_0027C8B0(uint32_t, uint32_t, uint32_t, int32_t, int32_t);
 extern "C" void func_0027C7F0(uint32_t, void*, uint32_t, int32_t, int32_t);
-extern "C" void func_0027C720(uint32_t, uint32_t, uint32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(uint32_t, uint32_t);
 extern "C" float func_0030C0D0(const sceVu0FVECTOR*);
-extern "C" void func_00123408(sceVu0FMATRIX*, float);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_0027C5C0(uint32_t, sceVu0FMATRIX*);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(uint32_t, int32_t);
@@ -54,10 +54,10 @@ extern "C" int32_t func_002BFC60(sceVu0FVECTOR* object)
                       0x331AD0, 1, 0);
         (void)sub;
     }
-    func_0027C720(renderer, *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(object) + 0x30),
+    func_0027C720(reinterpret_cast<void*>(static_cast<uintptr_t>(renderer)), *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(object) + 0x30),
                   *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(object) + 0x34));
     func_0027C6F0(renderer, *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(object) + 0x3C));
-    func_00123408(&basis, func_0030C0D0(&object[2]));
+    func_00123408(func_0030C0D0(&object[2]), &basis);
     func_0027C5C0(renderer, &basis);
     func_0013F5A0(0x2BF970);
     func_0013F5B0(0x2BF930, 0x450);

@@ -23,7 +23,7 @@ extern "C" int32_t func_001F2C20(uint8_t* object)
     void* owner = func_002CB350(*reinterpret_cast<uint32_t*>(object + 0x70));
     sceVu0FVECTOR position;
     sceVu0FVECTOR origin;
-    sceVu0FVECTOR transformed;
+    sceVu0FVECTOR transformed[4]{};
     sceVu0FVECTOR result;
     sceVu0FVECTOR scratch;
     sceVu0FVECTOR reference;
@@ -44,10 +44,10 @@ extern "C" int32_t func_001F2C20(uint8_t* object)
     if (owner != 0) {
         sceVu0FVECTOR* anchor = reinterpret_cast<sceVu0FVECTOR*>(func_00149BF0(reinterpret_cast<uint8_t*>(owner) + 0x28C, 0, 4));
         func_00124610(&reference, object);
-        func_00123918(&transformed, reinterpret_cast<sceVu0FVECTOR*>(object + 0x30), anchor);
-        func_00124610(&result, &transformed);
+        func_00123918(transformed, reinterpret_cast<sceVu0FVECTOR*>(object + 0x30), anchor);
+        func_00124610(&result, transformed);
         func_00124A20(*reinterpret_cast<float*>(object + 0x200), &reference, &reference, &result);
-        func_00124580(&transformed, &reference);
+        func_00124580(transformed, &reference);
         func_00123FF0(5.0f, reinterpret_cast<sceVu0FVECTOR*>(object + 0x50), &scratch);
         func_00123EF0(&origin, anchor, reinterpret_cast<sceVu0FVECTOR*>(object + 0x30));
         distance = func_00123128(reinterpret_cast<sceVu0FVECTOR*>(object + 0x30), anchor);

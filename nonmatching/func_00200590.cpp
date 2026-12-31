@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 #include "pc_native_primitives.hpp"
 
-extern "C" void* func_00153140(void* object);
+extern "C" uint32_t func_00153140(const void* object);
 extern "C" float func_00131960(void);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR out, float x, float y, float z);
@@ -23,12 +23,12 @@ extern "C" int32_t func_00200590(void* object)
     sceVu0FVECTOR direction;
     uint8_t parameter_block[0x20];
     uint8_t output[0x40];
+    float* const source = reinterpret_cast<float*>(static_cast<uintptr_t>(func_00153140(bytes + 0x10)));
     int16_t iteration = 0;
 
     *reinterpret_cast<uint32_t*>(bytes) = 1;
     do
     {
-        const float* const source = static_cast<const float*>(func_00153140(bytes + 0x10));
         position[0] = source[0];
         position[1] = source[1];
         position[2] = source[2];
@@ -50,6 +50,6 @@ extern "C" int32_t func_00200590(void* object)
         ++iteration;
     } while (iteration < 10);
 
-    func_00291940(70.0f, 0x54u, func_00153140(bytes + 0x10), 0u, 0x80u);
+    func_00291940(70.0f, 0x54u, source, 0u, 0x80u);
     return 0;
 }

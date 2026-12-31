@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" float func_0030C0D0(void* object);
-extern "C" void func_00123408(float angle, sceVu0FVECTOR output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(const void* source, void* destination);
 extern "C" void* func_0016F170(uint32_t size, int32_t mode);
 extern "C" void func_0027DDD0(void* object, void* first, void* second, int32_t enabled, void* context);
@@ -21,7 +21,7 @@ extern "C" void func_0013F570(uint32_t resource);
 
 extern "C" int32_t func_00292E30(uint8_t* object)
 {
-    sceVu0FVECTOR temporary;
+    alignas(16) float temporary[16]{};
     func_00123408(func_0030C0D0(object + 0x20), temporary);
     func_00124C38(temporary, object);
     if (object[0x251] != 0) {

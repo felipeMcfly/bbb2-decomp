@@ -1,6 +1,6 @@
 #include "ee_leaf_types.hpp"
 
-extern "C" void func_00142800(uint32_t first, uint32_t second);
+extern "C" void func_00142800(uint32_t, uint32_t);
 
 extern "C" void func_002386E0(ContextListNode* object)
 {

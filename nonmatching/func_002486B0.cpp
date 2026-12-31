@@ -3,17 +3,17 @@
 extern "C" void* func_00137D70(uint32_t resource_id);
 #ifdef _WIN64
 extern "C" void bleach_pc_setup_model(float, void*, void*, uint32_t);
-extern "C" void func_0013F5A0(ee_address_t callback);
-extern "C" void func_0013F590(ee_address_t callback);
-extern "C" void func_0013F570(ee_address_t callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 #else
 extern "C" void func_00149DF0(void* object, void* resource,
                                float scale, int32_t flags);
 
 typedef void (*GameLeafCallback)(void);
-extern "C" void func_0013F5A0(GameLeafCallback callback);
-extern "C" void func_0013F590(GameLeafCallback callback);
-extern "C" void func_0013F570(GameLeafCallback callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 
 extern "C" void func_00248590(void);
 extern "C" void func_00248530(void);
@@ -42,9 +42,9 @@ extern "C" int32_t func_002486B0(GameTaskPayload248730* object)
     func_0013F570(0x00248520u);
 #else
     func_00248EC0(static_cast<int8_t>(bytes[0x18]), bytes + 4);
-    func_0013F5A0(func_00248590);
-    func_0013F590(func_00248530);
-    func_0013F570(func_00248520);
+    func_0013F5A0(0x00248590u);
+    func_0013F590(0x00248530u);
+    func_0013F570(0x00248520u);
 #endif
     return 1;
 }

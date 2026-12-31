@@ -1,26 +1,26 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
-extern "C" volatile uint32_t global_00340920;
 extern "C" void func_00124C38(void* destination, const void* source);
-extern "C" void func_001460C0(uint32_t object);
+extern "C" void func_001460C0(void*);
 
 extern "C" void func_002384E0(uint32_t key,
                                const sceVu0FVECTOR* vector)
 {
-    uint8_t* record = 0;
-    if (global_00340920 != 0)
+    using bleach::pc::ee_data_pointer;
+    uint8_t* record = nullptr;
+    const auto head = *ee_data_pointer<ee_address_t>(0x00340920u);
+    if (head != 0)
     {
-        uint8_t* node = *reinterpret_cast<uint8_t**>(
-            reinterpret_cast<uint8_t*>(
-                static_cast<uintptr_t>(global_00340920)) + 4);
-        while (node != 0)
+        auto address = *ee_data_pointer<ee_address_t>(head + 4u);
+        while (address != 0)
         {
-            if (*reinterpret_cast<uint32_t*>(node + 8) == key)
+            if (*ee_data_pointer<uint32_t>(address + 8u) == key)
             {
-                record = node;
+                record = ee_data_pointer<uint8_t>(address);
                 break;
             }
-            node = *reinterpret_cast<uint8_t**>(node + 4);
+            address = *ee_data_pointer<ee_address_t>(address + 4u);
         }
     }
 
@@ -37,6 +37,6 @@ extern "C" void func_002384E0(uint32_t key,
         func_00124C38(reinterpret_cast<void*>(
                           static_cast<uintptr_t>(object + 0x10)),
                       destination);
-        func_001460C0(object);
+        func_001460C0(reinterpret_cast<void*>(object));
     }
 }

@@ -6,7 +6,7 @@ extern "C" int32_t func_0027C160(void* object);
 extern "C" int32_t func_0027DC60(void* subobject, void* owner);
 extern "C" void func_0013F530(void);
 extern "C" void func_001484E0(uint32_t handle, float x, float y, float z, float weight);
-extern "C" void func_001484C0(uint32_t handle, float x, float y, float z, float weight);
+extern "C" void func_001484C0(float, float, float, float, uint32_t);
 extern "C" void func_00123360(void* destination, uint32_t size);
 extern "C" void func_00124090(void* destination, void* source, void* temporary);
 
@@ -30,7 +30,7 @@ extern "C" uint32_t func_0022CE50(void* self)
         }
         const uint32_t handle = *reinterpret_cast<uint32_t*>(object + 0x54);
         func_001484E0(handle, 1.0f, 1.0f, 1.0f, *timer);
-        func_001484C0(handle, 1.0f, 1.0f, 1.0f, *timer);
+        func_001484C0(1.0f, 1.0f, 1.0f, *timer, handle);
     } else if (state == 0) {
         func_0027DC60(object + 0x50, object);
         int32_t* const count = reinterpret_cast<int32_t*>(object + 0x254);

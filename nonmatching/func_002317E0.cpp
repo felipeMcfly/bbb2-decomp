@@ -14,11 +14,11 @@ extern "C" void func_00124200(sceVu0FVECTOR,const sceVu0FVECTOR);
 extern "C" void func_00123EF0(sceVu0FVECTOR,const sceVu0FVECTOR,const sceVu0FVECTOR);
 extern "C" float func_00122C80(const sceVu0FVECTOR,const sceVu0FVECTOR);
 extern "C" float func_00123128(const sceVu0FVECTOR,const sceVu0FVECTOR);
-extern "C" uint32_t func_0012E030(int64_t);
-extern "C" uint32_t func_0012E090(int64_t);
+extern "C" uint32_t func_0012E030(int32_t selector);
+extern "C" uint32_t func_0012E090(int32_t selector);
 extern "C" void func_00124FE0(sceVu0FVECTOR,const sceVu0FVECTOR,uint32_t,uint32_t);
 extern "C" int32_t func_00256CD0(int32_t);
-extern "C" void func_00154130(uint32_t,const sceVu0FVECTOR);
+extern "C" void func_00154130(uint32_t, const void*);
 extern "C" int32_t func_002317E0(GameLeafCallback2317E0* cb) {
     uint32_t masks[9]; for(int i=0;i<9;++i) masks[i]=global_0032E3E0[i];
     int32_t actor=func_0013f470(); global_003408FC=0; global_00340900=0;

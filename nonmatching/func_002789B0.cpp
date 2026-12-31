@@ -9,12 +9,12 @@ extern float global_00340310;
 uint64_t func_00249E50(uint8_t);
 int64_t func_0024B820(uint8_t);
 uint64_t func_0024B8B0(uint8_t);
-float func_00256670(uint32_t, int32_t, uint16_t);
+float func_00256670(uint32_t, uint32_t, uint32_t);
 int16_t func_00256910(uint32_t, int32_t, uint16_t);
 void* func_0028C9C0(uint8_t);
 void* func_00310340(void*, uint64_t);
 int64_t func_00278E30(GameLeafObject278E30*, void*, int32_t);
-void func_00310090(sceVu0FVECTOR, void*, int32_t, sceVu0FVECTOR, int32_t);
+float func_00310090(void*, const void*, uint32_t, const void*, void*);
 void func_00123EF0(void*, sceVu0FVECTOR, sceVu0FVECTOR);
 #ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR);

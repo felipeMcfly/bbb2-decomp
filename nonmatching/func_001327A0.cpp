@@ -23,7 +23,7 @@ extern "C" void func_00136FA0(uint32_t, uint32_t);
 extern "C" void func_00132D00();
 extern "C" void func_00134AA0(uint32_t, int32_t);
 extern "C" void func_00134C20(uint32_t);
-extern "C" int32_t func_001343E0();
+extern "C" int32_t func_001343E0(uint32_t resource);
 
 extern "C" void func_001327A0()
 {
@@ -72,7 +72,7 @@ extern "C" void func_001327A0()
             int i;
             for (i = 0; i < 0x20; ++i) {
                 if (entries[i].first != 0) {
-                    if (entries[i].countdown == 0) entries[i].first = (uint32_t)func_001343E0();
+                    if (entries[i].countdown == 0) entries[i].first = static_cast<uint32_t>(func_001343E0(entries[i].first));
                     else --entries[i].countdown;
                 }
             }

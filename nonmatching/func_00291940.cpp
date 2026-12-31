@@ -9,10 +9,10 @@ extern "C" float func_002CC4C0();
 extern "C" void func_00124200(sceVu0FVECTOR* output, const sceVu0FVECTOR* input);
 extern "C" void func_00123FF0(float scale, sceVu0FVECTOR* output, const sceVu0FVECTOR* source);
 extern "C" void func_00123F20(sceVu0FVECTOR* output, const sceVu0FVECTOR* first, const sceVu0FVECTOR* second);
-extern "C" void func_00131C70(int32_t kind, int32_t* value, uint32_t* other, const sceVu0FVECTOR* vector, float angle);
-extern "C" int32_t func_001337B0(int32_t kind);
+extern "C" void func_00131C70(float angle, int32_t* value, uint32_t* other, const void* vector);
+extern "C" int32_t func_001337B0(int32_t, int32_t);
 extern "C" int32_t func_00132300(int32_t kind, int32_t value, uint32_t other);
-extern "C" int32_t func_00131E60(int32_t kind, void* output, int32_t value, uint32_t other);
+extern "C" int32_t func_00131E60(int32_t, int32_t, int32_t, uint32_t);
 
 extern "C" int32_t func_00291940(int32_t kind, const sceVu0FVECTOR* source, void* output, int32_t multiplier, float angle)
 {
@@ -36,15 +36,15 @@ extern "C" int32_t func_00291940(int32_t kind, const sceVu0FVECTOR* source, void
 
     int32_t value;
     uint32_t other;
-    func_00131C70(kind, &value, &other, &clipped, angle);
+    func_00131C70(angle, &value, &other, &clipped);
     int32_t scaled = value * multiplier;
     if (scaled < 0) scaled += 0x7F;
     scaled >>= 7;
     if (output == 0) {
         result = 0;
-        if (func_001337B0(kind) > 2) result = func_00132300(kind, scaled, other);
+        if (func_001337B0(kind, scaled) > 2) result = func_00132300(kind, scaled, other);
     } else {
-        result = func_00131E60(kind, output, scaled, other);
+        result = func_00131E60(kind, result, scaled, other);
     }
     return result;
 }

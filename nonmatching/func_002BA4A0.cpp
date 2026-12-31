@@ -22,7 +22,7 @@ extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR* output);
 #endif
 extern "C" void func_00124100(sceVu0FVECTOR* destination, const sceVu0FVECTOR* first,
                                 const sceVu0FVECTOR* second);
-extern "C" void func_002789A0(float duration, GameTaskObject* object);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint32_t func_002BA4A0(GameTaskObject* object)
 {

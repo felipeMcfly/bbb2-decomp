@@ -1,7 +1,7 @@
 // Provisional C++98 reconstruction from the exported INS listing.
 #include "ee_integer_types.hpp"
 
-extern "C" void func_00142800(int32_t first, uint32_t second);
+extern "C" void func_00142800(uint32_t, uint32_t);
 extern "C" void func_0027DBF0(void* object);
 
 extern "C" void func_00237AF0(uint8_t* object)

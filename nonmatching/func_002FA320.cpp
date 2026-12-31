@@ -22,7 +22,7 @@ extern "C" void* func_0013F9F0(const void*, int32_t, uint32_t, uint32_t,
 extern "C" uint32_t func_0016EEA0(void);
 extern "C" uint32_t func_0016EE90(void);
 extern "C" uint32_t func_00137D70(uint32_t);
-extern "C" void func_00149DF0(uint32_t*, uint32_t, float, int32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t);
 extern "C" void func_001241C8(uint32_t*);
 extern "C" void func_00147260(uint32_t);
@@ -38,7 +38,7 @@ extern "C" void* func_002FA320(uint32_t arg1, uint32_t arg2, uint32_t arg3,
         return 0;
 
     uint32_t resource = func_00137D70(func_0016EEA0());
-    func_00149DF0(&object->subobject_04C, resource, 6.0f, 0);
+    func_00149DF0(6.0f, &object->subobject_04C, resource, 0);
     func_00148620(*(uint32_t*)((uint8_t*)object + 0x50));
     func_001241C8((uint32_t*)((uint8_t*)object + 0x60));
     func_00147260(*(uint32_t*)((uint8_t*)object + 0x50));
@@ -49,7 +49,7 @@ extern "C" void* func_002FA320(uint32_t arg1, uint32_t arg2, uint32_t arg3,
     for (i = 0; i < 5; ++i)
     {
         resource = func_00137D70(func_0016EE90());
-        func_00149DF0(vector, resource, 6.0f, 0);
+        func_00149DF0(6.0f, vector, resource, 0);
         func_00124260((uint32_t*)subobject);
         func_00124260((uint32_t*)(subobject + 0x50));
         vector = (uint32_t*)((uint8_t*)vector + 0x14);

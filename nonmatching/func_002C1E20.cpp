@@ -8,7 +8,7 @@ int32_t func_0025EE20(GameLeafActorTaskWave*);
 int32_t func_00257400(GameLeafActorTaskWave*);
 void* func_00149BF0(void*, int32_t, int32_t);
 void func_00257810(int32_t, int32_t, int32_t, uint32_t, int32_t);
-void func_002789A0(float, GameLeafActorTaskWave*);
+void func_002789A0(float, void*);
 }
 
 extern "C" int32_t func_002C1E20(GameLeafActorTaskWave* actor)

@@ -5,7 +5,7 @@ typedef int32_t (*GameLeafCallback2CF)(GameLeafObject2CF110*);
 extern "C" void* func_0013F470(void);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" float func_0030C0D0(void*);
-extern "C" void func_00123408(float, sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR, const void*);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, int32_t, const void*);
@@ -15,7 +15,7 @@ extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, uint32_t);
 extern "C" void func_0030E5E0(void*);
 extern "C" int32_t func_002CF110(GameLeafObject2CF110*);
-extern "C" void func_0013F5A0(GameLeafCallback2CF);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(const void*, uint32_t);
 extern "C" void func_0013F590(const void*);
 extern "C" void func_0013F570(const void*);
@@ -29,7 +29,7 @@ extern "C" int32_t func_002CF200(GameLeafObject2CF110* object)
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(object);
     const uint32_t* const values =
         reinterpret_cast<const uint32_t*>(object->unknown_20_3F);
-    sceVu0FVECTOR temporary;
+    alignas(16) float temporary[16]{};
     void* const first = func_0013F470();
     float scalar;
     void* allocation_a;
@@ -48,7 +48,7 @@ extern "C" int32_t func_002CF200(GameLeafObject2CF110* object)
     func_0027C720(bytes + 0xC0, values[4], values[5]);
     func_0027C6F0(bytes + 0xC0, values[7]);
     func_0030E5E0(bytes + 0xD4);
-    func_0013F5A0(func_002CF110);
+    func_0013F5A0(0x002CF110u);
     func_0013F5B0(global_002CF0D0, 0x450u);
     func_0013F590(global_002CF0C0);
     func_0013F570(global_002CF090);

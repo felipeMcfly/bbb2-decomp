@@ -6,7 +6,7 @@ uint64_t func_00286990(void*, uint32_t);
 uint64_t func_0028FF90(void*, uint32_t);
 uint64_t func_0028F130(void*);
 uint64_t func_00286A60(void*, uint8_t);
-uint64_t func_00286A50(void*);
+int32_t func_00286A50(void*);
 }
 
 extern "C" uint64_t func_0028DD80(void* object)

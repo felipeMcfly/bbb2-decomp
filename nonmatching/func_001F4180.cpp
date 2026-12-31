@@ -12,16 +12,16 @@ extern "C" int32_t func_00277AC0(uint8_t*);
 extern "C" int32_t func_002600F0(uint8_t*, uint32_t);
 extern "C" void func_0025EE30(uint8_t*, uint32_t);
 extern "C" int32_t func_0025EE20(uint8_t*);
-extern "C" void func_00123FF0(uint32_t, uint8_t*, uint8_t*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(uint8_t*, uint8_t*, uint8_t*);
 extern "C" float func_00122B70(uint8_t*);
 extern "C" uint32_t* func_00149BF0(uint8_t*, int32_t, int32_t);
 extern "C" void func_00124C38(uint32_t*, uint32_t*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, uint32_t*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0025A2A0(uint8_t*, uint32_t);
 extern "C" void func_001F60E0(uint32_t, uint8_t*, uint32_t);
-extern "C" void func_002789A0(uint32_t, uint8_t*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_001F4180(uint8_t* object)
 {
@@ -49,7 +49,7 @@ extern "C" int32_t func_001F4180(uint8_t* object)
     attached = reinterpret_cast<uint8_t*>(object_field<uint32_t>(object, 0x294));
     if (static_cast<int8_t>(object_field<uint8_t>(attached, 0xa6)) == 1)
     {
-        func_00123FF0(0x40400000, object + 0x130, object + 0x110);
+        func_00123FF0(0x1.8000000000000p+1f, object + 0x130, object + 0x110);
         object_field<uint32_t>(object, 0xa48) = 0;
         object_field<uint8_t>(attached, 0xa6) = 2;
     }
@@ -86,10 +86,10 @@ extern "C" int32_t func_001F4180(uint8_t* object)
     if (static_cast<int8_t>(object_field<uint8_t>(attached, 0xa6)) == 3)
     {
         func_00123F20(object + 0xf0, object + 0xf0, object + 0x130);
-        func_00123FF0(0x3f59999a, object + 0x130, object + 0x130);
+        func_00123FF0(0x1.b333340000000p-1f, object + 0x130, object + 0x130);
     }
 
 finish:
-    func_002789A0(0x3ec28f5c, object);
+    func_002789A0(0.38f, object);
     return 0;
 }

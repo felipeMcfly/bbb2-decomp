@@ -10,7 +10,7 @@ static volatile T& object_field(uint8_t* object, uint32_t offset)
 
 extern "C" int32_t func_0025EE20(uint8_t*);
 extern "C" void func_0025EE30(uint8_t*, uint32_t);
-extern "C" void func_00123FF0(uint32_t, uint8_t*, uint8_t*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t* func_00149BF0(uint8_t*, int32_t, int32_t);
 extern "C" void func_00124C38(uint32_t*, uint32_t*);
 extern "C" void func_00210900(uint32_t*, uint32_t, uint32_t, uint8_t, uint8_t*, uint32_t);
@@ -20,7 +20,7 @@ extern "C" int32_t func_002600F0(uint8_t*, uint32_t);
 extern "C" void func_00278900(uint8_t*, uint8_t*);
 extern "C" uint32_t func_002771D0(uint8_t*, uint32_t);
 extern "C" uint32_t func_00278670(uint32_t, uint32_t, uint8_t*, uint32_t);
-extern "C" void func_002789A0(uint32_t, uint8_t*);
+extern "C" void func_002789A0(float, void*);
 extern "C" void func_0025A2A0(uint8_t*, uint32_t);
 
 extern "C" int32_t func_001F3EF0(uint8_t* object)
@@ -36,7 +36,7 @@ extern "C" int32_t func_001F3EF0(uint8_t* object)
         object_field<uint8_t>(object, 0x48c) =
             (object_field<uint8_t>(object, 0x48c) & 0xfe) | 1;
         func_0025EE30(object, 0x400a);
-        func_00123FF0(0x3f800000, object + 0x130, object + 0x110);
+        func_00123FF0(0x1.0000000000000p+0f, object + 0x130, object + 0x110);
         object_field<uint32_t>(object, 0x134) = 0xc0000000;
         object_field<uint8_t>(object, 0x27e)++;
         if (object_field<uint32_t>(object, 0x498) != 0)
@@ -92,6 +92,6 @@ update_state:
     if (result != 0)
         return func_002600F0(object, result & 0xffff);
 finish:
-    func_002789A0(0x3ec28f5c, object);
+    func_002789A0(0.38f, object);
     return 0;
 }

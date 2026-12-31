@@ -16,15 +16,15 @@ extern "C" float func_002599A0(GameTaskObject*, uint32_t);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00278900(GameTaskObject*, const void*);
 extern "C" int32_t func_00278670(float, float, GameTaskObject*, int32_t);
-extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124C38(void*, const void*);
-extern "C" void func_0027EC40(void*, void*, uint32_t, const void*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027EF10(uint32_t, int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_002600F0(GameTaskObject*, uint32_t);
 extern "C" int32_t func_0026BD50(GameTaskObject*, uint32_t, uint32_t);
-extern "C" void func_002789A0(float, GameTaskObject*);
+extern "C" void func_002789A0(float, void*);
 
 static uint8_t* actor_bytes_0029BD00(GameTaskObject* actor)
 {
@@ -91,7 +91,7 @@ extern "C" int32_t func_0029BD00(GameTaskObject* actor)
             func_00124C38(matrix, ray);
             void* first = func_0016F170(*reinterpret_cast<uint16_t*>(raw + 0xC), 0);
             void* second = func_0016F170(*reinterpret_cast<uint16_t*>(raw + 0xC), 1);
-            func_0027EC40(first, second, 10, matrix, 0, 0);
+            func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 10, matrix, 0, 0);
         }
     }
     if (result != 0) {

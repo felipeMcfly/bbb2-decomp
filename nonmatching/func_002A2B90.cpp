@@ -4,7 +4,7 @@ extern "C" {
 int32_t func_002A3350(const sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t);
 void func_00123EF0(void*, const void*, const void*);
 void func_00124200(void*, const void*);
-void func_00123FF0(uint32_t, void*, const void*);
+void func_00123FF0(float, void*, const void*);
 int32_t func_0014A230(void*, const void*, const void*, uint32_t, uint32_t);
 void func_00285E20(GameLeafObject2A1B20*, const void*);
 int32_t func_0028CA90(GameLeafObject2A1B20*);
@@ -26,12 +26,13 @@ extern "C" int32_t func_002A2B90(GameLeafObject2A1B20* self, void*, uint16_t act
     if(state==0){bytes[0x944]=0;timer=0;++state;}
     if(state==1)
     {
-        sceVu0FVECTOR dir,normal,offset;
+        sceVu0FVECTOR dir,normal;
+        alignas(16) uint8_t hit[0x30]{};
         func_00123EF0(dir,self->vector_950,self->vector_F0);
         dir[3]=0;
         func_00124200(dir,dir);
-        func_00123FF0(0x41200000u,normal,dir);
-        int32_t collision=func_0014A230(offset,self->vector_F0,normal,0x880,1);
+        func_00123FF0(0x1.4000000000000p+3f, normal, dir);
+        int32_t collision=func_0014A230(hit,self->vector_F0,normal,0x880,1);
         if(collision==0 || ++timer<12)
         {
             self->value_86C=action;

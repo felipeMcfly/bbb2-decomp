@@ -3,7 +3,7 @@
 #include "game_leaf_state_27xx.hpp"
 
 extern "C" void* func_00137D70(uint32_t key);
-extern "C" void* func_001397F0(void* resource, uint16_t index);
+extern "C" void* func_001397F0(void*, uint32_t);
 extern "C" void* func_0016F170(uint16_t resource, uint16_t index);
 extern "C" void* func_0013F9F0(const void* model, uint32_t flags, uint32_t kind,
                                 uint32_t owner, uint32_t mode, uint32_t variant);

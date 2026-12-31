@@ -5,7 +5,7 @@ extern "C" void func_0027DC60(void*, void*);
 extern "C" void func_001484E0(uint32_t, float, float, float, float);
 extern "C" void func_0013F530(void);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(void*, void*, uint32_t, sceVu0FVECTOR*, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 
 extern "C" int32_t func_002BBA40(void* object)
 {
@@ -27,7 +27,7 @@ extern "C" int32_t func_002BBA40(void* object)
     if ((cycle & 3u) == 0u) {
         void* first = func_0016F170(0x3000u, 0u);
         void* second = func_0016F170(0x3000u, 1u);
-        func_0027EC40(first, second, 6u,
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 6u,
                       reinterpret_cast<sceVu0FVECTOR*>(bytes + 0x50), 0, 0);
     }
     return 0;

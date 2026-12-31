@@ -8,22 +8,22 @@ uint32_t func_002DBBF0(void);
 int32_t func_002DBB50(uint32_t, int32_t);
 uint32_t func_002DF7C0(int32_t, int32_t);
 uint32_t func_00137D70(uint32_t);
-void func_00149DF0(uint32_t, void*, uint32_t, int32_t);
+void func_00149DF0(float, void*, uint32_t, uint32_t);
 uint32_t func_003037C0(int32_t, int32_t);
 uint16_t func_00302E10(uint32_t);
 uint16_t func_00302E60(uint16_t);
-int16_t func_001A09D0(uint16_t, uint32_t);
+int16_t func_001A09D0(uint16_t, uint8_t);
 uint32_t func_00161DF0(uint16_t);
 void func_00148540(uint32_t, uint32_t);
 void func_00148620(uint32_t);
 void func_00148560(uint32_t);
-uint32_t func_003031D0(uint32_t, int32_t, uint16_t);
-void func_001460C0(uint32_t);
+uint32_t func_003031D0(uint32_t, uint32_t, int32_t);
+void func_001460C0(void*);
 void func_0025FF30(void);
 void func_00259590(void*, uint32_t, int32_t);
 void func_0025FBF0(uint32_t, int32_t);
 void func_0030BA40(uint32_t, int32_t);
-void func_0030B3B0(uint32_t, void*);
+int32_t func_0030B3B0(uint32_t, void*);
 void func_001484A0(uint32_t, uint32_t, uint32_t);
 void func_00148480(uint32_t, uint32_t, uint32_t);
 uint32_t func_002DBB30(uint32_t);
@@ -116,7 +116,7 @@ extern "C" void func_002F2800(uint32_t unused_owner, uint32_t input,
 
     uint32_t loaded = func_00137D70(static_cast<uint32_t>(item));
     if (loaded == 0) return;
-    func_00149DF0(0x40C00000u, p, loaded, 0);
+    func_00149DF0(6.0f, p, loaded, 0);
     uint32_t sound = func_003037C0(resource, 0);
     uint16_t sound_id = func_00302E10(sound);
     uint32_t sound_data = func_00161DF0(sound_id);
@@ -136,7 +136,7 @@ extern "C" void func_002F2800(uint32_t unused_owner, uint32_t input,
                 const uint16_t variant = func_00302E60(model);
                 const uint16_t selected = static_cast<uint16_t>(func_001A09D0(variant, index));
                 write_u32(p, 0x12C + index * 4,
-                          func_003031D0(read_u32(p, 4), static_cast<int32_t>(sound), selected));
+                          func_003031D0(read_u32(p, 4), sound, selected));
             }
         }
     }
@@ -163,7 +163,7 @@ extern "C" void func_002F2800(uint32_t unused_owner, uint32_t input,
             func_0030B3B0(read_u32(p, 8), p);
     }
 
-    func_001460C0(read_u32(p, 4));
+    func_001460C0(reinterpret_cast<void*>(read_u32(p, 4)));
     write_u8(p, 0x183, 0xFF);
     write_u16(p, 0x17E, 0xFFFF);
     if (read_u32(p, 4) != 0) {
@@ -236,7 +236,7 @@ extern "C" void func_002F2800(uint32_t unused_owner, uint32_t input,
                 func_00258F00(read_u32(p, 4), read_u8(reinterpret_cast<const uint8_t*>(current), 0x24), 0xFFFF);
         } else if (resource == 10) {
             write_u32(p, 0x114, func_0016F170(0x400, 2));
-            func_00149DF0(0x40C00000, p + 0x118, read_u32(p, 0x114), 0);
+            func_00149DF0(6.0f, p + 0x118, read_u32(p, 0x114), 0);
             write_u32(p, 0x15C, 0);
         } else {
             if (current != 0) func_00258F00(read_u32(p, 4), read_u8(reinterpret_cast<const uint8_t*>(current), 0x24), 0xFFFF);

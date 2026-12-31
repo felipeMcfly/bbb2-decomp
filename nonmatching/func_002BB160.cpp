@@ -8,12 +8,11 @@ extern "C" GameLeafCounter2BAD* func_0013F470(void);
 extern "C" void* func_0016F170(int size, int mode);
 extern "C" void func_001241C8(void* state);
 extern "C" void func_00124C38(void* state, void* object);
-extern "C" void func_0013F5A0(const void* callback);
-extern "C" void func_0013F5B0(const void* resource, uint32_t size);
-extern "C" void func_0013F570(const void* resource);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t size);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_002BADB0(GameLeafCounter2BAD* context);
-extern "C" void func_0027EC40(void* first, void* second, int value,
-                                void* state, int option0, int option1);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027C990(void* resource, void* object, void* subobject,
                                int duration);
 extern "C" void func_0027C7F0(void* resource, void* object,
@@ -43,7 +42,7 @@ extern "C" int32_t func_002BB160(GameLeafPayload2BB2A0* object)
 
     first_allocation = func_0016F170(0x3000, 0);
     second_allocation = func_0016F170(0x3000, 1);
-    func_0027EC40(first_allocation, second_allocation, 0, state, 0, 0);
+    func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first_allocation)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second_allocation)), 0, state, 0, 0);
 
     resource = object->value_38;
     func_0027C990(resource, object, &object->vector_10[0], 0x12C);
@@ -65,8 +64,8 @@ extern "C" int32_t func_002BB160(GameLeafPayload2BB2A0* object)
     func_0027C6F0(resource, object->values_20[3]);
     object->countdown_30 = 0x1E;
 
-    func_0013F5A0(reinterpret_cast<const void*>(func_002BB0C0));
-    func_0013F5B0(reinterpret_cast<const void*>(func_002BB070), 0x450u);
-    func_0013F570(reinterpret_cast<const void*>(func_002BB000));
+    func_0013F5A0(0x002BB0C0u);
+    func_0013F5B0(0x002BB070u, 0x450u);
+    func_0013F570(0x002BB000u);
     return 1;
 }

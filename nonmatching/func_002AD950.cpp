@@ -6,7 +6,7 @@ int32_t func_0013F5A0(uint32_t);
 int32_t func_0027C1A0(void*);
 void func_00123F20(void*, const void*, const void*);
 void func_00123EF0(void*, const void*, const void*);
-void func_00123FF0(uint32_t, void*, const void*);
+void func_00123FF0(float, void*, const void*);
 void func_0027BB20(void*);
 void func_0027C680(void*, uint32_t, uint32_t);
 int32_t func_0027C130(void*);
@@ -52,7 +52,7 @@ extern "C" int32_t func_002AD950(Func002AD950Object* self)
         for (int i=0;i<4;++i) owner[i]=*reinterpret_cast<float*>(live+0xF0+i*4);
         func_00123F20(self->offset_040,self->offset_040,reinterpret_cast<sceVu0FVECTOR*>(live+0x220));
         func_00123EF0(self->movement_010,self->movement_010,self->offset_040);
-        func_00123FF0(0xBDCCCCCDu,self->direction_020,self->angle_030);
+        func_00123FF0(-0x1.99999a0000000p-4f, self->direction_020, self->angle_030);
         func_00123F20(self->direction_020,self->direction_020,self->movement_010);
         if (self->timer_2F4 == 0) self->flags_2F6=static_cast<uint8_t>((self->flags_2F6&0xFB)|4); else --self->timer_2F4;
         uint8_t old=self->timer_2F3; --self->timer_2F3;
@@ -68,8 +68,8 @@ extern "C" int32_t func_002AD950(Func002AD950Object* self)
     self->flags_2F6=static_cast<uint8_t>((self->flags_2F6&0xFD)|2);
     if (self->timer_2F2 != 0) --self->timer_2F2;
     if (func_0027C120(self->task_170) != 0) self->timer_2F2=*reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(self)+0x1E6);
-    if (self->timer_2F2 == 0) { sceVu0FVECTOR scaled; func_00123FF0(0x40C00000u,scaled,self->angle_030); func_00123F20(self->movement_010,self->movement_010,scaled); }
-    sceVu0FVECTOR output;
+    if (self->timer_2F2 == 0) { sceVu0FVECTOR scaled; func_00123FF0(0x1.8000000000000p+2f, scaled, self->angle_030); func_00123F20(self->movement_010,self->movement_010,scaled); }
+    alignas(16) float output[16]{};
     func_00123408(func_0030C0D0(self->angle_030)+3.1415927f,output);
     func_00124C38(output,self->movement_010);
     if (self->flags_2F6 & 4) func_0027DC60(reinterpret_cast<uint8_t*>(self)+0x70,output);

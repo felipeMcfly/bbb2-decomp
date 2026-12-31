@@ -18,7 +18,7 @@ extern "C" float func_00122C80(float*, float*);
 extern "C" void func_00124C48(float, float, float, float*);
 #endif
 extern "C" float func_0030C0D0(float*);
-extern "C" void func_00123408(float, float*);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(float*, float*, float*);
 extern "C" void func_00123360(float*, uint32_t);
 extern "C" void func_00124200(float*, float*);
@@ -36,7 +36,7 @@ extern "C" int32_t func_00266AA0(GameTaskObject* task, int8_t requested_state)
     sceVu0FVECTOR candidate;
     sceVu0FVECTOR reference;
     sceVu0FVECTOR transform;
-    sceVu0FVECTOR work;
+    alignas(16) float work[16]{};
 
     if (static_cast<int8_t>(task->state_27E - requested_state) != 1) {
         if (task->state_27E != requested_state)

@@ -9,10 +9,10 @@ extern "C" uint32_t* func_0013F470();
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
 #endif
 extern "C" float func_0030C0D0(void*);
-extern "C" void func_00123408(float, sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" void* func_0016F170(int32_t, int32_t);
-extern "C" void func_0027EC40(void*, void*, int32_t, sceVu0FVECTOR, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, int32_t, sceVu0FVECTOR);
 extern "C" void func_0027C990(void*, void*, void*, int32_t);
 extern "C" void func_0027C980(void*, uint32_t, int32_t);
@@ -42,12 +42,12 @@ extern "C" int32_t func_002ADC40(GameLeafObject2AB150* object)
     uint32_t* state = func_0013F470();
     *reinterpret_cast<uint16_t*>(bytes + 0x60) = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(state) + 0x27A);
     func_00124C48(0.0f, 0.0f, 0.0f, *reinterpret_cast<sceVu0FVECTOR*>(bytes + 0x40));
-    sceVu0FVECTOR temporary;
+    alignas(16) float temporary[16]{};
     func_00123408(func_0030C0D0(bytes + 0x30) + 3.1415927f, temporary);
     func_00124C38(temporary, object->vector_10);
     void* first = func_0016F170(0, 0xD);
     void* second = func_0016F170(0, 1);
-    func_0027EC40(first, second, 0, temporary, 0, 0);
+    func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0, temporary, 0, 0);
     func_00123408(func_0030C0D0(bytes + 0x30), temporary);
     func_00124C38(temporary, object->vector_10);
     first = func_0016F170(0, 0xE);

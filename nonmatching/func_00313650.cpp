@@ -8,7 +8,6 @@ extern "C" void func_00313650(void* destination, void* source,
                                uint32_t value)
 {
     uint8_t* bytes;
-    uint32_t result;
 
     if (source == 0)
     {
@@ -19,7 +18,7 @@ extern "C" void func_00313650(void* destination, void* source,
         return;
     }
 
-    func_00139850(source, 0);
-    result = func_00139850(source, 1);
-    func_003136D0(destination, result, result, value);
+    const uint32_t table = func_00139850(source, 0);
+    const uint32_t descriptors = func_00139850(source, 1);
+    func_003136D0(destination, table, descriptors, value);
 }

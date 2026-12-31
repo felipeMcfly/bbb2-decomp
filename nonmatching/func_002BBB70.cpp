@@ -5,7 +5,7 @@ extern "C" int32_t func_002BBB70(sceVu0FVECTOR*);
 extern "C" uint32_t func_0013F470(void);
 extern "C" void func_002B8C50(uint32_t);
 extern "C" void* func_0016F170(uint32_t, int32_t);
-extern "C" void func_0027EC40(void*, void*, int32_t, void*, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F530(void);
 extern "C" int32_t func_0027C1A0(void*);
@@ -20,7 +20,7 @@ extern "C" void func_00124100(void*, void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
 extern "C" void func_002BC600(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, float, uint8_t);
 extern "C" void func_0027DC60(void*, void*);
-extern "C" void* func_002915F0(uint32_t, int32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int32_t func_002BBB70(sceVu0FVECTOR* object)
 {
@@ -30,7 +30,7 @@ extern "C" int32_t func_002BBB70(sceVu0FVECTOR* object)
         func_002B8C50(context);
         void* first = func_0016F170(0x3000, 0);
         void* second = func_0016F170(0x3000, 1);
-        func_0027EC40(first, second, 10, b + 0x50, 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 10, b + 0x50, 0, 0);
         b[0x2AC] = 1;
         func_0013F5A0(0x002BBA40);
         return 1;
@@ -44,7 +44,7 @@ extern "C" int32_t func_002BBB70(sceVu0FVECTOR* object)
         func_002B8C50(context);
         void* first = func_0016F170(0x3000, 0);
         void* second = func_0016F170(0x3000, 1);
-        func_0027EC40(first, second, 10, b + 0x50, 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 10, b + 0x50, 0, 0);
         b[0x2AC] = 1;
         func_0013F5A0(0x002BBA40);
         return 1;
@@ -55,7 +55,7 @@ extern "C" int32_t func_002BBB70(sceVu0FVECTOR* object)
         func_002B8C50(context);
         void* first = func_0016F170(0x3000, 0);
         void* second = func_0016F170(0x3000, 1);
-        func_0027EC40(first, second, 10, b + 0x50, 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 10, b + 0x50, 0, 0);
         b[0x2AC] = 1;
         func_0013F5A0(0x002BBA40);
         return 1;
@@ -118,8 +118,8 @@ extern "C" int32_t func_002BBB70(sceVu0FVECTOR* object)
     if ((old_frame & 3) == 0) {
         void* first = func_0016F170(0x3000, 0);
         void* second = func_0016F170(0x3000, 1);
-        func_0027EC40(first, second, 6, b + 0x50, 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 6, b + 0x50, 0, 0);
     }
-    *reinterpret_cast<uint32_t*>(b + 0x2A8) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_002915F0(0x428C0000, 0x38D, object, *reinterpret_cast<uint32_t*>(b + 0x2A8), 0x80)));
+    *reinterpret_cast<uint32_t*>(b + 0x2A8) = func_002915F0(70.0f, 0x38D, object, *reinterpret_cast<uint32_t*>(b + 0x2A8), 0x80);
     return 0;
 }

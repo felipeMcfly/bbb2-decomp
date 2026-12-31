@@ -10,10 +10,10 @@ extern "C" void func_0027C7F0(void*, uint32_t, const uint32_t*, uint32_t, uint32
 extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, uint32_t);
 extern "C" void func_0030E630(void*);
-extern "C" void func_0013F5A0(uintptr_t);
-extern "C" void func_0013F5B0(uintptr_t, uint32_t);
-extern "C" void func_0013F590(uintptr_t);
-extern "C" void func_0013F570(uintptr_t);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 
 extern "C" void func_0020DE20(void);
 extern "C" void func_0020DE30(void);
@@ -52,9 +52,9 @@ extern "C" uint32_t func_0020E020(GameLeafObject20E020* object)
     func_0027C6F0(object->subobject_100, object->value_4C);
     func_0030E630(object->subobject_100 + 0x14);
 
-    func_0013F5A0(reinterpret_cast<uintptr_t>(&func_0020DEF0));
-    func_0013F5B0(reinterpret_cast<uintptr_t>(&func_0020DE30), 0x450);
-    func_0013F590(reinterpret_cast<uintptr_t>(&func_0020DE20));
-    func_0013F570(reinterpret_cast<uintptr_t>(&func_0020DDF0));
+    func_0013F5A0(0x0020DEF0u);
+    func_0013F5B0(0x0020DE30u, 0x450);
+    func_0013F590(0x0020DE20u);
+    func_0013F570(0x0020DDF0u);
     return 1;
 }

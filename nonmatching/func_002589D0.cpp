@@ -36,15 +36,15 @@ extern "C" void func_002589D0(void* self, void* output,
     EeVector128 basis;
     EeVector128 direction;
     EeVector128 up;
-    EeVector128 scratch;
+    EeVector128 scratch[4];
     float target;
     float current;
     float dot;
     float sign;
 
     func_00123ef0(&basis, transform, reinterpret_cast<const uint8_t*>(vector) + 0x30);
-    func_00123e50(&scratch, vector);
-    func_00124100(&basis, &basis, &scratch);
+    func_00123e50(scratch, vector);
+    func_00124100(&basis, &basis, scratch);
     func_00124c48(0.0f, -1.0f, 0.0f, &up);
     direction = basis;
     dot = func_00124200(&direction, &direction);
@@ -56,8 +56,8 @@ extern "C" void func_002589D0(void* self, void* output,
     if (sign > 0.0f) target = 6.2831855f - target;
     current = *reinterpret_cast<float*>(bytes + 0x358);
     *reinterpret_cast<float*>(bytes + 0x358) = move_angle_toward(current, target);
-    func_001232e0(*reinterpret_cast<float*>(bytes + 0x358), &scratch);
-    func_00124090(output, &scratch, output);
+    func_001232e0(*reinterpret_cast<float*>(bytes + 0x358), scratch);
+    func_00124090(output, scratch, output);
 
     func_00124c48(0.0f, -1.0f, 0.0f, &up);
     direction = basis;
@@ -70,6 +70,6 @@ extern "C" void func_002589D0(void* self, void* output,
     if (sign < 0.0f) target = 6.2831855f - target;
     current = *reinterpret_cast<float*>(bytes + 0x354);
     *reinterpret_cast<float*>(bytes + 0x354) = move_angle_toward(current, target);
-    func_00123538(*reinterpret_cast<float*>(bytes + 0x354), &scratch);
-    func_00124090(output, &scratch, output);
+    func_00123538(*reinterpret_cast<float*>(bytes + 0x354), scratch);
+    func_00124090(output, scratch, output);
 }

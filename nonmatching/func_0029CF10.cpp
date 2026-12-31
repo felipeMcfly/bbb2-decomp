@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "ee_integer_types.hpp"
 #include "ee_vu0_types.hpp"
 
@@ -8,7 +10,7 @@ extern "C" uint32_t func_0012C520(void);
 extern "C" void func_0027FFA0(uint16_t, sceVu0FVECTOR, sceVu0FVECTOR, uint32_t, uint16_t);
 extern "C" void func_0013F530(void);
 extern "C" int32_t func_0027C120(void*);
-extern "C" void func_00123FF0(uint32_t, sceVu0FVECTOR, const sceVu0FVECTOR);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_00124C48(int32_t, int32_t, int32_t, sceVu0FMATRIX);
 extern "C" void func_00123918(sceVu0FMATRIX, const sceVu0FMATRIX, const sceVu0FVECTOR);
@@ -50,7 +52,7 @@ extern "C" void func_0029CF10(uint8_t* object)
     if (object[0x258] == 0) {
         uint32_t scale = object[0x259] == 0 ? 0x40400000 : 0x40799999;
         sceVu0FVECTOR temporary;
-        func_00123FF0(scale, temporary, *reinterpret_cast<sceVu0FVECTOR*>(object + 0x30));
+        func_00123FF0(std::bit_cast<float>(static_cast<uint32_t>(scale)), temporary, *reinterpret_cast<sceVu0FVECTOR*>(object + 0x30));
         func_00123F20(*source, *source, temporary);
     }
     sceVu0FMATRIX matrix_a;

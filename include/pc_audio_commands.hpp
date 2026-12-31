@@ -31,6 +31,13 @@ public:
     uint32_t effect_active(uint32_t handle) const noexcept;
     void stop_effect(uint32_t handle) noexcept;
 
+    static constexpr std::size_t xa_stream_count = 16;
+    void open_xa_archive();
+    bool start_xa(std::size_t slot, uint32_t offset, uint32_t length, uint16_t pitch) noexcept;
+    void set_xa_gain(std::size_t slot, float gain) noexcept;
+    bool xa_active(std::size_t slot) const noexcept;
+    void stop_xa(std::size_t slot) noexcept;
+
 private:
     friend void set_bgm_paused(bool paused) noexcept;
     friend void set_bgm_volume(int32_t volume) noexcept;
@@ -50,6 +57,20 @@ private:
         unsigned bank = 0;
     };
 
+    struct XaStream {
+        static constexpr unsigned interleave = 0x100;
+        static constexpr unsigned frames = interleave / 16 * 28;
+        std::array<std::array<int16_t, frames>, 2> pcm{};
+        std::array<std::array<int, 2>, 2> history{};
+        uint32_t next_offset = 0, end_offset = 0;
+        unsigned position = 0, available = 0;
+        unsigned phase = 0, pitch = 0;
+        float gain = 0;
+        bool active = false;
+    };
+
+    bool read_xa_chunk(XaStream& stream) noexcept;
+    void mix_xa(float& left, float& right) noexcept;
     void start_bgm(unsigned int resource);
     void submit_audio() noexcept;
     void retain_bank(unsigned index, unsigned slot);
@@ -62,6 +83,9 @@ private:
     bool tried_settings_ = false;
     uint32_t next_handle_ = 1;
     std::array<int, 2> fixed_banks_{-1, -1};
+    std::ifstream xa_;
+    uint64_t xa_size_ = 0;
+    std::array<XaStream, xa_stream_count> xa_streams_{};
     std::ifstream bgm_;
     bool bgm_paused_ = false;
     float bgm_gain_ = 1.0f;

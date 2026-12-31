@@ -3,14 +3,11 @@
 extern "C" void* func_002A5580(void);
 extern "C" int16_t func_002A5160(const void* table,
                                   const sceVu0FVECTOR* position);
-extern "C" int16_t func_002A5060(const void* table,
-                                  const sceVu0FVECTOR* position);
+extern "C" int16_t func_002A5060(const void* table, const void* position);
 extern "C" uint16_t func_002A5400(const void* table, int16_t index);
 extern "C" void func_002A5370(const uint8_t* table, void* object,
                                int16_t index);
-extern "C" int32_t func_0014A370(float distance, void* result,
-                                  const sceVu0FVECTOR* direction,
-                                  uint32_t flags, uint32_t mode);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" int32_t func_002A3350(float x, float y, float z,
                                   const sceVu0FVECTOR* current,
                                   const sceVu0FVECTOR* previous,

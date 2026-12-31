@@ -1,6 +1,6 @@
 #include "game_task_layouts.hpp"
 
-extern "C" void func_00164250(uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_00164250(uint32_t, uint32_t, uint32_t, const void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_002A5A60(float, float, uint32_t*, uint32_t,
                                 uint32_t, uint32_t, uint32_t, uint32_t,
@@ -16,7 +16,7 @@ extern "C" void func_002AF470(GameTaskObject* object)
         return;
     }
 
-    func_00164250(2u, 4u, 0xFu, 0u);
+    func_00164250(2u, 4u, 0xFu, nullptr);
     uint32_t handle = func_0016F170(0x2900u, 6u);
     const float width = 3.3f;
     const float scale = 0.2f;

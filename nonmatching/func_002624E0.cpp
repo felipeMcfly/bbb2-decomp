@@ -10,9 +10,7 @@ extern "C" sceVu0FMATRIX* func_0012E230(int64_t index);
 extern "C" void func_00124C38(sceVu0FMATRIX* destination,
                                 const sceVu0FMATRIX* source);
 extern "C" void* func_0016F170(uint32_t pool, uint32_t size);
-extern "C" void func_0027EC40(void* first, void* second, uint32_t flags,
-                               const sceVu0FMATRIX* transform, uint32_t fifth,
-                               uint32_t sixth);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" int32_t func_002600F0(void* object, uint32_t event);
 
 extern "C" int32_t func_002624E0(GameLeafObject2624E0* object)
@@ -38,7 +36,7 @@ extern "C" int32_t func_002624E0(GameLeafObject2624E0* object)
 
         void* const first = func_0016F170(0x2400, 8);
         void* const second = func_0016F170(0x2400, 1);
-        func_0027EC40(first, second, 0, &transform, 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0, &transform, 0, 0);
 
         object->counter_A48 = 6;
         object->state_27E = static_cast<int8_t>(object->state_27E + 1);

@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 #include "game_leaf_layouts_wave.hpp"
 
-extern "C" void func_00144CF0(uint32_t, int16_t);
+extern "C" void func_00144CF0(uint32_t, int32_t);
 extern "C" void func_00143FA0(uint32_t, int16_t, int32_t);
 
 extern "C" uint32_t func_0030B0F0(GameLeafOwner30AF30* owner)

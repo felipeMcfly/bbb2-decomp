@@ -21,9 +21,9 @@ struct GameLeafObject2AD760
     uint8_t work_2F8[0xA08];
 };
 
-extern "C" uint32_t func_0014ACF0(void* destination, uint32_t size, uint32_t mode);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void* func_0030C270(uint32_t resource, uint32_t parameter);
-extern "C" void* func_0012C520(void);
+extern "C" uint32_t func_0012C520(void);
 extern "C" void func_0027FFA0(uint16_t id, void* position, void* rotation, void* context, uint32_t mode);
 extern "C" void func_0027DB30(void* destination, void* source);
 extern "C" void func_0030E140(void* object);
@@ -43,7 +43,7 @@ extern "C" uint32_t func_002AD760(GameLeafObject2AD760* object)
         if ((result & 0x140) != 0)
         {
             void* model = func_0030C270(object->resource_50, object->resource_54);
-            void* context = func_0012C520();
+            void* context = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0012C520()));
             func_0027FFA0(*(uint16_t*)((uint8_t*)model + 0x20), object->vector_10,
                           object->vector_30, context, 0x1B);
             object->state_2F1 = 1;

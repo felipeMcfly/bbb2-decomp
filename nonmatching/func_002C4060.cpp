@@ -2,7 +2,7 @@
 
 extern "C" {
 sceVu0FVECTOR* func_00149BF0(void* object, uint32_t index, uint32_t count);
-int32_t func_00149CA0(void* object, uint32_t index);
+int32_t func_00149CA0(uint32_t object, uint32_t index);
 void func_00123EF0(sceVu0FVECTOR* destination, const sceVu0FVECTOR* left,
                    const sceVu0FVECTOR* right);
 void func_00124200(sceVu0FVECTOR* destination, const sceVu0FVECTOR* source);
@@ -29,10 +29,10 @@ extern "C" int32_t func_002C4060(GameLeafObject2C* object)
     if ((object->flags_2476 & 1) != 0) {
         uint8_t* current_object = bytes;
         for (uint32_t i = 0; i < 8; ++i) {
-            int32_t last = func_00149CA0(current_object + 0xAC, 0);
+            int32_t last = func_00149CA0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(current_object + 0xAC)), 0);
             sceVu0FVECTOR* previous = func_00149BF0(current_object + 0xAC, 0,
                                                      static_cast<uint32_t>(last - 3));
-            int32_t current = func_00149CA0(current_object + 0xAC, 0);
+            int32_t current = func_00149CA0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(current_object + 0xAC)), 0);
             sceVu0FVECTOR* next = func_00149BF0(current_object + 0xAC, 0,
                                                 static_cast<uint32_t>(current - 2));
             sceVu0FVECTOR average;

@@ -3,13 +3,13 @@
 
 extern "C" void func_002DE0E0(int32_t first, int64_t second, const void* source);
 #ifdef _WIN64
-extern "C" void func_0013F5A0(ee_address_t callback);
-extern "C" void func_0013F590(ee_address_t callback);
-extern "C" void func_0013F570(ee_address_t callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 #else
-extern "C" void func_0013F5A0(const void* callback);
-extern "C" void func_0013F590(const void* callback);
-extern "C" void func_0013F570(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_002DDE40(void);
 extern "C" void func_002DDDE0(void);
 extern "C" void func_002DDDD0(void);
@@ -48,9 +48,9 @@ extern "C" uint32_t func_002DDC50(void)
     func_0013F590(0x002DDDE0u);
     func_0013F570(0x002DDDD0u);
 #else
-    func_0013F5A0((const void*)&func_002DDE40);
-    func_0013F590((const void*)&func_002DDDE0);
-    func_0013F570((const void*)&func_002DDDD0);
+    func_0013F5A0(0x002DDE40u);
+    func_0013F590(0x002DDDE0u);
+    func_0013F570(0x002DDDD0u);
 #endif
     return 1;
 }

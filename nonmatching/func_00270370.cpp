@@ -1,6 +1,8 @@
 // Provisional C++98 reconstruction from the exported instruction listing.
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
+#include "ee_vu0_types.hpp"
+#include <cstring>
 
 typedef uint8_t undefined1;
 typedef uint16_t undefined2;
@@ -20,17 +22,17 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00122C80(...);
+extern "C" float func_00122C80(const void*, const void*);
 extern "C" float func_00123128(const void*, const void*);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" void func_00123FF0(float, void*, int32_t);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
-extern "C" int32_t func_0025EE20(...);
-extern "C" uint32_t func_0025EE30(...);
+extern "C" int32_t func_0025EE20(void*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_002600F0(...);
-extern "C" int32_t func_00279390(...);
+extern "C" uint8_t func_00279390(void*, sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" uint32_t func_002903B0(...);
 extern "C" uint32_t func_00290420(...);
 extern "C" int32_t func_002CB350(...);
@@ -46,9 +48,8 @@ long func_00270370(undefined8 param_1)
   int iVar5;
   float fVar7;
   DecompilerVector auVar8;
-  DecompilerVector auStack_30;
-  DecompilerVector auStack_20;
-  DecompilerVector auStack_10;
+  sceVu0FVECTOR auStack_30;
+  sceVu0FVECTOR auStack_20, auStack_10;
   
   iVar5 = (int)param_1;
   cVar1 = *(char *)(iVar5 + 0x27e);
@@ -63,22 +64,20 @@ long func_00270370(undefined8 param_1)
         auVar8 = _sqc2(auVar8);
         *(DecompilerVector*)(iVar5 + 0xa60) = auVar8;
         if (*(char *)(iVar5 + 0x280) == '\0') {
-          lVar3 = func_00279390(param_1,auStack_10,auStack_20);
+          lVar3 = func_00279390(reinterpret_cast<void*>(param_1), auStack_10, auStack_20);
           if (lVar3 != 0) {
             lVar3 = func_002CB350(*(undefined4 *)(iVar5 + 0x19c));
             if (lVar3 == 0) {
-              auVar8 = _lqc2(auStack_10);
-              auVar8 = _sqc2(auVar8);
-              *(DecompilerVector*)(iVar5 + 0x110) = auVar8;
+              std::memcpy(reinterpret_cast<void*>(static_cast<uintptr_t>(iVar5) + 0x110),
+                          auStack_10, sizeof(auStack_10));
             }
             else {
               func_00123EF0(iVar5 + 0x110,(int)lVar3 + 0xf0,iVar5 + 0xf0);
               func_00124200(iVar5 + 0x110,iVar5 + 0x110);
-              fVar7 = (float)func_00122C80(iVar5 + 0x110,auStack_10);
+              fVar7 = (float)func_00122C80(reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5) + 0x110), auStack_10);
               if (fVar7 < 0.67f) {
-                auVar8 = _lqc2(auStack_10);
-                auVar8 = _sqc2(auVar8);
-                *(DecompilerVector*)(iVar5 + 0x110) = auVar8;
+                std::memcpy(reinterpret_cast<void*>(static_cast<uintptr_t>(iVar5) + 0x110),
+                            auStack_10, sizeof(auStack_10));
               }
             }
           }
@@ -88,7 +87,7 @@ long func_00270370(undefined8 param_1)
           auVar8 = _sqc2(auVar8);
           *(DecompilerVector*)(iVar5 + 0x110) = auVar8;
         }
-        func_0025EE30(param_1,0x18);
+        func_0025EE30(reinterpret_cast<void*>(param_1),0x18);
         *(undefined4 *)(iVar5 + 0xa48) = 0;
         *(byte *)(iVar5 + 0x48c) = *(byte *)(iVar5 + 0x48c) & 0xfe;
         *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
@@ -107,8 +106,7 @@ long func_00270370(undefined8 param_1)
       *(undefined4 *)(iVar5 + 0xa48) = 0;
       *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
     }
-    func_00123FF0((*(float *)(iVar5 + 0x41c) * 2.0f - *(float *)(iVar5 + 0xa60)) / 5.0f,&auStack_30,
-                 iVar5 + 0x110);
+    func_00123FF0((*(float *)(iVar5 + 0x41c) * 2.0f - *(float *)(iVar5 + 0xa60)) / 5.0f, auStack_30, reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5 + 0x110)));
     func_00123F20(iVar5 + 0xf0,iVar5 + 0xf0,auStack_30);
     if (*(int *)(iVar5 + 0xa48) == 3) {
       func_002903B0(*(undefined2 *)(iVar5 + 0xc),*(int *)(iVar5 + 0x290) + 0x10);
@@ -132,7 +130,7 @@ long func_00270370(undefined8 param_1)
       }
     }
     *(byte *)(iVar5 + 0x484) = *(byte *)(iVar5 + 0x484) & 0xef | 0x10;
-    func_0025EE30(param_1,0x19);
+    func_0025EE30(reinterpret_cast<void*>(param_1),0x19);
     *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
   }
   if ((long)((ulong)*(byte *)(iVar5 + 0x487) << 0x39) < 0) {
@@ -155,7 +153,7 @@ long func_00270370(undefined8 param_1)
   }
   if (lVar3 == 0) {
     *(byte *)(iVar5 + 0x4bf) = *(byte *)(iVar5 + 0x4bf) & 0x7f | 0x80;
-    lVar3 = func_0025EE20(param_1);
+    lVar3 = func_0025EE20(reinterpret_cast<void*>(param_1));
     if (lVar3 == 0) {
       return 0;
     }

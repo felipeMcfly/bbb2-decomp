@@ -10,7 +10,7 @@ extern "C" void func_0013F530();
 extern "C" void func_00123F20(sceVu0FMATRIX,sceVu0FMATRIX,sceVu0FMATRIX);
 extern "C" uint32_t func_0016F170(uint32_t,uint32_t);
 extern "C" void func_0027EC70(uint32_t,uint32_t,uint32_t,void*,uint32_t,uint32_t);
-extern "C" uint32_t func_00291250(uint32_t,uint32_t,void*,uint32_t,uint32_t);
+extern "C" int32_t func_00291250(float, int32_t, const void*, uint32_t, int32_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(float,float,float,sceVu0FVECTOR);
 #endif
@@ -35,7 +35,7 @@ extern "C" int32_t func_00225140(GameLeafObject225140* object)
             *(float*)&copy[9]=*(float*)&words[9]*-10.0f+*(float*)&copy[9];
             *(float*)&copy[10]=*(float*)&words[10]*-10.0f+*(float*)&copy[10];
             uint32_t a=func_0016F170(0x1000,0), b=func_0016F170(0x1000,1);
-            func_0027EC70(a,b,0xF,copy,0,0); func_00291250(0x428C0000u,0x26B,words+0x0C,0,0x80); func_0013F530();
+            func_0027EC70(a,b,0xF,copy,0,0); func_00291250(70.0f, 0x26B, words+0x0C, 0, 0x80); func_0013F530();
             float x=*(float*)&words[8];
             func_00124C48(-x*10.0f,-*(float*)&words[9]*10.0f,-*(float*)&words[10]*10.0f,(float*)(words+0x7C));
             func_00124C48(-x*10.0f,-*(float*)&words[9]*10.0f,-*(float*)&words[10]*10.0f,(float*)(words+0x58));

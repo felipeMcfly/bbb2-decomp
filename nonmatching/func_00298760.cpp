@@ -8,7 +8,7 @@ extern "C" uint32_t func_00149BF0(uint32_t* table, int32_t selector, uint32_t mo
 extern "C" void func_0027DAF0(GameLeafObject298760* object);
 extern "C" void func_0027DB10(GameLeafObject298760* object);
 extern "C" int32_t func_0027DC60(GameLeafObject298760* object, uint32_t value);
-extern "C" void func_0027DAE0(GameLeafObject298760* object, int32_t enabled);
+extern "C" void func_0027DAE0(void*, uint32_t);
 
 extern "C" int32_t func_00298760(GameLeafObject298760* object)
 {

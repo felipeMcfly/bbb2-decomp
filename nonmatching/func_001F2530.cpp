@@ -18,7 +18,7 @@ extern "C" void func_0027DDD0(void* object, void* first, void* second, int32_t f
 extern "C" int32_t func_0027DC60(void* object, void* owner);
 extern "C" int32_t func_0027C1A0(void* object);
 extern "C" void func_0013F530();
-extern "C" void func_0027DAE0(void* object, int32_t value);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void* func_002CB350(uint32_t key);
 
 extern "C" int32_t func_001F2530(Func1F2530Object* object)

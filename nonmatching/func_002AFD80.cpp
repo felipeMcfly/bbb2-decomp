@@ -15,7 +15,7 @@ extern "C" void func_00124C48(float, float, float, void*);
 #endif
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" void func_00257190(GameTaskObject*, uint32_t);
-extern "C" void func_002789A0(float, GameTaskObject*);
+extern "C" void func_002789A0(float, void*);
 
 static uint8_t* bytes_002AFD80(GameTaskObject* actor)
 {

@@ -5,7 +5,7 @@
 extern "C" uint32_t func_0012A890(void);
 extern "C" uint32_t func_0012A8A0(uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_0012A8F0(uint32_t);
-extern "C" uint32_t func_00127BE0(uint32_t);
+extern "C" void func_00127BE0(uint32_t value);
 extern "C" uint32_t func_00131AD0(void);
 extern "C" void func_00131B10(uint32_t);
 extern "C" void func_00131B30(int32_t, uint32_t);

@@ -4,11 +4,10 @@ extern "C" uint32_t func_002CB350(uint32_t key);
 extern "C" uint32_t func_0027C1A0(void* object);
 extern "C" void func_0013F530(void);
 extern "C" void func_00123FF0(float scale, float* source, float* destination);
-extern "C" uint32_t func_00149F30(uint8_t* result, float* first, float* second,
-                                  uint32_t flags, uint32_t a, uint32_t b);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(float* first, uint8_t* second);
 extern "C" void func_00124180(float x, float y, float z, float* matrix);
-extern "C" void func_001460C0(uint32_t object);
+extern "C" void func_001460C0(void*);
 extern "C" void func_00144DA0(uint32_t object);
 extern "C" void func_001241C8(float* matrix);
 extern "C" uint32_t func_00149BF0(GameLeafActorTaskWave* actor, uint32_t a, uint32_t b);
@@ -51,8 +50,8 @@ extern "C" int32_t func_00222EC0(GameLeafActorTaskWave* actor)
     float transformed[4];
     for (uint32_t i=0;i<4;++i) transformed[i]=*reinterpret_cast<float*>(p+0x40+i*4);
     func_00123FF0(-100.0f, transformed, transformed);
-    uint8_t result[16];
-    if (func_00149F30(result,reinterpret_cast<float*>(p+0x50),transformed,0x880,0,1))
+    uint8_t result[32]{};
+    if (func_00149F30(result,reinterpret_cast<float*>(p+0x50),transformed,0x880, nullptr,1))
     {
         const float distance=func_00123128(reinterpret_cast<float*>(p+0x50),result);
         *reinterpret_cast<float*>(p+0x244)=distance/100.0f;
@@ -68,7 +67,7 @@ extern "C" int32_t func_00222EC0(GameLeafActorTaskWave* actor)
                   *reinterpret_cast<float*>(p+0x240),reinterpret_cast<float*>(p+0x60));
     uint32_t owner=*reinterpret_cast<uint32_t*>(p+4);
     for(uint32_t i=0;i<8;++i) *reinterpret_cast<uint32_t*>(owner+0x10+i*4)=*reinterpret_cast<uint32_t*>(p+0x60+i*4);
-    func_001460C0(owner); func_00144DA0(owner);
+    func_001460C0(reinterpret_cast<void*>(owner)); func_00144DA0(owner);
     func_001241C8(reinterpret_cast<float*>(p+0x250));
     func_00124C38(reinterpret_cast<float*>(p+0x250),reinterpret_cast<float*>(func_00149BF0(actor,0,0)+0x30));
     func_001241C8(reinterpret_cast<float*>(p+0x290));

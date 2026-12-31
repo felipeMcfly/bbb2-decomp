@@ -4,7 +4,7 @@
 extern "C" {
 void* func_00149BF0(uint8_t*, uint32_t, uint32_t);
 void func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR);
-void func_00123FF0(sceVu0FVECTOR, const sceVu0FVECTOR, float);
+void func_00123FF0(float, void*, const void*);
 void func_001484A0(uint32_t, uint32_t, uint32_t);
 void func_00148480(uint32_t, uint32_t, uint32_t);
 }
@@ -34,9 +34,9 @@ extern "C" void func_002C11C0(GameLeafActorTaskWave* task)
                 func_00124200(object[0], object[0]);
                 func_00124200(object[1], object[1]);
                 func_00124200(object[2], object[2]);
-                func_00123FF0(object[0], object[0], 0.01f);
-                func_00123FF0(object[1], object[1], 0.01f);
-                func_00123FF0(object[2], object[2], 0.01f);
+                func_00123FF0(0.01f, object[0], object[0]);
+                func_00123FF0(0.01f, object[1], object[1]);
+                func_00123FF0(0.01f, object[2], object[2]);
                 if (id <= 0x1B || id == 0x23)
                     object[3][0] = (*source_c)[0], object[3][1] = (*source_c)[1],
                     object[3][2] = (*source_c)[2], object[3][3] = (*source_c)[3];

@@ -20,13 +20,13 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00122C80(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" float func_00122C80(const void*, const void*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
-extern "C" uint32_t func_00256670(...);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_0025B440(...);
-extern "C" uint32_t func_0025EE30(...);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_002600F0(...);
 extern "C" int32_t func_00266FC0(...);
 extern "C" uint32_t func_00267800(...);
@@ -43,9 +43,10 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
   byte bVar3;
   int iVar4;
   float fVar5;
-  undefined4 uVar6;
+  float uVar6;
   DecompilerVector auVar7;
-  undefined8 uStack_10;
+  alignas(16) uint64_t vector_slot[2]{};
+  uint64_t& uStack_10 = vector_slot[0];
   undefined4 uStack_8;
   undefined4 uStack_4;
   
@@ -73,10 +74,10 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
     if (fVar5 <= 0.0f) {
       uStack_8 = 0x3f800000;
     }
-    fVar5 = (float)func_00122C80(iVar4 + 0x110,&uStack_10);
+    fVar5 = (float)func_00122C80(reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar4) + 0x110), &uStack_10);
     if (fVar5 < 0.0f) {
       if (param_14 == '\0') {
-        func_00123FF0(0xbf800000,iVar4 + 0x110,&uStack_10);
+        func_00123FF0(-0x1.0000000000000p+0f, reinterpret_cast<void*>(static_cast<uintptr_t>(iVar4 + 0x110)), &uStack_10);
       }
       *(byte *)(iVar4 + 0x48e) = *(byte *)(iVar4 + 0x48e) & 0xdf;
     }
@@ -98,7 +99,7 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
     if (-1 < (long)param_4) {
       uVar6 = func_00256670(*(undefined4 *)(iVar4 + 0x2dc),param_4 & 0xffff,0);
     }
-    func_00123FF0(uVar6,iVar4 + 0x130,&uStack_10);
+    func_00123FF0(uVar6, reinterpret_cast<void*>(static_cast<uintptr_t>(iVar4 + 0x130)), &uStack_10);
     uVar1 = ((ulong)*(byte *)(iVar4 + 0x484) & 0xf) >> 2;
     if (uVar1 < 3) {
       param_10 = param_9;
@@ -110,7 +111,7 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
       param_10 = param_7;
     }
     uVar6 = func_00256670(*(undefined4 *)(iVar4 + 0x2dc),param_10,0);
-    *(undefined4 *)(iVar4 + 0x134) = uVar6;
+    *(float *)(iVar4 + 0x134) = uVar6;
     if ((long)((ulong)*(byte *)(iVar4 + 0x4bd) << 0x38) < 0) {
       *(float *)(iVar4 + 0x134) = *(float *)(iVar4 + 0x134) * 1.2f;
     }
@@ -118,10 +119,10 @@ long func_00267F30(undefined8 param_1,undefined8 param_2,undefined8 param_3,ulon
       *(byte *)(iVar4 + 0x48e) = *(byte *)(iVar4 + 0x48e) & 0xdf;
     }
     if ((long)((ulong)*(byte *)(iVar4 + 0x48e) << 0x3a) < 0) {
-      func_0025EE30(param_1,param_3);
+      func_0025EE30(reinterpret_cast<void*>(param_1),param_3);
     }
     else {
-      func_0025EE30(param_1,param_2);
+      func_0025EE30(reinterpret_cast<void*>(param_1),param_2);
     }
     func_0025B440(param_1);
     func_00267800(param_1,iVar4 + 0x130);

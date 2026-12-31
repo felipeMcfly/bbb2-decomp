@@ -7,6 +7,7 @@
 #include "pc_memcard.hpp"
 #include "pc_runtime_memory.hpp"
 #include "pc_tasks.hpp"
+#include "pc_vu1.hpp"
 #include "game_main_loop_layouts.hpp"
 
 #ifdef BLEACH_HAS_RECOMP_FALLBACK
@@ -16,6 +17,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <optional>
@@ -43,6 +45,7 @@ extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" uint32_t func_00137CD0(uint32_t);
 extern "C" uint32_t func_001A14C0();
 extern "C" void* func_00125CB0(uint32_t);
+extern "C" void func_00313780(void* memory, uint32_t size);
 extern "C" void func_00149AB0(uint32_t, uint16_t);
 extern "C" uint32_t func_0013F9F0(uint32_t, uint32_t, uint16_t, uint16_t, uint32_t, uint32_t);
 extern "C" void func_00125D20();
@@ -250,6 +253,13 @@ uint32_t* init_ee_tasks(bool frame_test)
     head = 0;
     *ee_data_pointer<ee_address_t>(0x00340824) = 0;
 
+    // EE boot allocates the effects pool at 0x0012C234..0x0012C244.
+    constexpr uint32_t effects_heap_size = 0x00100000;
+    func_00313780(func_00125CB0(effects_heap_size), effects_heap_size);
+    if (!*ee_data_pointer<ee_address_t>(0x00340A68u)) {
+        return nullptr;
+    }
+
     func_0013F330();
     if (arena <= engine_heap_base || arena > engine_heap_base + engine_heap_size - task_heap_size) {
         return nullptr;
@@ -405,6 +415,8 @@ std::span<const std::byte> read_frame_dma(std::uint32_t address, std::size_t siz
 bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
 {
     auto& frames = *static_cast<EngineFrames*>(context);
+    static const bool profile = std::getenv("PC_BATTLE_PROFILE") != nullptr;
+    const auto started = profile ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
     frames.elapsed = time.elapsed_seconds;
     if (frames.test && frames.ticks == frame_test_count) {
         return false;
@@ -426,7 +438,7 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
         }
     }
 #ifdef BLEACH_HAS_RECOMP_FALLBACK
-    if (!frames.test && !bleach::pc::fallback::service_audio_stream_requests()) {
+    if (!frames.test && !bleach::pc::fallback::service_audio_stream_requests(frames.audio)) {
         std::fputs("Invalid EE audio stream request list.\n", stderr);
         frames.failed = true;
         return false;
@@ -468,6 +480,7 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
         return false;
     }
 
+    const auto gs_start = profile ? std::chrono::steady_clock::now() : started;
     const auto accumulate_gs = [&](const pc_hal::GsFrameStats& stats) {
         frames.gs.gif_tags += stats.gif_tags;
         frames.gs.primitives += stats.primitives;
@@ -497,11 +510,13 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
         }
         pc_hal::GsFrameStats stats{};
         // Some callbacks allocate REF payloads downwards from the buffer limit.
-        const FrameDmaMemory memory{begin, record.cursor_after_callbacks,
+        const auto end = begin + static_cast<uint32_t>(packet_size);
+        const FrameDmaMemory memory{begin, end,
                                     record.buffer_limit - static_cast<uint32_t>(tail_size),
                                     record.buffer_limit};
-        if (!pc_hal::draw_gs_frame(begin, record.cursor_after_callbacks,
-                                   record.value_16, record.value_18, read_frame_dma, &memory, stats)) {
+        if (!pc_hal::draw_composited_gs_frame(begin, record.cursor_after_callbacks, end,
+                                              record.value_16, record.value_18, record.value_14,
+                                              read_frame_dma, &memory, stats)) {
             std::fprintf(stderr, "Invalid DMA/GIF chain in EE frame %u, record %zu.\n",
                          frames.ticks, i);
             frames.failed = true;
@@ -522,6 +537,17 @@ bool dispatch_engine_frame(pc_hal::FrameTime time, void* context) noexcept
             return false;
         }
         accumulate_gs(stats);
+    }
+    const auto battle = profile ? *bleach::pc::ee_data_pointer<uint32_t>(0x00340978) : 0;
+    const bool in_battle = battle >= 0x00400000 && battle < 0x01ffff00;
+    pc_hal::detail::Vu1::finish_profile_frame(frames.ticks, in_battle);
+    if (in_battle) {
+        const auto ended = std::chrono::steady_clock::now();
+        const auto gs_ms = std::chrono::duration<double, std::milli>(ended - gs_start).count();
+        const auto engine_ms = std::chrono::duration<double, std::milli>(ended - started).count();
+        const auto gate = *bleach::pc::ee_data_pointer<uint16_t>(battle);
+        std::fprintf(stderr, "BPERF %u %.4f %.4f %.4f %u\n",
+                     frames.ticks, time.delta_seconds * 1000, engine_ms, gs_ms, gate);
     }
     if (frames.test && ready_count != 1) {
         std::fputs("Expected one EE packet per engine tick.\n", stderr);
@@ -607,10 +633,8 @@ int wmain(int argc, wchar_t* argv[])
                 return 1;
             }
 #ifdef BLEACH_HAS_RECOMP_FALLBACK
-            auto xa = assets.open("cdrom0:\\XA\\XA.PAK");
-            xa.seekg(0, std::ios::end);
-            const auto xa_size = xa.tellg();
-            if (!bleach::pc::fallback::initialize_audio_stream_requests(xa_size > 0 ? uint64_t(xa_size) : 0)) {
+            audio.open_xa_archive();
+            if (!bleach::pc::fallback::initialize_audio_stream_requests()) {
                 std::fputs("Could not initialize the EE audio stream request pool.\n", stderr);
                 return 1;
             }

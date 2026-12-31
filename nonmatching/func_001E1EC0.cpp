@@ -13,9 +13,9 @@ struct GameLeafTransition1E1EC0
 };
 
 extern "C" uint32_t func_00149BF0(uint32_t, int32_t, int32_t);
-extern "C" uint32_t func_0012E030(int64_t);
-extern "C" uint32_t func_0012E090(int64_t);
-extern "C" void func_00124FE0(float*, uint32_t, uint32_t, uint32_t);
+extern "C" uint32_t func_0012E030(int32_t selector);
+extern "C" uint32_t func_0012E090(int32_t selector);
+extern "C" void func_00124FE0(void*, const void*, uint32_t, uint32_t);
 extern "C" void func_0013F530(void);
 
 extern "C" uint32_t func_001E1EC0(GameLeafTransition1E1EC0* self)
@@ -53,12 +53,12 @@ extern "C" uint32_t func_001E1EC0(GameLeafTransition1E1EC0* self)
     object = func_00149BF0(self->owner_00 + 0x28c, 0, 0);
     a = func_0012E030(-1);
     b = func_0012E090(-1);
-    func_00124FE0(first, object + 0x30, a, b);
+    func_00124FE0(first, reinterpret_cast<const void*>(static_cast<uintptr_t>(object + 0x30)), a, b);
 
     object = func_00149BF0(self->owner_00 + 0x28c, 0, 1);
     a = func_0012E030(-1);
     b = func_0012E090(-1);
-    func_00124FE0(second, object + 0x30, a, b);
+    func_00124FE0(second, reinterpret_cast<const void*>(static_cast<uintptr_t>(object + 0x30)), a, b);
 
     current = second[0] - first[0];
     if (current < 0.0f) current = -current;
@@ -68,7 +68,7 @@ extern "C" uint32_t func_001E1EC0(GameLeafTransition1E1EC0* self)
     object = func_00149BF0(self->owner_00 + 0x28c, 0, 1);
     a = func_0012E030(-1);
     b = func_0012E090(-1);
-    func_00124FE0(first, object + 0x30, a, b);
+    func_00124FE0(first, reinterpret_cast<const void*>(static_cast<uintptr_t>(object + 0x30)), a, b);
     target = (float)self->width_0C * 0.5f;
     self->x_04 = (int32_t)(first[0] - target);
     self->y_08 = (int32_t)(first[1] - target);

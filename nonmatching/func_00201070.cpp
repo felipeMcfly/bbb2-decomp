@@ -6,7 +6,7 @@ extern "C" uint32_t func_001BE820();
 extern "C" int32_t func_0014E430(uint32_t resource);
 extern "C" int32_t func_00125C00(uint32_t size);
 extern "C" uint32_t func_0014E440(uint32_t resource, int16_t index);
-extern "C" void func_001531C0(float value, sceVu0FVECTOR* vector, uint32_t state, uint32_t flags);
+extern "C" void func_001531C0(uint32_t);
 extern "C" void func_00153160(uint32_t vector, uint32_t animation);
 extern "C" void func_0013F5A0(uint32_t address);
 extern "C" void func_0013F5B0(uint32_t address, uint32_t size);
@@ -38,7 +38,7 @@ extern "C" uint32_t func_00201070(GameLeafOwner201070* owner)
     for (int16_t index = 0; index < record_count; ++index) {
         uint32_t record = owner->records_00 + static_cast<uint32_t>(index) * 0xA0u;
         sceVu0FVECTOR* vector = reinterpret_cast<sceVu0FVECTOR*>(record);
-        func_001531C0(6.0f, vector, state_a, 0u);
+        func_001531C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vector)));
         uint32_t animation = func_0014E440(state_a, index);
         func_00153160(record, animation);
     }

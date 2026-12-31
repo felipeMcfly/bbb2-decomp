@@ -82,13 +82,13 @@ extern "C" uint32_t func_002ABBF0(GameLeafObject2ABBF0* self)
     }
 update:
     {
-        sceVu0FVECTOR work;
+        sceVu0FVECTOR work[4]{};
         sceVu0FVECTOR translation;
         func_00124C48(&translation, 0.0f, 0.0f, 0.0f);
-        func_00123918(&work, &translation, &self->vector_030);
-        func_00124C38(&work, &self->vector_010);
+        func_00123918(work, &translation, &self->vector_030);
+        func_00124C38(work, &self->vector_010);
         *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(self) + 0x254) =
-            func_0027DC60(reinterpret_cast<uint8_t*>(self) + 0x50, &work);
+            func_0027DC60(reinterpret_cast<uint8_t*>(self) + 0x50, work);
     }
     return 0;
 }

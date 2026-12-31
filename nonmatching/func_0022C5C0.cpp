@@ -10,7 +10,7 @@ struct GameObject22C5C0
     uint32_t resource_234;
 };
 
-extern "C" uint32_t func_0013F380(void*);
+extern "C" uint32_t func_0013F380(void);
 extern "C" void func_0015AD90(int32_t, int32_t);
 extern "C" void func_0027C1F0(void*);
 extern "C" void func_003103A0(void*);
@@ -18,7 +18,7 @@ extern "C" void func_00125B50(uint32_t);
 
 extern "C" void func_0022C5C0(GameObject22C5C0* object)
 {
-    if (func_0013F380(object) != 0) {
+    if (func_0013F380() != 0) {
         if (object->resource_40 != -1)
             func_0015AD90(object->resource_40, 0);
         func_0027C1F0(object->subobject_A0);

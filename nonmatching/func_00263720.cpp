@@ -13,7 +13,7 @@ extern "C" void func_00124C48(float, float, float, EeVector128*);
 extern "C" float func_00124200(const EeVector128*, const EeVector128*);
 extern "C" float func_00122C80(const EeVector128*, const EeVector128*);
 extern "C" void func_00123FF0(float, EeVector128*, const EeVector128*);
-extern "C" void* func_0016F1B0(void);
+extern "C" uint32_t func_0016F1B0(void);
 extern "C" void* func_0030C270(void*, int32_t);
 extern "C" void func_0025AF10(void*, uint16_t, int32_t);
 extern "C" void func_0027EF30(uint32_t, const EeVector128*, int32_t, int32_t);
@@ -77,7 +77,7 @@ extern "C" int32_t func_00263720(void* object)
             bytes[0x48E] = static_cast<uint8_t>((bytes[0x48E] & 0xDFu) | 0x20u);
         }
 
-        void* asset_set = func_0016F1B0();
+        void* asset_set = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0016F1B0()));
         void* asset = func_0030C270(asset_set, 8);
         func_0025AF10(object, *reinterpret_cast<uint16_t*>(
             static_cast<unsigned char*>(asset) + 0x0E), 0);

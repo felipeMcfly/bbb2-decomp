@@ -18,7 +18,7 @@ extern "C" void func_00123EF0(float*, float*, float*);
 extern "C" void func_00124200(sceVu0FVECTOR, sceVu0FVECTOR);
 extern "C" void* func_002CB350(uint32_t);
 extern "C" void func_002BCAD0(sceVu0FVECTOR, sceVu0FVECTOR, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" uint32_t func_002915F0(uint32_t, uint32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" int32_t global_00340398;
 extern "C" int32_t global_0034039C;
 extern "C" float global_003403A0;
@@ -72,11 +72,11 @@ extern "C" int32_t func_002BC2B0(GameLeafCallback2BC2B0* self)
             }
             func_002BCAD0(direction, rotation, self->owner_30, *(uint32_t*)((uint8_t*)self + 0x38),
                 *(uint32_t*)((uint8_t*)self + 0x3C), self->resource_48, self->attachment_40);
-            self->secondary_4C = func_002915F0(0x428C0000u, 0x38Du, self, self->secondary_4C, 0x80u);
+            self->secondary_4C = func_002915F0(70.0f, 0x38Du, self, self->secondary_4C, 0x80u);
         } else {
             --self->timer_46;
-            self->secondary_4C = func_002915F0(0x428C0000u, 0x38Du, self, self->secondary_4C, 0x80u);
+            self->secondary_4C = func_002915F0(70.0f, 0x38Du, self, self->secondary_4C, 0x80u);
         }
-    } else self->secondary_4C = func_002915F0(0x428C0000u, 0x38Du, self, self->secondary_4C, 0x80u);
+    } else self->secondary_4C = func_002915F0(70.0f, 0x38Du, self, self->secondary_4C, 0x80u);
     return 0;
 }

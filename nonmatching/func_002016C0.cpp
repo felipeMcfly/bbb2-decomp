@@ -12,7 +12,7 @@ extern "C" void func_00123EF0(EeVector128*, const EeVector128*, const void*);
 #ifndef _WIN64
 extern "C" void func_00124C48(EeVector128*, float, float, float);
 #endif
-extern "C" void func_0014ACF0(void*, int32_t, int32_t);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void func_0030E140(void*);
 extern "C" void func_0030E420(void*);
 

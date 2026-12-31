@@ -1,6 +1,6 @@
 #include "ee_vu0_types.hpp"
 
-extern "C" uint32_t func_0014ACF0(void*, uint32_t, ...);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void* func_0027D580();
 extern "C" void* func_0027D5B0();
 extern "C" void func_0027EC70(void*, void*, int32_t, void*, int32_t, int32_t);
@@ -34,7 +34,7 @@ extern "C" int32_t func_0022F8D0(uint8_t* self)
             *reinterpret_cast<int32_t*>(self + 0x2B0) = countdown - 1;
         }
     } else if (state == 1 || state == 0) {
-        uint32_t flags = func_0014ACF0(self + 0x1C0, 0xA00);
+        uint32_t flags = func_0014ACF0(self + 0x1C0, 0xA00, 1);
         if ((flags & 0x120) != 0) {
             uint32_t value = *reinterpret_cast<uint32_t*>(*reinterpret_cast<uint32_t*>(self + 0x1C0) + 4);
             *reinterpret_cast<uint32_t*>(self + 0x44) = value;

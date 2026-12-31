@@ -3,7 +3,7 @@
 
 extern "C" uint32_t func_002CB350(uint32_t value);
 extern "C" uint32_t func_00149BF0(uint32_t address, int32_t zero, int32_t mode);
-extern "C" void func_0030E140(uint32_t address);
+extern "C" void func_0030E140(void*);
 
 struct Func00201E00Object
 {
@@ -33,7 +33,7 @@ extern "C" int32_t func_00201E00(Func00201E00Object* object)
     }
     else if (object->secondary_count_1A4 > 0)
     {
-        func_0030E140(bleach::pc::ee_address(object->vector_words_034));
+        func_0030E140(reinterpret_cast<void*>(bleach::pc::ee_address(object->vector_words_034)));
         --object->secondary_count_1A4;
     }
     return 0;

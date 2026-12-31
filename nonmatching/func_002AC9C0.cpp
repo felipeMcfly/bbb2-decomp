@@ -3,9 +3,9 @@
 extern "C" int32_t func_0024C590();
 extern "C" int32_t func_00234E30();
 extern "C" GameLeafObject2ACContext* func_0013F470();
-extern "C" uint64_t func_0030EE00(float scale_x, float scale_y, float scale_z,
-                                    void* destination, void* owner,
-                                    uint32_t arg2, uint32_t arg3);
+extern "C" int32_t func_0030EE00(float scale_x, float scale_y, float scale_z,
+                                    void* destination, const void* owner,
+                                    int32_t arg2, int32_t arg3);
 extern "C" void func_0030DFB0(void* transform, uint32_t resource,
                                uint16_t selector, uint32_t mode, uint32_t context);
 extern "C" void func_0030E140(void* transform);

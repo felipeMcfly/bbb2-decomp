@@ -5,7 +5,7 @@ extern "C" {
 int32_t func_00149D00(GameLeafActorTaskWave*, int32_t, int32_t);
 float* func_00145960(uint32_t);
 void func_001240D0(sceVu0FVECTOR, const sceVu0FVECTOR, const float*);
-int32_t func_0014A370(float, float*, const sceVu0FVECTOR, int32_t, int32_t);
+int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 void func_00145330(uint32_t, uint32_t, const sceVu0FVECTOR, int32_t);
 extern const float global_0032F390[3][4];
 extern const float global_0032F3C0[3][4];
@@ -20,7 +20,7 @@ void func_002508C0(GameLeafActorTaskWave* task)
     float prior_y = task->transform_F0[1] - 5.0f;
     float ray_y;
     float best;
-    float hit[4];
+    float hit[8]{};
     float transformed[4];
     uint16_t kind = task->kind_27A;
 

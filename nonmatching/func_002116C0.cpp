@@ -5,7 +5,7 @@ extern "C" void func_00148390(uint32_t resource);
 extern "C" void func_00144DA0(uint32_t context);
 extern "C" void func_001241C8(void* matrix);
 extern "C" void func_00124C38(void* destination, const void* source);
-extern "C" void func_001460C0(uint32_t context);
+extern "C" void func_001460C0(void*);
 extern "C" void func_00259AA0(GameTaskObject* object);
 extern "C" void func_001484E0(float x, float y, float z, float alpha,
                                 uint32_t context);
@@ -50,7 +50,7 @@ extern "C" int32_t func_002116C0(GameLeafUpdate2116C0* update)
             func_00124C38(reinterpret_cast<uint8_t*>(
                               static_cast<uintptr_t>(update->context_08)) + 0x10,
                           reinterpret_cast<const uint8_t*>(owner) + 0xF0);
-            func_001460C0(update->context_08);
+            func_001460C0(reinterpret_cast<void*>(update->context_08));
             func_00259AA0(owner);
         }
     }

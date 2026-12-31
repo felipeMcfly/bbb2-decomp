@@ -29,7 +29,7 @@ extern "C" int32_t func_00246280(...);
 extern "C" char func_0024A040(...);
 extern "C" int32_t func_0028C700(...);
 extern "C" int32_t func_0028C830(...);
-extern "C" int32_t func_002A21E0(float, float, float, uint64_t, int32_t, int32_t);
+extern "C" int32_t func_002A21E0(float, float, float, void*, void*, int32_t);
 extern "C" int32_t func_002CB350(...);
 extern "C" uint32_t func_00310220(...);
 
@@ -91,7 +91,8 @@ undefined4 func_0028BC70(int param_1,undefined8 param_2)
            ((*(short *)((int)lVar5 + 0xc) == 0x1200 && (*(int *)((int)lVar5 + 0x498) != 0)))) {
           fVar10 = fVar10 + 100.0f;
         }
-        lVar5 = func_002A21E0(*(float *)(iVar2 + 4) + fVar10,offsetY,offsetZ,param_2,iVar8 + 0x8c0,
+        lVar5 = func_002A21E0(*(float *)(iVar2 + 4) + fVar10,offsetY, offsetZ, reinterpret_cast<void*>(static_cast<uintptr_t>(param_2)),
+                              reinterpret_cast<void*>(static_cast<uintptr_t>(iVar8 + 0x8c0)),
                              uVar7);
         if (lVar5 != 0) {
           bVar3 = false;

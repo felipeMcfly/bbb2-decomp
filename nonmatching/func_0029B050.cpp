@@ -25,9 +25,9 @@ extern "C" void func_00259590(void* output, uint32_t object, uint8_t enabled);
 extern "C" void func_0029AE30();
 extern "C" void func_0029AE20();
 extern "C" void func_0029ADB0();
-extern "C" void func_0013F5A0(const void* address);
-extern "C" void func_0013F590(const void* address);
-extern "C" void func_0013F570(const void* address);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 
 extern "C" uint32_t func_0029B050(Func29B050Input* input)
 {
@@ -58,8 +58,8 @@ extern "C" uint32_t func_0029B050(Func29B050Input* input)
         if (task->value_00C == 0x0700) enabled = static_cast<uint8_t>(func_00164D40(task) == 0);
         func_00259590(input->output_10, task->value_290, enabled);
     }
-    func_0013F5A0(reinterpret_cast<const void*>(&func_0029AE30));
-    func_0013F590(reinterpret_cast<const void*>(&func_0029AE20));
-    func_0013F570(reinterpret_cast<const void*>(&func_0029ADB0));
+    func_0013F5A0(0x0029AE30u);
+    func_0013F590(0x0029AE20u);
+    func_0013F570(0x0029ADB0u);
     return 1;
 }

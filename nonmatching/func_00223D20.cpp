@@ -6,7 +6,7 @@ extern "C" void* func_002CB350(uint32_t);
 extern "C" int32_t func_0027C1A0(void*);
 extern "C" void func_0013F530(void);
 extern "C" void func_00123FF0(float, sceVu0FVECTOR, sceVu0FVECTOR);
-extern "C" void* func_00149F30(void*, void*, void*, uint32_t, int32_t, int32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(void*, void*);
 extern "C" void func_00124180(float, float, float, sceVu0FMATRIX);
 extern "C" void func_001460C0(void*);
@@ -47,7 +47,7 @@ extern "C" int32_t func_00223D20(void* object)
     sceVu0FVECTOR eye; for (int i=0;i<4;++i) eye[i]=*reinterpret_cast<float*>(b+0x40+i*4);
     func_00123FF0(-100.0f, eye, eye);
     sceVu0FMATRIX hit;
-    if (func_00149F30(hit, b+0x50, eye, 0x880, 0, 1)) {
+    if (func_00149F30(hit, b+0x50, eye, 0x880, nullptr, 1)) {
         *reinterpret_cast<float*>(b+0x244)=func_00123128(b+0x50,hit)/100.0f;
         if ((*reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(hit)+0x10)&0x20) && *reinterpret_cast<float*>(b+0x244)<=*blend) alternate=true;
     }

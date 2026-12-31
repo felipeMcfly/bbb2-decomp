@@ -5,9 +5,9 @@ extern "C" uint32_t func_0016F170(uint16_t resource, uint16_t value);
 extern "C" void func_0027DDD0(uint8_t* destination, uint32_t first,
                                 uint32_t second, uint16_t flags,
                                 const void* source);
-extern "C" void func_0013F5A0(const void* callback);
-extern "C" void func_0013F590(const void* callback);
-extern "C" void func_0013F570(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_00257670(void);
 extern "C" void func_002575D0(void);
 extern "C" void func_002575C0(void);
@@ -24,8 +24,8 @@ extern "C" uint32_t func_00257760(GameLeafObject257760* object)
         *reinterpret_cast<uint16_t*>(shared + 0x0C), 1);
 
     func_0027DDD0(object->state_60, first, second, object->value_04, source);
-    func_0013F5A0(reinterpret_cast<const void*>(&func_00257670));
-    func_0013F590(reinterpret_cast<const void*>(&func_002575D0));
-    func_0013F570(reinterpret_cast<const void*>(&func_002575C0));
+    func_0013F5A0(0x00257670u);
+    func_0013F590(0x002575D0u);
+    func_0013F570(0x002575C0u);
     return 1;
 }

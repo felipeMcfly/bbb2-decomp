@@ -37,8 +37,9 @@ extern "C" int32_t func_002FCAE0(Func002FCAE0Owner* self)
         if(func_002D7BF0(*reinterpret_cast<float*>(parameters+8)+*reinterpret_cast<float*>(parameters+9),entry,reinterpret_cast<void*>(self->items))!=0)
         {
             sceVu0FVECTOR temporary;func_00123EF0(temporary,entry->transform_00,reinterpret_cast<sceVu0FVECTOR*>(self->items));
-            func_00123818(3.1415927f,entry->result_40,temporary);
-            func_00124100(entry->rotation_20,entry->rotation_20,entry->result_40);
+            sceVu0FMATRIX rotation;
+            func_00123818(3.1415927f,rotation,temporary);
+            func_00124100(entry->rotation_20,entry->rotation_20,rotation);
             func_00123FF0(-1.0f,entry->rotation_20,entry->rotation_20);
         }
         for(int k=i+1;k<self->count_13;++k)

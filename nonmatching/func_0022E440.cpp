@@ -31,7 +31,7 @@ extern "C" int32_t func_0022E440(uint8_t* object)
     sceVu0FVECTOR local_position;
     sceVu0FMATRIX local_matrix;
     sceVu0FVECTOR source_position;
-    sceVu0FVECTOR transformed;
+    sceVu0FVECTOR transformed[4]{};
     sceVu0FVECTOR blend;
     sceVu0FVECTOR output;
     sceVu0FVECTOR work;
@@ -58,10 +58,10 @@ extern "C" int32_t func_0022E440(uint8_t* object)
             *reinterpret_cast<uint32_t*>(&source_position[2]) = *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(resource) + 0x38);
             *reinterpret_cast<uint32_t*>(&source_position[3]) = *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(resource) + 0x3C);
             func_00124610(&matrix_work, object);
-            func_00123918(&transformed, reinterpret_cast<const sceVu0FVECTOR*>(object + 0x30), &source_position);
-            func_00124610(&blend, &transformed);
+            func_00123918(transformed, reinterpret_cast<const sceVu0FVECTOR*>(object + 0x30), &source_position);
+            func_00124610(&blend, transformed);
             func_00124A20(0.04f, &matrix_work, &matrix_work, &blend);
-            func_00124580(&transformed, &matrix_work);
+            func_00124580(transformed, &matrix_work);
             func_00123FF0(2.0f, reinterpret_cast<sceVu0FVECTOR*>(object + 0x90), &work);
             (void)output;
         }

@@ -17,7 +17,7 @@ extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_00124610(sceVu0FMATRIX, const sceVu0FMATRIX);
-extern "C" void func_00124A20(sceVu0FMATRIX, const sceVu0FMATRIX, const sceVu0FMATRIX, float);
+extern "C" void func_00124A20(float, void*, const void*, const void*);
 extern "C" void func_00124580(sceVu0FMATRIX, const sceVu0FMATRIX);
 extern "C" void func_00123FF0(float, const sceVu0FMATRIX, sceVu0FMATRIX);
 extern "C" float func_00123128(const void*, const void*);
@@ -37,7 +37,7 @@ extern "C" int32_t func_002D4260(Func002D4260Object* object, void* unused, const
         func_00124610(first, object->matrix_270);
         func_00123918(second, object->matrix_010, target);
         func_00124610(third, second);
-        func_00124A20(first, first, third, object->blend_2B4);
+        func_00124A20(object->blend_2B4, first, first, third);
         func_00124580(second, first);
         func_00123FF0(5.0f, object->matrix_2C0, scratch);
         if (func_00123128(reinterpret_cast<uint8_t*>(object) + 0x2A0, target) <= 5.0f)

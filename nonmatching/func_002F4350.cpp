@@ -1,17 +1,17 @@
 #include "game_task_layouts.hpp"
 
-extern "C" int32_t func_0030B3B0(GameLeafTransformTarget2F4350* target, GameLeafObject2F4350* owner);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_0013F530(float* matrix);
 extern "C" void func_00124180(float x, float y, float z, float* output);
 extern "C" void func_001484E0(float x, float y, float z, float w);
 extern "C" void func_0030B2F0(GameLeafTransformTarget2F4350* target, uint32_t destination);
-extern "C" void func_001460C0(uint32_t destination);
+extern "C" void func_001460C0(void*);
 extern "C" void func_003131F0(void* callback);
 
 extern "C" int32_t func_002F4350(GameLeafObject2F4350* object)
 {
     GameLeafTransformTarget2F4350* target = reinterpret_cast<GameLeafTransformTarget2F4350*>(object->transform_target_08);
-    if (func_0030B3B0(target, object) != 0)
+    if (func_0030B3B0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target)), object) != 0)
     {
         func_0013F530(&object->transform_40[0][0]);
         return 0;
@@ -32,7 +32,7 @@ extern "C" int32_t func_002F4350(GameLeafObject2F4350* object)
                 for (int column = 0; column < 4; ++column)
                     (*destination)[row][column] = object->transform_40[row][column];
         }
-        func_001460C0(object->destination_04);
+        func_001460C0(reinterpret_cast<void*>(object->destination_04));
     }
     if (object->callback_34 != 0)
         func_003131F0(&object->callback_14[0]);

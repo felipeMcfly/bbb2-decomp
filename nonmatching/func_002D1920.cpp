@@ -3,9 +3,9 @@
 extern "C" uint32_t func_0013F470(void);
 extern "C" int32_t func_0027C1A0(void* object);
 extern "C" void func_0013F530(void);
-extern "C" void func_0027DAE0(void* object, uint32_t mode);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" float func_0030C0D0(const sceVu0FVECTOR* position);
-extern "C" void func_00123408(void* output, float value);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(const void* transform, const void* object);
 extern "C" int32_t func_0027DC60(void* destination, const void* source);
 extern "C" void func_002D1D20(uint32_t task, uint32_t selector);
@@ -59,7 +59,7 @@ extern "C" int32_t func_002D1920(GameLeafObject2D1920* object)
 update:
     {
         uint8_t transform[0x40];
-        func_00123408(transform, func_0030C0D0(&object->position_20));
+        func_00123408(func_0030C0D0(&object->position_20), transform);
         func_00124C38(transform, object);
         object->active_2D0 = func_0027DC60(object->first_animation_50, transform) == 0;
         object->active_2D0 |= func_0027DC60(object->second_animation_D0, transform) == 0;

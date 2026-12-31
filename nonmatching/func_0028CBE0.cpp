@@ -15,7 +15,7 @@ struct GameLeafObject28CBE0
     uint8_t state_9D4;
 };
 
-extern "C" GameLeafObject286990* func_002CA920(void);
+extern "C" GameLeafObject286990* func_002CA920(const void*);
 extern "C" uint8_t func_00286990(GameLeafObject286990*, uint32_t);
 
 extern "C" uint8_t func_0028CBE0(GameLeafObject28CBE0* object)
@@ -28,7 +28,7 @@ extern "C" uint8_t func_0028CBE0(GameLeafObject28CBE0* object)
         return 0;
     }
 
-    GameLeafObject286990* const current = func_002CA920();
+    GameLeafObject286990* const current = func_002CA920(object);
     if (current == 0 || (current->unknown_048_863[0x491 - 0x048] & 0x20u) == 0u)
         return 0;
 

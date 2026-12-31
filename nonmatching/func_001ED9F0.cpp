@@ -2,7 +2,7 @@
 
 extern "C" void func_00156AB0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void* func_001517F0(uint32_t, uint32_t, uint32_t);
-extern "C" void func_001537C0(void*, uint32_t);
+extern "C" uint32_t func_001537C0(uint32_t, uint32_t);
 
 extern "C" void func_001ED9F0(uint32_t* arguments)
 {
@@ -21,5 +21,5 @@ extern "C" void func_001ED9F0(uint32_t* arguments)
     uint32_t* const table = reinterpret_cast<uint32_t*>(
         static_cast<uintptr_t>(*reinterpret_cast<uint32_t*>(
             reinterpret_cast<uint8_t*>(request) + 0x10)));
-    func_001537C0(item, table[index]);
+    func_001537C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(item)), table[index]);
 }

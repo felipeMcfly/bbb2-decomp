@@ -1,12 +1,14 @@
 #include "ee_vu0_types.hpp"
 #include "game_leaf_wave_layouts.hpp"
 
+#include <cstring>
+
 extern "C" int32_t func_00125378(uint32_t);
 extern "C" void func_001253D0(uint32_t, uint32_t);
 extern "C" GameLeafTextureFrame2F64A0* func_001253A0(uint32_t, uint32_t);
 extern "C" void func_00124C48(GameLeafScreenRect2F64A0*, float, float);
 extern "C" void func_002D7A20(float, GameLeafScreenRect2F64A0*, GameLeafScreenRect2F64A0*);
-extern "C" int32_t func_002DB0B0(GameLeafScreenRect2F64A0*, int16_t, int16_t, int16_t);
+extern "C" int32_t func_002DB0B0(void*, int16_t, int16_t, int16_t);
 extern "C" void func_00123FF0(float, const void*, void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00124100(void*, const void*, const void*);
@@ -85,8 +87,8 @@ extern "C" void* func_002F64A0(void* owner, GameLeafImageDrawInfo2F64A0* info)
     int32_t position_y = static_cast<int32_t>(info->y_20);
     if (info->clip_left_28 != -1)
     {
-        GameLeafScreenRect2F64A0 clip;
-        if (func_002DB0B0(&clip, info->clip_left_28, *reinterpret_cast<int16_t*>(
+        sceVu0FMATRIX clip;
+        if (func_002DB0B0(clip, info->clip_left_28, *reinterpret_cast<int16_t*>(
                 reinterpret_cast<uint8_t*>(info) + 0x2A), info->layer_2C) != 0)
         {
             if (info->transform_mode_39 == 2)
@@ -94,8 +96,9 @@ extern "C" void* func_002F64A0(void* owner, GameLeafImageDrawInfo2F64A0* info)
                 GameLeafScreenRect2F64A0 transform;
                 func_00124C48(&transform, info->x_1C, info->y_20);
                 func_00123FF0(0.5f, &transform, &transform);
-                func_00124100(&transform, &transform, &clip);
+                func_00124100(&transform, &transform, clip);
                 GameLeafScreenRect2F64A0 composed;
+                std::memcpy(&composed, clip[3], sizeof(composed));
                 func_00123F20(&composed, &composed, &transform);
                 func_00124FE0(&transform, &composed, func_0012E030(-1), func_0012E090(-1));
                 position_x = static_cast<int32_t>(transform.left);
@@ -107,6 +110,7 @@ extern "C" void* func_002F64A0(void* owner, GameLeafImageDrawInfo2F64A0* info)
                 func_00124C48(&transform, info->x_1C, info->y_20);
                 func_00123FF0(0.5f, &transform, &transform);
                 GameLeafScreenRect2F64A0 composed;
+                std::memcpy(&composed, clip[3], sizeof(composed));
                 func_00123F20(&composed, &composed, &transform);
                 func_00124FE0(&transform, &composed, func_0012E030(-1), func_0012E090(-1));
                 position_x = static_cast<int32_t>(transform.left);
@@ -115,7 +119,7 @@ extern "C" void* func_002F64A0(void* owner, GameLeafImageDrawInfo2F64A0* info)
             else if (info->transform_mode_39 == 0)
             {
                 GameLeafScreenRect2F64A0 transform;
-                func_00124FE0(&transform, &clip, func_0012E030(-1), func_0012E090(-1));
+                func_00124FE0(&transform, clip[3], func_0012E030(-1), func_0012E090(-1));
                 position_x = static_cast<int32_t>(transform.left) + static_cast<int32_t>(info->x_1C);
                 position_y = static_cast<int32_t>(transform.top) + static_cast<int32_t>(info->y_20);
             }

@@ -5,7 +5,7 @@ extern "C" uint32_t func_0027C160(void* object);
 extern "C" uint32_t func_0027C1A0(void* object);
 extern "C" int32_t func_0027DC60(void* subobject, GameLeafObject212960* owner);
 extern "C" int32_t func_001319B0(void);
-extern "C" void func_0027DAE0(void* subobject, int32_t selector);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" float* func_00149BF0(void* subobject, uint32_t first, uint32_t second);
 extern "C" void* func_0016F170(uint32_t size, uint32_t flags);
 extern "C" void func_0027EC70(void* first, void* second, uint32_t mode,

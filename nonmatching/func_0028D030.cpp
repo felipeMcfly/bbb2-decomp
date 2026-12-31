@@ -2,7 +2,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" bool func_00286A60(void* object, uint32_t parameter);
-extern "C" bool func_00286A50(void* object);
+extern "C" int32_t func_00286A50(void*);
 extern "C" uint64_t func_0028FF90(void* object, uint32_t mode);
 
 extern "C" uint64_t func_0028D030(GameLeafObject288CE0* object)

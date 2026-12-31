@@ -10,7 +10,7 @@ extern "C" void bleach_pc_invoke_ee_event(uint32_t mode, uint32_t event,
 #else
 extern "C" void func_002DCBD0(void* callback_data);
 extern "C" void func_001265F0(uint32_t mode, uint32_t event,
-                                void (*callback)(void*), void* callback_data);
+                                uintptr_t, void* callback_data);
 #endif
 
 extern "C" void func_002DDDE0(void* callback_data)
@@ -21,7 +21,7 @@ extern "C" void func_002DDDE0(void* callback_data)
 #ifdef _WIN64
         bleach_pc_invoke_ee_event(0u, global_00333A98[index], 0x002DCBD0u, callback_data);
 #else
-        func_001265F0(0u, global_00333A98[index], func_002DCBD0,
+        func_001265F0(0u, global_00333A98[index], 0x002DCBD0u,
                       callback_data);
 #endif
     }

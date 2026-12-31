@@ -2,7 +2,7 @@
 #include "ee_integer_types.hpp"
 struct GameLeafObject27FB40 { uint32_t unknown_00, object_04, owner_08, callback_0C; uint32_t callback_10, callback_14; uint8_t unknown_18_33[0x1C]; uint32_t state_34; uint8_t unknown_38_3F[8]; sceVu0FVECTOR matrix_40[4]; sceVu0FVECTOR source_80[4]; };
 extern "C" int32_t func_0024C590(void);
-extern "C" int32_t func_0030B3B0(uint32_t, GameLeafObject27FB40*);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_0013F530(void);
 extern "C" void func_00124180(float, float, float, sceVu0FVECTOR*);
 extern "C" void func_001484E0(float, float, float, float);

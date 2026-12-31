@@ -2,7 +2,7 @@
 
 extern "C" void func_001265F0(int32_t channel, int32_t value, const char* message,
                               GameLeafTaskRecord* object);
-extern "C" void func_00142800(int32_t channel, uint32_t value);
+extern "C" void func_00142800(uint32_t, uint32_t);
 extern "C" const char global_0026CC10[];
 
 extern "C" void func_0026CB70(GameLeafTaskRecord* object, int32_t value)

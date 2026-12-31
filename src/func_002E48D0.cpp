@@ -1,6 +1,6 @@
 #include "game_leaf_records_2e7.hpp"
 
-extern "C" void func_002E8EF0(void* destination, uint32_t kind, uint16_t argument, uint32_t flags);
+extern "C" void func_002E8EF0(void*, uint32_t, uint32_t, uint32_t);
 
 extern "C" int32_t func_002E48D0(GameLeafCommandStream2E* stream, void* destination)
 {

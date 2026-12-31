@@ -4,11 +4,10 @@
 
 extern "C" void* func_00149BF0(uint32_t* owner, uint32_t index,
                                 uint32_t kind);
-extern "C" int32_t func_0014A370(float radius, float* output,
-                                 float* position, uint32_t flags);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_002D0DE0(GameLeafRecord2D0C40* record,
                               int32_t value);
-extern "C" void func_001460C0(uint32_t resource);
+extern "C" void func_001460C0(void*);
 
 extern "C" void func_002D0C40(GameLeafRecord2D0C40* record)
 {
@@ -31,7 +30,7 @@ extern "C" void func_002D0C40(GameLeafRecord2D0C40* record)
             for (uint32_t lane = 0; lane != 4; ++lane)
                 position[lane] = output[i][lane];
             position[1] -= 10.5f;
-            if (func_0014A370(10.5f, result[0], position, 0x880u) != 0) {
+            if (func_0014A370(10.5f, result[0], position, 0x880u, 1) != 0) {
                 for (uint32_t lane = 0; lane != 4; ++lane)
                     output[i][lane] = result[0][lane];
             }
@@ -39,5 +38,5 @@ extern "C" void func_002D0C40(GameLeafRecord2D0C40* record)
     }
 
     func_002D0DE0(record, 0);
-    func_001460C0(record->owner_00[1]);
+    func_001460C0(reinterpret_cast<void*>(record->owner_00[1]));
 }

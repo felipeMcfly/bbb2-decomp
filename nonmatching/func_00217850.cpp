@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 
-extern "C" uint64_t func_001514C0(...);
-extern "C" uint64_t func_00152DC0(...);
+extern "C" int32_t func_001514C0(int32_t, int32_t, int32_t);
+extern "C" int32_t func_00152DC0(uint32_t);
 extern "C" uint64_t func_00238570(...);
 
 extern "C" uint64_t func_00217850(uint32_t address)

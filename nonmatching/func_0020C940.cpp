@@ -14,7 +14,7 @@ extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
 extern "C" void func_00123F20(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void* func_00149BF0(void*, int32_t, int32_t);
 extern "C" void func_0020D9A0(void*, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" int32_t func_002789A0(float, void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_0020C940(GameLeafObject2BA320* object)
 {

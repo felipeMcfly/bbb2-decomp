@@ -2,7 +2,7 @@
 
 extern "C" int32_t func_0024C590();
 extern "C" void func_0013F530();
-extern "C" int32_t func_0030B3B0(uint32_t owner, GameLeafObject2A1210* object);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" uint32_t func_003131F0(void* subobject);
 extern "C" uint32_t func_0013EC90();
 

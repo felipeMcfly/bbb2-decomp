@@ -2,9 +2,9 @@
 
 extern "C" void* func_0013F470(void);
 extern "C" uint32_t func_00256E00(uint16_t, uint8_t);
-extern "C" uint32_t func_003031D0(void*, uint32_t, int16_t);
+extern "C" uint32_t func_003031D0(uint32_t, uint32_t, int32_t);
 extern "C" void* func_001C0E40(void);
-extern "C" void func_00148400(void*, void*);
+extern "C" void func_00148400(uint32_t, uint32_t);
 extern "C" void func_001482F0(void*, uint32_t);
 extern "C" void func_001482C0(void*);
 extern "C" void func_00148290(void*);
@@ -23,7 +23,7 @@ extern "C" int32_t func_002D00F0(uint32_t* record)
     unsigned char* owner = static_cast<unsigned char*>(func_0013F470());
     record[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(owner));
     record[2] = func_00256E00(*reinterpret_cast<uint16_t*>(owner + 0x0C), owner[0x498]);
-    record[1] = func_003031D0(owner + 0x28C, record[2],
+    record[1] = func_003031D0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(owner + 0x28C)), record[2],
                                *reinterpret_cast<int16_t*>(bytes + 0x0C));
     if (record[1] == 0) {
         func_0013F530();
@@ -38,7 +38,7 @@ extern "C" int32_t func_002D00F0(uint32_t* record)
     for (int32_t i = 0; i < 2; ++i) {
         if (children[i] != 0) {
             void* child = reinterpret_cast<void*>(static_cast<uintptr_t>(children[i]));
-            func_00148400(child, func_001C0E40());
+            func_00148400(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(child)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_001C0E40())));
             func_001482F0(child, *reinterpret_cast<uint32_t*>(owner + 0x290));
             func_001482C0(child);
             func_00148290(child);

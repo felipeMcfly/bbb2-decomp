@@ -12,7 +12,7 @@ extern "C" bool func_0026D9E0(const GameLeafFlags26D8* object);
 extern "C" void func_0026D960(void* object, int32_t enabled);
 extern "C" void func_00281160(void* unused, uint32_t* object);
 extern "C" void func_001265F0(uint32_t group, uint32_t event,
-                              void (*callback)(void*, uint32_t*),
+                              uintptr_t,
                               GameLeafHandler2810* object);
 
 extern "C" void func_002810F0(GameLeafHandler2810* object)
@@ -26,6 +26,6 @@ extern "C" void func_002810F0(GameLeafHandler2810* object)
     }
     else
     {
-        func_001265F0(0u, 0x29u, func_00281160, object);
+        func_001265F0(0u, 0x29u, 0x00281160u, object);
     }
 }

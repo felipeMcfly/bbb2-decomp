@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "ee_vu0_types.hpp"
 #include "pc_native_primitives.hpp"
 #include "game_leaf_task_record.hpp"
@@ -6,7 +8,7 @@
 extern "C" int32_t func_002600F0(GameLeafTaskRecord*, uint32_t);
 extern "C" int32_t func_0025AFC0();
 extern "C" uint32_t func_0025EE30(GameLeafTaskRecord*, uint32_t);
-extern "C" uint32_t func_002599A0(GameLeafTaskRecord*, uint32_t);
+extern "C" float func_002599A0(GameLeafTaskRecord*, uint32_t);
 extern "C" uint32_t func_002771D0(GameLeafTaskRecord*, uint32_t);
 extern "C" int32_t func_002778D0(GameLeafTaskRecord*);
 extern "C" int32_t func_002765D0(GameLeafTaskRecord*);
@@ -22,7 +24,7 @@ extern "C" void func_00122B70(sceVu0FVECTOR);
 extern "C" void func_00124100(sceVu0FVECTOR,sceVu0FVECTOR,const void*);
 extern "C" void func_00124200(sceVu0FVECTOR,sceVu0FVECTOR);
 extern "C" uint32_t func_0024B790();
-extern "C" void func_00123FF0(uint32_t,sceVu0FVECTOR,sceVu0FVECTOR);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR);
 extern "C" int32_t func_0014A230(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR,uint32_t,uint32_t);
 extern "C" int32_t func_00149F30(sceVu0FVECTOR,sceVu0FVECTOR,sceVu0FVECTOR,uint32_t,uint32_t,uint32_t);
@@ -51,7 +53,7 @@ extern "C" int32_t func_00271D80(GameLeafTaskRecord* task)
         for (int i=0;i<4;i++) task->vector_130[i] = ((float*)((uint8_t*)task+0x150))[i];
         task->vector_130[1] = 0.0f;
         func_0025EE30(task,0xd);
-        task->value_A78 = func_002599A0(task,0x307);
+        task->value_A78 = std::bit_cast<uint32_t>(func_002599A0(task,0x307));
         ++task->state_280;
     }
     uint32_t pending = func_002771D0(task,6);
@@ -71,7 +73,7 @@ extern "C" int32_t func_00271D80(GameLeafTaskRecord* task)
                 func_00122B70(tmp); func_00122B70(tmp);
                 func_00124100(tmp,tmp,(const void*)func_0024B790()); func_00124200(tmp,tmp);
             }
-            uint32_t anim=func_002599A0(task,0x308); func_00123FF0(anim,tmp,tmp); func_00123F20(task->vector_130,task->vector_130,tmp);
+            float anim=func_002599A0(task,0x308); func_00123FF0(anim, tmp, tmp); func_00123F20(task->vector_130,task->vector_130,tmp);
             float x=task->vector_130[0], z=task->vector_130[2]; float mag=ee_sqrt(x*x+z*z);
             if (*(float*)&task->value_A78 < mag) { float k=*(float*)&task->value_A78/mag; task->vector_130[0]=(x-x*k)*0.8f+x*k; task->vector_130[2]=(z-z*k)*0.8f+z*k; }
             task->vector_130[0]*=(float)func_002599A0(task,0x309); task->vector_130[2]*=(float)func_002599A0(task,0x309);

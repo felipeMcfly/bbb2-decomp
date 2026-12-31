@@ -3,7 +3,7 @@
 extern "C" uint32_t func_00245A10(uint32_t value);
 extern "C" uint32_t func_002459A0(uint32_t value);
 extern "C" void func_0013F530(void);
-extern "C" void func_0013F5A0(void (*callback)(void));
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_00224BD0(void);
 
 struct GameLeafObject224B60
@@ -21,6 +21,6 @@ extern "C" int32_t func_00224B60(GameLeafObject224B60* object)
     if (func_002459A0(object->value_0C) != 0) {
         return 0;
     }
-    func_0013F5A0(func_00224BD0);
+    func_0013F5A0(0x00224BD0u);
     return 1;
 }

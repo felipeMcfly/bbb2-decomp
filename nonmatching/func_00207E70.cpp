@@ -38,11 +38,11 @@ extern "C" uint32_t func_00207E70(GameLeafObject207E70* object)
             func_0027EF30(0x1B,
                           reinterpret_cast<void*>(object->resource_74 + 0x10), 0, 0);
         } else if ((result & 0x40) != 0) {
-            sceVu0FVECTOR rotation;
-            func_00123818(3.14159274f, &rotation,
+            sceVu0FVECTOR rotation[4];
+            func_00123818(3.14159274f, rotation,
                           reinterpret_cast<const sceVu0FVECTOR*>(
                               reinterpret_cast<uint8_t*>(object) + 0x150));
-            func_00124100(&object->velocity_40, &object->velocity_40, &rotation);
+            func_00124100(&object->velocity_40, &object->velocity_40, rotation);
             func_00123FF0(-0.7f, &object->velocity_40, &object->velocity_40);
         } else if ((result & 0x1E0) != 0) {
             object->velocity_40[0] *= -0.7f;

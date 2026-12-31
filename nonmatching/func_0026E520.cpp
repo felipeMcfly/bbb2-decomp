@@ -1,17 +1,17 @@
 #include "ee_integer_types.hpp"
 
-extern "C" uint64_t func_0025EE20(...);
+extern "C" int32_t func_0025EE20(void*);
 extern "C" uint64_t func_0016F170(...);
 extern "C" uint64_t func_00149BF0(...);
 extern "C" uint64_t func_0027EC70(...);
-extern "C" uint64_t func_00161DF0(...);
-extern "C" uint64_t func_00148540(...);
+extern "C" uint32_t func_00161DF0(uint16_t);
+extern "C" void func_00148540(uint32_t, uint32_t);
 extern "C" uint64_t func_00124C48(float, float, float, uint32_t);
-extern "C" uint64_t func_0025EE30(...);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" uint64_t func_002456C0(...);
 extern "C" uint64_t func_0025C620(...);
 extern "C" uint64_t func_0029AD50(...);
-extern "C" uint64_t func_002D6520(...);
+extern "C" void func_002D6520(void);
 
 static inline void set_event_flags(volatile uint8_t* bytes)
 {
@@ -22,7 +22,7 @@ static inline void set_event_flags(volatile uint8_t* bytes)
 static inline void emit_pending_event(uint32_t address, volatile uint8_t* bytes,
                                       volatile uint16_t* halfwords, volatile uint32_t* words)
 {
-    func_0025EE20(address);
+    func_0025EE20(reinterpret_cast<void*>(address));
     if (halfwords[6] == 0x1000) {
         const uint32_t object = words[0x294 / 4];
         if (*reinterpret_cast<volatile uint8_t*>(object + 0xA4) == 1) {
@@ -61,7 +61,7 @@ extern "C" uint64_t func_0026E520(uint32_t address)
             const uint32_t sound = static_cast<uint32_t>(func_00161DF0(halfwords[6]));
             func_00148540(words[0x290 / 4], sound);
             func_00124C48(0.0f, 0.0f, -1.0f, address + 0x110);
-            func_0025EE30(address, 0x1F);
+            func_0025EE30(reinterpret_cast<void*>(address), 0x1F);
             uint32_t vector[4];
             func_002456C0(vector);
             func_0025C620(address, vector);

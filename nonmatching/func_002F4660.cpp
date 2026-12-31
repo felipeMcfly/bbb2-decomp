@@ -4,7 +4,7 @@
 
 extern "C" void func_001241C8(sceVu0FMATRIX matrix);
 extern "C" void func_00124C38(sceVu0FMATRIX destination, sceVu0FMATRIX source);
-extern "C" void func_002DB0B0(void* destination, int16_t first, int16_t second, int16_t third);
+extern "C" int32_t func_002DB0B0(void* destination, int16_t first, int16_t second, int16_t third);
 extern "C" void func_00124048(void* destination, const void* source, const void* transform);
 extern "C" void func_00310810(void* member);
 

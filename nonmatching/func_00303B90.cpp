@@ -10,7 +10,7 @@ extern "C" void func_00124C48(sceVu0FVECTOR destination, float x, float y, float
 #endif
 extern "C" void* func_002D7D10(void* sequence, int32_t first, int32_t index);
 extern "C" void func_002F9F80(float scale, void* destination, void* source, sceVu0FVECTOR value);
-extern "C" void func_0013F5A0(const void* callback);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_00303D30(void);
 
 extern "C" uint32_t func_00303B90(GameLeafObject303B90* object)
@@ -33,6 +33,6 @@ extern "C" uint32_t func_00303B90(GameLeafObject303B90* object)
         func_00124C48(value, 0.0f, 0.0f, 0.0f);
         func_002F9F80(4.2f, object->position_0C, func_002D7D10((void*)(uintptr_t)object->sequence_54, 0, 1), value);
     }
-    func_0013F5A0((const void*)&func_00303D30);
+    func_0013F5A0(0x00303D30u);
     return 1;
 }

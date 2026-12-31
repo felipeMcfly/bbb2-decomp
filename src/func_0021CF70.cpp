@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 
 extern "C" void func_001241C8(void*);
-extern "C" void* func_001BEAE0(uint32_t, uint32_t);
+extern "C" uint32_t func_001BEAE0(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(void*, void*, void*, uint32_t, void*);
 extern "C" void func_0013F5A0(const void*);
 extern "C" void func_0013F5B0(const void*, uint32_t);
@@ -16,8 +16,8 @@ extern "C" int32_t func_0021CF70(void* context)
 {
     unsigned char local_state[64];
     func_001241C8(local_state);
-    void* first = func_001BEAE0(0x11u, 0u);
-    void* second = func_001BEAE0(0x11u, 1u);
+    void* first = reinterpret_cast<void*>(static_cast<uintptr_t>(func_001BEAE0(0x11u, 0u)));
+    void* second = reinterpret_cast<void*>(static_cast<uintptr_t>(func_001BEAE0(0x11u, 1u)));
     func_0027DDD0(context, first, second, 0u, local_state);
     func_0013F5A0(global_0021CEC0);
     func_0013F5B0(global_0021CEB0, 0x430u);

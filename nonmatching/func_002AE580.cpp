@@ -24,7 +24,7 @@ extern "C" void func_0014AF30(ee_address_t resource, ee_address_t destination, u
 #else
 extern "C" void* func_0014AF30(uint32_t resource, void* destination, uint32_t flags);
 #endif
-extern "C" void func_0014E3A0(void* object, uint32_t value);
+extern "C" void func_0014E3A0(uint32_t resource, uint32_t value);
 
 extern "C" uint32_t func_002AE580(GameLeafObject2AE580* object)
 {
@@ -61,7 +61,7 @@ extern "C" uint32_t func_002AE580(GameLeafObject2AE580* object)
                                      (uint8_t*)target + 0x10, 0);
 #endif
         if (object->handle_10 != 0)
-            func_0014E3A0((void*)object->handle_10, 0);
+            func_0014E3A0(object->handle_10, 0);
     }
     else
     {

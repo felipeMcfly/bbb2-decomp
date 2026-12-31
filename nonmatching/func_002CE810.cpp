@@ -3,10 +3,8 @@
 extern "C" void func_0013F470(void* object);
 extern "C" int32_t func_002460A0(void);
 extern "C" void func_0024B870(void);
-extern "C" void func_0013F5A0(void (*callback)(void));
-extern "C" uint32_t func_002915F0(float scale, uint32_t size,
-                                    void* destination, uint32_t old_handle,
-                                    uint32_t capacity);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" int32_t func_00245A10(uint32_t handle);
 extern "C" int32_t func_002459A0(uint32_t handle);
 extern "C" void func_0013F530(void);
@@ -22,7 +20,7 @@ extern "C" int32_t func_002CE810(void* object)
     {
         bytes[0x32] = static_cast<uint8_t>((bytes[0x32] & 0xFEu) | 1u);
         func_0024B870();
-        func_0013F5A0(func_002CE920);
+        func_0013F5A0(0x002CE920u);
         return 1;
     }
 
@@ -43,7 +41,7 @@ extern "C" int32_t func_002CE810(void* object)
     else if (func_002459A0(resource) != 0)
     {
         func_0024B870();
-        func_0013F5A0(func_002CE7A0);
+        func_0013F5A0(0x002CE7A0u);
     }
 
     return 0;

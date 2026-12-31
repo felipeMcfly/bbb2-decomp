@@ -5,7 +5,7 @@
 extern "C" void* func_00126070(uint32_t pool, uint32_t size);
 extern "C" void func_00125F20(uint32_t pool, void* object);
 extern "C" void func_0011D2B8(uint32_t text, int32_t index);
-extern "C" void func_00123788(sceVu0FVECTOR* out, float x, float y, float z);
+extern "C" void func_00123788(float x, float y, float z, void* out);
 extern "C" void func_001241C8(sceVu0FMATRIX* out);
 extern "C" void func_0012C3A0(sceVu0FMATRIX* out, const sceVu0FMATRIX* in);
 extern "C" void func_00124048(sceVu0FMATRIX* out, const sceVu0FMATRIX* a, const sceVu0FMATRIX* b);
@@ -34,7 +34,7 @@ extern "C" uint32_t func_00313420(Leaf13420Owner* owner, int32_t index, void* pa
     output->unknown_14=entry->duration==0x8000?0x7FFFFFFF:entry->duration;
     output->scale=entry->scale<0.0f?-entry->scale:entry->scale;
     if (output->scale<1.0e-5f) output->scale=1.0e-5f;
-    func_00123788(&output->transform[0],entry->direction_x,entry->direction_y,0.0f);
+    func_00123788(entry->direction_x, entry->direction_y, 0.0f, output->transform);
     output->transform[3][0]=entry->x; output->transform[3][1]=entry->y; output->transform[3][2]=entry->z; output->transform[3][3]=1.0f;
     sceVu0FMATRIX temporary;
     if (first!=0) { func_001241C8(&temporary); func_0012C3A0(&temporary,first); func_00124048(&output->transform,&output->transform,&temporary); }

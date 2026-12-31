@@ -8,13 +8,13 @@ int32_t func_002600F0(GameLeafTaskRecord*, uint32_t);
 int32_t func_00276BD0(GameLeafTaskRecord*);
 uint32_t func_002597F0(GameLeafTaskRecord*);
 void func_00291940(uint32_t, uint32_t, sceVu0FVECTOR, uint32_t, uint32_t);
-uint32_t func_00256670(uint32_t, uint32_t, uint32_t);
+float func_00256670(uint32_t, uint32_t, uint32_t);
 #ifndef _WIN64
 void func_00124C48(float, float, float, sceVu0FVECTOR);
 #endif
 float func_00124200(const sceVu0FVECTOR, const sceVu0FVECTOR);
 float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
-void func_00123FF0(uint32_t, sceVu0FVECTOR, const sceVu0FVECTOR);
+void func_00123FF0(float, void*, const void*);
 void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
 void func_0025EE30(GameLeafTaskRecord*, uint32_t);
 void func_0025EE20(GameLeafTaskRecord*);
@@ -49,14 +49,13 @@ extern "C" int32_t func_00266090(GameLeafTaskRecord* task, int32_t parameter)
         if (func_00124200(direction, direction) <= 0.0f)
             direction[2] = 1.0f;
         if (func_00122C80(*position, direction) < 0.0f) {
-            func_00123FF0(0xBF800000, *position, direction);
+            func_00123FF0(-0x1.0000000000000p+0f, *position, direction);
             task->unknown_48E &= (uint8_t)~0x20;
         } else {
             func_00123F20(*position, *position, direction);
             task->unknown_48E = (uint8_t)((task->unknown_48E & 0xDF) | 0x20);
         }
-        func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource()), 0x250, 0),
-                      task->vector_130, direction);
+        func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource()), 0x250, 0), task->vector_130, direction);
         mode = (task->flags_484 & 0xF) >> 2;
         animation = mode == 0 ? 0x252 : (mode < 2 ? 0x290 : (mode < 3 ? 0x291 : 0x292));
         amount = -(float)func_00256670(bleach::pc::ee_address(task->resource()), animation, 0);
@@ -88,14 +87,13 @@ extern "C" int32_t func_00266090(GameLeafTaskRecord* task, int32_t parameter)
     if (func_00124200(direction, direction) <= 0.0f)
         direction[2] = 1.0f;
     if (func_00122C80(*position, direction) < 0.0f) {
-        func_00123FF0(0xBF800000, *position, direction);
+        func_00123FF0(-0x1.0000000000000p+0f, *position, direction);
         task->unknown_48E &= (uint8_t)~0x20;
     } else {
         func_00123F20(*position, *position, direction);
         task->unknown_48E = (uint8_t)((task->unknown_48E & 0xDF) | 0x20);
     }
-    func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource()), 0x250, 0),
-                  task->vector_130, direction);
+    func_00123FF0(func_00256670(bleach::pc::ee_address(task->resource()), 0x250, 0), task->vector_130, direction);
     mode = (task->flags_484 & 0xF) >> 2;
     animation = mode == 0 ? 0x252 : (mode < 2 ? 0x290 : (mode < 3 ? 0x291 : 0x292));
     task->vector_130[1] = (float)func_00256670(bleach::pc::ee_address(task->resource()), animation, 0);

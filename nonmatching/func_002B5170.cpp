@@ -3,7 +3,7 @@
 extern "C" void* func_0013F470();
 extern "C" void func_00123EF0(void* object, const void* source, const void* resource);
 extern "C" float func_0030C0D0(const void* value);
-extern "C" void func_00123408(float value, sceVu0FVECTOR output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124180(float x, float y, float z, sceVu0FVECTOR output);
 extern "C" void func_00124C38(const sceVu0FVECTOR input, sceVu0FVECTOR output);
 extern "C" void* func_0016F170(uint32_t size, uint32_t kind);
@@ -27,7 +27,7 @@ extern "C" int32_t func_002B5170(GameLeafObject2B43E0* object)
     object->vector_20[3] = object->vector_10[3];
     func_00123EF0(object, object->vector_10, (uint8_t*)resource + 0xF0);
 
-    sceVu0FVECTOR position;
+    alignas(16) float position[16]{};
     func_00123408(func_0030C0D0((uint8_t*)object + 0x30), position);
     func_00124180(1.0f, 1.0f, 0.0f, position);
     func_00124C38(position, object->vector_20);

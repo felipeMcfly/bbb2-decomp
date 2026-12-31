@@ -1,15 +1,15 @@
 #include "ee_integer_types.hpp"
 
 extern "C" uint32_t func_0024C590(...);
-extern "C" uint32_t func_001BE870(...);
-extern "C" uint32_t func_0014E440(...);
-extern "C" uint32_t func_001BEAE0(...);
+extern "C" uint32_t func_001BE870(void);
+extern "C" uint32_t func_0014E440(uint32_t, int16_t);
+extern "C" uint32_t func_001BEAE0(uint32_t, uint32_t);
 extern "C" void func_0027DDD0(...);
 extern "C" void func_0027DC60(...);
 extern "C" void func_0027EC70(...);
-extern "C" uint32_t func_0016F1A0(...);
+extern "C" uint32_t func_0016F1A0(void);
 extern "C" uint32_t func_00137D70(...);
-extern "C" void func_0014B3B0(...);
+extern "C" void func_0014B3B0(void*, void*, uint32_t);
 extern "C" void func_0013F5A0(...);
 extern "C" void func_0013F5B0(...);
 extern "C" void func_0013F590(...);
@@ -38,7 +38,7 @@ extern "C" uint32_t func_00239890(uint32_t* object)
     a = func_001BEAE0(4, 0);
     b = func_001BEAE0(4, 1);
     func_0027EC70(a, b, 1, object, 0, 0);
-    func_0014B3B0(object + 0x44, func_00137D70(func_0016F1A0()), 0);
+    func_0014B3B0(object + 0x44, reinterpret_cast<void*>(static_cast<uintptr_t>(func_00137D70(func_0016F1A0()))), 0);
 
     object[0x4B] = 0x40A00000;
     object[0x4C] = 0x40A00000;

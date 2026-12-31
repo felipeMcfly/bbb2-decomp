@@ -5,7 +5,7 @@ extern "C" int32_t func_0027C1A0(void*);
 extern "C" int32_t func_0027DC60(void*, void*);
 extern "C" void func_0013F530(void);
 extern "C" void func_001484E0(void*, float, float, float, float);
-extern "C" void func_001484C0(void*, float, float, float, float);
+extern "C" void func_001484C0(float, float, float, float, uint32_t);
 extern "C" int32_t func_0027C160(void*);
 
 extern "C" int32_t func_0022D2C0(void* object)
@@ -28,8 +28,8 @@ extern "C" int32_t func_0022D2C0(void* object)
         void* target = *reinterpret_cast<void**>(bytes + 0x64);
         func_001484E0(target, 1.0f, 1.0f, 1.0f,
                       *reinterpret_cast<float*>(bytes + 0x294));
-        func_001484C0(target, 1.0f, 1.0f, 1.0f,
-                      *reinterpret_cast<float*>(bytes + 0x294));
+        func_001484C0(1.0f, 1.0f, 1.0f, *reinterpret_cast<float*>(bytes + 0x294),
+                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target)));
     } else if (mode == 0) {
         func_0027DC60(bytes + 0x60, object);
         int32_t count = *reinterpret_cast<int32_t*>(bytes + 0x260) + 1;

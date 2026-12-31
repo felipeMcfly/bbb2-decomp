@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 #include "game_task_layouts.hpp"
 
-extern "C" uint32_t func_0014ACF0(uint8_t* address, int32_t size, int32_t mode);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" uint32_t func_0016F170(int32_t size, int32_t mode);
 extern "C" void func_0027EC70(uint32_t first, uint32_t second, int32_t count,
                                GameTaskObject* task, int32_t flags, int32_t mode);

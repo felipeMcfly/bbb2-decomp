@@ -23,7 +23,7 @@ extern "C" void func_00124C48(float x, float y, float z, sceVu0FVECTOR output);
 extern "C" uint32_t func_002D7D10(uint32_t resource, int32_t unknown, int32_t index);
 extern "C" void func_002F9F80(float amount, sceVu0FVECTOR position, uint32_t frame,
                                 sceVu0FVECTOR offset);
-extern "C" void func_0013F5A0(uint32_t address);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_002FA840();
 
 extern "C" uint32_t func_002FA4F0(GameLeafObject2FA4F0* object)
@@ -56,6 +56,6 @@ extern "C" uint32_t func_002FA4F0(GameLeafObject2FA4F0* object)
         frame = func_002D7D10(object->value_174, 0, 0x12);
         func_002F9F80(3.9f, object->position_00C, frame, offset);
     }
-    func_0013F5A0((uint32_t)(uintptr_t)&func_002FA840);
+    func_0013F5A0(0x002FA840u);
     return 1;
 }

@@ -2,12 +2,12 @@
 
 extern "C" int32_t func_001556D0(uint32_t, int32_t, int32_t);
 extern "C" int32_t func_001556A0(uint32_t, int32_t, int32_t);
-extern "C" void func_00155800(uint32_t, int32_t, int32_t, ...);
+extern "C" void func_00155800(uint32_t, int32_t, int32_t, int32_t);
 extern "C" void func_00153870(uint32_t, int32_t);
 extern "C" void func_001558E0(uint32_t, int32_t, int32_t, int32_t);
 extern "C" void func_00155730(uint32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" int32_t func_001558B0(uint32_t, int32_t, int32_t);
-extern "C" void func_001540F0(float, uint32_t);
+extern "C" void func_001540F0(float, void*);
 extern "C" uint32_t func_001B0180(uint32_t, int32_t, int32_t);
 extern "C" float func_001B00E0(uint32_t, int32_t, int32_t, int32_t);
 extern "C" uint32_t func_001517F0(uint32_t, int32_t, int32_t);
@@ -39,7 +39,7 @@ extern "C" void func_00228310(uint32_t* state, int32_t active)
         }
         else
         {
-            func_00155800(state[0], 0, 0);
+            func_00155800(state[0], 0, 0, static_cast<int32_t>(state[0x49]));
             int32_t end = first_visible + visible_count;
             if (static_cast<int32_t>(state[0x49]) <= end)
             {
@@ -57,7 +57,8 @@ extern "C" void func_00228310(uint32_t* state, int32_t active)
     {
         state[0x48] = static_cast<uint32_t>(current_item);
         first_visible = func_001556D0(state[0], 0, 0);
-        func_001540F0(static_cast<float>(first_visible * 0x1A), state[3]);
+        func_001540F0(static_cast<float>(first_visible * 0x1A),
+                   reinterpret_cast<void*>(static_cast<uintptr_t>(state[3])));
         uint32_t font = func_001B0180(0x3F800000u, 8, static_cast<int32_t>(state[0x49]));
         float line_height = func_001B00E0(0x3F800000u, 8,
                                           static_cast<int32_t>(state[0x49]), 0xF4);
@@ -66,7 +67,7 @@ extern "C" void func_00228310(uint32_t* state, int32_t active)
         font_state = func_001517F0(state[0], 0, 2);
         visible_count = func_001556A0(state[0], 0, 0);
         func_001540F0(line_height * static_cast<float>(visible_count) - 148.0f,
-                      font_state);
+                      reinterpret_cast<void*>(static_cast<uintptr_t>(font_state)));
         func_001556D0(state[0], 0, 0);
         visible_count = func_001556A0(state[0], 0, 0);
 

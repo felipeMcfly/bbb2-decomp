@@ -13,7 +13,7 @@ struct GameLeafTransformObject27DC60
 
 extern "C" void func_0013F4A0(uint32_t, uint32_t);
 extern "C" int32_t func_0024C590(void);
-extern "C" int32_t func_0030B3B0(uint32_t, GameLeafTransformObject27DC60*);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_00124180(float, float, float, sceVu0FVECTOR);
 extern "C" void func_001484E0(float, float, float, float);
 extern "C" void func_0030B2F0(void*, void*);

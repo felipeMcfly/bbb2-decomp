@@ -1,10 +1,10 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_002182A0(void* task);
-extern "C" void* func_0013F9F0(int32_t (*callback)(void*), int32_t size,
-                               int32_t group, uint32_t id,
-                               int32_t flags, int32_t mode);
-extern "C" void func_001B31E0(uint32_t id, uint32_t value);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
+extern "C" void func_001B31E0(uint32_t index, uint32_t descriptor);
 extern "C" void func_001B63C0(void);
 extern "C" void func_00151700(uint32_t mode);
 
@@ -19,8 +19,7 @@ struct GameLeafRecord2199B0
 extern "C" void func_002199B0(void)
 {
     GameLeafRecord2199B0* const record =
-        static_cast<GameLeafRecord2199B0*>(
-            func_0013F9F0(func_002182A0, 0x4B20, 3, 0, 0, 0));
+        bleach::pc::ee_data_pointer<GameLeafRecord2199B0>(func_0013F9F0(0x002182A0u, 0x4B20, 3, 0, 0, 0));
 
     if (record != 0) {
         record->value_04 = 0;

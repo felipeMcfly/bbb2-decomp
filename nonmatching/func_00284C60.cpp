@@ -3,8 +3,8 @@
 #include "ee_integer_types.hpp"
 #include "game_leaf_records_299b.hpp"
 
-extern "C" void func_00127BE0(int16_t value);
-extern "C" void func_00127C10(uint8_t value, int16_t argument, uint8_t mode);
+extern "C" void func_00127BE0(uint32_t value);
+extern "C" void func_00127C10(int32_t, int32_t, int32_t);
 
 extern "C" uint32_t func_00284C60(GameLeafRecord29BCursor* cursor)
 {

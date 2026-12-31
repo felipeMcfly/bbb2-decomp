@@ -5,8 +5,8 @@ extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_0013F530(void);
 extern "C" uint32_t func_0027C1A0(void*);
-extern "C" uint32_t func_002915F0(float, uint32_t, const void*, uint32_t, uint32_t);
-extern "C" uint32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
@@ -44,8 +44,7 @@ extern "C" uint32_t func_002BB620(GameLeafObject2BB620* object)
         return 0;
     }
 
-    *reinterpret_cast<uint32_t*>(b + 0x1D0) = func_002915F0(
-        70.0f, 0x38D, c + 0xF0, *reinterpret_cast<uint32_t*>(b + 0x1D0), 0x80);
+    *reinterpret_cast<uint32_t*>(b + 0x1D0) = func_002915F0(70.0f, 0x38D, c + 0xF0, *reinterpret_cast<uint32_t*>(b + 0x1D0), 0x80);
     uint16_t sequence = *reinterpret_cast<uint16_t*>(b + 0x42);
     *reinterpret_cast<uint16_t*>(b + 0x42) = static_cast<uint16_t>(sequence + 1);
     if ((sequence & 3) == 0) {

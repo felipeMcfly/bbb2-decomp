@@ -18,7 +18,7 @@ extern "C" int32_t func_00277150(GameLeafTaskRecord*);
 extern "C" int32_t func_00278900(GameLeafTaskRecord*,uint32_t);
 extern "C" int32_t func_00278670(uint32_t,uint32_t,GameLeafTaskRecord*,uint32_t);
 extern "C" int32_t func_002600F0(GameLeafTaskRecord*,uint32_t);
-extern "C" int32_t func_002789A0(uint32_t,GameLeafTaskRecord*);
+extern "C" void func_002789A0(float, void*);
 extern "C" int32_t func_002B61B0(GameLeafTaskRecord* task)
 {
     uint8_t* p=(uint8_t*)task; uint8_t state=p[0x27e], mode=p[0xa72]; float angle=0.0f;
@@ -35,5 +35,5 @@ extern "C" int32_t func_002B61B0(GameLeafTaskRecord* task)
       if(state==3){func_0025EE20(task);if(*(uint8_t*)(*(uint32_t*)(p+0x294)+0xa6)==1){func_00278900(task,0);++p[0x27e];}}
     }
     uint32_t r=func_00278670(0x3f800000,0x3f800000,task,0);func_0025EE20(task);if(r)return func_002600F0(task,r&0xffff);
-    func_002789A0(0x3ec28f5c,task);return 0;
+    func_002789A0(0.38f, task);return 0;
 }

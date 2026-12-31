@@ -8,7 +8,7 @@ extern "C" int32_t func_00285D40(void);
 extern "C" void func_00285D50(void* buffer, uint32_t resource);
 extern "C" void func_00285D30(void* buffer, const void* name);
 extern "C" void func_00285D20(void* buffer, const void* callback);
-extern "C" void func_00285BE0(void* buffer, GameLeafObject286990* object);
+extern "C" int32_t func_00285BE0(void* buffer, void* object);
 extern "C" void func_00135CE0(const void* message, int32_t requested,
                                 int32_t available);
 extern "C" const char global_003300B0[];

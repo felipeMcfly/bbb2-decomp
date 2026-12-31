@@ -15,7 +15,7 @@ extern "C" void func_0027C990(uint32_t, void*, sceVu0FVECTOR*, uint32_t);
 extern "C" uint32_t func_002C3AC0(uint32_t, uint8_t);
 extern "C" void func_0027C7F0(uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027C8B0(uint32_t, uint32_t, const void*, uint32_t, uint32_t);
-extern "C" void func_0027C720(uint32_t, uint32_t, uint32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(uint32_t, uint32_t);
 extern "C" void func_0013F5A0(const void*);
 extern "C" void func_0013F570(const void*);
@@ -50,7 +50,7 @@ extern "C" int32_t func_002D2C90(GameLeafObject2D2C90* self)
         func_0027C7F0(handle, func_002C3AC0(context, self->selector_46), global_00333430, 8, 0);
     else
         func_0027C8B0(handle, self->value_3C, global_00333430, 8, 0);
-    func_0027C720(handle, self->value_34, self->value_38);
+    func_0027C720(reinterpret_cast<void*>(static_cast<uintptr_t>(handle)), self->value_34, self->value_38);
     func_0027C6F0(handle, self->value_40);
     func_0013F5A0(global_002D2AB0);
     func_0013F570(global_002D2A70);

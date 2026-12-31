@@ -3,7 +3,7 @@
 
 extern "C" int32_t func_00277AC0();
 extern "C" int32_t func_002600F0(void*, uint32_t);
-extern "C" int32_t func_0025EE30(void*, void*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_0025EE20(void*);
 extern "C" uint32_t func_00277170(void*);
 extern "C" int32_t func_00257190(void*, int32_t);
@@ -14,7 +14,7 @@ extern "C" void func_00291940(float, int32_t, void*, int32_t, int32_t);
 extern "C" int32_t func_00257810(int32_t, int32_t, int32_t, void*, int32_t);
 extern "C" int32_t func_002D3D40(uint32_t, int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_00277150(void*);
-extern "C" int32_t func_002789A0(float, void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_002C3030(GameLeafActor1E4770* actor, void* argument)
 {
@@ -23,11 +23,11 @@ extern "C" int32_t func_002C3030(GameLeafActor1E4770* actor, void* argument)
     if (func_00277AC0() != 0) return func_002600F0(object, 9);
     if (static_cast<int8_t>(b[0x27E]) != 1) {
         if (static_cast<int8_t>(b[0x27E]) != 0) {
-            func_002789A0(0x3EC28F5Cu, object);
+            func_002789A0(0.38f, object);
             return 0;
         }
         b[0x48C] &= 0xFE;
-        func_0025EE30(object, argument);
+        func_0025EE30(object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(argument)));
         *reinterpret_cast<uint32_t*>(b + 0xA48) = 0;
         *reinterpret_cast<uint32_t*>(b + 0xA4C) = 0;
         ++*reinterpret_cast<int8_t*>(b + 0x27E);
@@ -61,6 +61,6 @@ extern "C" int32_t func_002C3030(GameLeafActor1E4770* actor, void* argument)
     if (state != 0) return func_002600F0(object, 1);
     if (func_00277150(object) != 0 && *reinterpret_cast<uint32_t*>(b + 0xA48) != 0)
         return func_002600F0(object, *reinterpret_cast<uint32_t*>(b + 0xA48) & 0xFFFF);
-    func_002789A0(0x3EC28F5Cu, object);
+    func_002789A0(0.38f, object);
     return 0;
 }

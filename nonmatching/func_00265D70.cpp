@@ -4,7 +4,7 @@ extern "C" int32_t func_002600f0(void*, uint32_t);
 extern "C" void func_00124c48(float, float, float, EeVector128*);
 extern "C" float func_00124200(EeVector128*, EeVector128*);
 extern "C" void func_00123ff0(float, EeVector128*, EeVector128*);
-extern "C" uint32_t func_00256670(uint32_t, uint32_t, uint32_t);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" void func_0025ee30(void*, uint32_t);
 extern "C" void func_0025b440(void*);
 extern "C" void func_00267800(void*, EeVector128*);
@@ -20,7 +20,7 @@ extern "C" int32_t func_00265D70(void* self, uint32_t event, int64_t value,
 {
     uint8_t* bytes = reinterpret_cast<uint8_t*>(self);
     int32_t result;
-    uint32_t selected;
+    float selected;
     EeVector128 direction;
     float length;
     float ratio;
@@ -51,7 +51,7 @@ extern "C" int32_t func_00265D70(void* self, uint32_t event, int64_t value,
         if (rank < 2) value9 = value7;
         if (rank == 0) value9 = value6;
         selected = func_00256670(*reinterpret_cast<uint32_t*>(bytes + 0x2DC), value9, 0);
-        *reinterpret_cast<uint32_t*>(bytes + 0x134) = selected;
+        *reinterpret_cast<float*>(bytes + 0x134) = selected;
         func_0025ee30(self, event);
         func_0025b440(self);
         func_00267800(self, reinterpret_cast<EeVector128*>(bytes + 0x130));

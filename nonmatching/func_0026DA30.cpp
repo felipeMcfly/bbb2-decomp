@@ -1,6 +1,6 @@
 #include "ee_vu0_types.hpp"
 
-extern "C" void func_001460C0(uint32_t destination);
+extern "C" void func_001460C0(void*);
 
 extern "C" void func_0026DA30(uint8_t* record)
 {
@@ -26,6 +26,6 @@ extern "C" void func_0026DA30(uint8_t* record)
     destination[4][2] = source[3][2];
     destination[4][3] = source[3][3];
 
-    func_001460C0(destination_address);
+    func_001460C0(reinterpret_cast<void*>(destination_address));
     record[0x1C] = static_cast<uint8_t>(record[0x1C] & 0xFDu);
 }

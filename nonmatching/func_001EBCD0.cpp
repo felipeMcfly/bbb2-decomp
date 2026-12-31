@@ -23,10 +23,10 @@ extern "C" void func_001f2b50(uint32_t extra, uint32_t resource,
 extern "C" void func_001f27e0(const void* input, uint32_t resource,
                                uint32_t kind, uint32_t id, uint32_t value,
                                uint32_t* extra);
-extern "C" int32_t func_0025CEA0(GameTaskObject* object);
+extern "C" uint32_t func_0025CEA0(const void* object);
 extern "C" void func_00257400(GameTaskObject* object);
 extern "C" int32_t func_002CB350(uint32_t extra);
-extern "C" void func_002789A0(uint32_t value, GameTaskObject* object);
+extern "C" void func_002789A0(float, void*);
 extern "C" int32_t global_003402D0;
 
 extern "C" int32_t func_001EBCD0(GameTaskObject* object)
@@ -116,6 +116,6 @@ extern "C" int32_t func_001EBCD0(GameTaskObject* object)
         }
     }
 finish:
-    func_002789A0(0x3EC28F5Cu, object);
+    func_002789A0(0.38f, object);
     return 0;
 }

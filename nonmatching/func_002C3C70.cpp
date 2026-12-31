@@ -21,7 +21,7 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00123408(...);
+extern "C" void func_00123408(float, void*);
 extern "C" uint32_t func_001236E8(...);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
@@ -32,7 +32,7 @@ extern "C" void func_00124C48(float, float, float, void*);
 #endif
 extern "C" int32_t func_00149BF0(...);
 extern "C" uint32_t func_002FB640(...);
-extern "C" uint32_t func_0030C0D0(...);
+extern "C" float func_0030C0D0(const void*);
 
 extern "C"
 undefined4
@@ -44,6 +44,7 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,float *param_4,
   short sVar2;
   int iVar3;
   float *pfVar4;
+  float angle;
   undefined4 uVar5;
   float fVar6;
   float fVar7;
@@ -61,8 +62,8 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,float *param_4,
   pfVar4 = (float *)param_3;
   if ((long)*(short *)(pfVar4 + 0x14) < (long)(ulong)*(ushort *)(param_4 + 10)) {
     *(short *)(pfVar4 + 0x14) = *(short *)(pfVar4 + 0x14) + 1;
-    uVar5 = func_0030C0D0(param_2 + 0x110);
-    func_00123408(uVar5,auStack_60);
+    angle = func_0030C0D0(reinterpret_cast<const void*>(static_cast<uintptr_t>(param_2 + 0x110)));
+    func_00123408(angle,auStack_60);
     func_00124C48(param_4[3],param_4[4],param_4[5],pfVar4 + 4);
     func_00124100(pfVar4 + 4,pfVar4 + 4,auStack_60);
     iVar3 = func_00149BF0(param_1,0,param_5);
@@ -75,8 +76,8 @@ func_002C3C70(undefined8 param_1,int param_2,undefined8 param_3,float *param_4,
     func_001236E8(auStack_60,*(undefined2 *)(param_4 + 6),*(undefined2 *)(reinterpret_cast<uintptr_t>(param_4) + 0x1a),
                  *(undefined2 *)(param_4 + 7));
     func_00124100(&fStack_10,&fStack_10,auStack_60);
-    uVar5 = func_0030C0D0(param_2 + 0x110);
-    func_00123408(uVar5,auStack_60);
+    angle = func_0030C0D0(reinterpret_cast<const void*>(static_cast<uintptr_t>(param_2 + 0x110)));
+    func_00123408(angle,auStack_60);
     func_00124100(&fStack_10,&fStack_10,auStack_60);
     func_00123FF0(param_4[8],&fStack_10,&fStack_10);
     cVar1 = *(char *)(reinterpret_cast<uintptr_t>(pfVar4) + 0x57);

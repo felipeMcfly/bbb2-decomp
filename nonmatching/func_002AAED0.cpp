@@ -1,3 +1,5 @@
+#include <bit>
+
 #include "ee_integer_types.hpp"
 #include "pc_native_primitives.hpp"
 #include "ee_leaf_types.hpp"
@@ -8,7 +10,7 @@ uint64_t func_0027C1A0(void*);
 uint64_t func_0027C160(void*);
 uint64_t func_0027C120(void*);
 void func_002AB640(void*, uint32_t, uint32_t, uint32_t, uint32_t);
-void func_00123FF0(uint32_t, void*, const void*);
+void func_00123FF0(float, void*, const void*);
 void func_00123F20(void*, const void*, const void*);
 #ifndef _WIN64
 void func_00124C48(float, float, float, void*);
@@ -16,7 +18,7 @@ void func_00124C48(float, float, float, void*);
 void func_00123918(void*, const void*, const void*);
 void func_00124C38(const void*, const void*);
 void func_001241C8(void*);
-uint32_t func_002915F0(uint32_t, uint32_t, void*, uint32_t, uint32_t);
+uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 void func_0027C680(void*, uint32_t, uint32_t);
 void func_00124180(float, float, float, void*);
 void func_0027DC60(void*, void*);
@@ -38,7 +40,7 @@ extern "C" uint64_t func_002AAED0(void* object)
             return 0;
         }
         float transform[16];
-        func_00123FF0(reinterpret_cast<uint32_t*>(object)[0x24], transform, vectors + 3);
+        func_00123FF0(std::bit_cast<float>(static_cast<uint32_t>(reinterpret_cast<uint32_t*>(object)[0x24])), transform, vectors + 3);
         func_00123F20(vectors + 1, vectors + 1, transform);
         float identity[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         func_00124C48(0.0f, 0.0f, 0.0f, identity);
@@ -69,8 +71,7 @@ extern "C" uint64_t func_002AAED0(void* object)
             }
         } else {
             func_00123F20(vectors + 1, bytes, bytes + 4);
-            const uint32_t result = func_002915F0(0x428C0000u, 0x122, vectors + 1,
-                                                  reinterpret_cast<uint32_t*>(object)[200], 0x80);
+            const uint32_t result = func_002915F0(70.0f, 0x122, vectors + 1, reinterpret_cast<uint32_t*>(object)[200], 0x80);
             reinterpret_cast<uint32_t*>(object)[200] = result;
             const uint16_t timer = *reinterpret_cast<uint16_t*>(bytes + 0x328);
             *reinterpret_cast<uint16_t*>(bytes + 0x328) = static_cast<uint16_t>(timer + 1);

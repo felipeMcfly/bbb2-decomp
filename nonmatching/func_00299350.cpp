@@ -9,7 +9,7 @@ extern "C" uint32_t func_00299350(GameLeafCommandStream2E* stream)
 {
     GameLeafCommand2E* const command =
         reinterpret_cast<GameLeafCommand2E*>(stream->cursor_08);
-    uint8_t temporary[0x20];
+    alignas(uint32_t) uint8_t temporary[0x3C];
     func_00246330(temporary);
     temporary[0x14] = static_cast<uint8_t>(command->arg_04);
     func_002464E0(temporary);

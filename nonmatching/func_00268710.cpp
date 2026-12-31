@@ -3,7 +3,7 @@
 
 extern "C" void func_00123EF0(void*, const void*, const void*);
 extern "C" void func_00124200(void*, const void*);
-extern "C" void func_00123FF0(uint32_t, void*, const void*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" void func_0025EE20(void*);
@@ -23,7 +23,7 @@ extern "C" int32_t func_00268710(GameLeafActorTaskWave* task)
         task->flags_48C &= 0xFE;
         func_00123EF0(task->transform_A60, task->transform_F0, task->vector_670);
         func_00124200(task->transform_A60, task->transform_A60);
-        func_00123FF0(0x41200000, task->transform_A60, task->transform_A60);
+        func_00123FF0(0x1.4000000000000p+3f, task->transform_A60, task->transform_A60);
         func_00123F20(task->transform_A60, task->vector_670, task->transform_A60);
         func_0025EE30(task, 0x803D);
         task->counter_A48 = 0;
@@ -37,7 +37,7 @@ extern "C" int32_t func_00268710(GameLeafActorTaskWave* task)
     if (mode != 0x14 && mode != 0x15) return func_002600F0(task, 2);
     func_00279100(0x3ECCCCCD, task, task->vector_660);
     func_00123EF0(scratch, task->transform_A60, task->transform_F0);
-    func_00123FF0(0x3F000000, scratch, scratch);
+    func_00123FF0(0x1.0000000000000p-1f, scratch, scratch);
     func_00123F20(task->transform_F0, task->transform_F0, scratch);
     task->flags_4B9 = (task->flags_4B9 & 0xFB) | 4;
     func_0025EE20(task);

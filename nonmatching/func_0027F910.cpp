@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 
 extern "C" void* func_0013F9F0(uint32_t address, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
-extern "C" void func_00123408(void* object, float scale);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void* object, const void* source);
 
 extern "C" void func_0027F910(uint32_t owner, const void* source,
@@ -12,7 +12,7 @@ extern "C" void func_0027F910(uint32_t owner, const void* source,
     if (object == 0)
         return;
     *reinterpret_cast<uint32_t*>(object) = owner;
-    func_00123408(object + 0x10, scale);
+    func_00123408(scale, object + 0x10);
     func_00124C38(object + 0x10, source);
     *reinterpret_cast<uint32_t*>(object + 0x50) = value_50;
     *reinterpret_cast<uint32_t*>(object + 0x54) = value_54;

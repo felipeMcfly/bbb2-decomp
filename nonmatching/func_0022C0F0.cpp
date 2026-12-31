@@ -8,7 +8,7 @@ extern "C" void func_0013F530(void);
 extern "C" void func_00123F20(const sceVu0FVECTOR* source,
                                const sceVu0FVECTOR* input,
                                const sceVu0FVECTOR* output);
-extern "C" uint64_t func_0014ACF0(void* object, int32_t mask, int32_t enabled);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void func_0027EF30(int32_t kind, void* object,
                                int32_t arg2, int32_t arg3);
 extern "C" void func_00123818(float angle, sceVu0FVECTOR* output,
@@ -23,7 +23,7 @@ extern "C" int32_t func_0022C0F0(GameLeafObject22C0F0* self)
 {
     GameLeafObject22C2D0* child;
     uint64_t flags;
-    sceVu0FVECTOR temporary;
+    sceVu0FVECTOR temporary[4];
 
     child = reinterpret_cast<GameLeafObject22C2D0*>(
         static_cast<uintptr_t>(self->object_060));
@@ -51,8 +51,8 @@ extern "C" int32_t func_0022C0F0(GameLeafObject22C0F0* self)
             ++self->state_22C;
             func_0027EF30(0x1B, &child->unknown_000_03F[0x10], 0, 0);
         } else if ((flags & 0x40u) != 0) {
-            func_00123818(3.141592741f, &temporary, &self->vector_130);
-            func_00124100(&self->vector_040, &self->vector_040, &temporary);
+            func_00123818(3.141592741f, temporary, &self->vector_130);
+            func_00124100(&self->vector_040, &self->vector_040, temporary);
             func_00123FF0(-0.7f, &self->vector_040, &self->vector_040);
         } else if ((flags & 0x1E0u) != 0) {
             self->vector_040[0] *= -0.7f;

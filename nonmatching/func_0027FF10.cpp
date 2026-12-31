@@ -1,6 +1,6 @@
 #include "game_task_layouts.hpp"
 extern "C" void func_00124180(void*, float, float, float);
-extern "C" void func_001460C0(uint32_t);
+extern "C" void func_001460C0(void*);
 extern "C" void func_0027FF10(GameTaskTransformObject27FF10* object)
 {
     uint32_t i, j;
@@ -16,5 +16,5 @@ extern "C" void func_0027FF10(GameTaskTransformObject27FF10* object)
     sceVu0FMATRIX* const destination = reinterpret_cast<sceVu0FMATRIX*>(static_cast<uintptr_t>(destination_address + 0x10u));
     for (i = 0; i < 4; ++i)
         for (j = 0; j < 4; ++j) (*destination)[i][j] = object->matrix_40[i][j];
-    func_001460C0(destination_address);
+    func_001460C0(reinterpret_cast<void*>(destination_address));
 }

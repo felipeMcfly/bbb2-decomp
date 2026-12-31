@@ -1,6 +1,6 @@
 #include "game_task_layouts.hpp"
 
-extern "C" uint64_t func_0025EE20(GameTaskObject*);
+extern "C" int32_t func_0025EE20(void*);
 extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint64_t func_00278670(GameTaskObject*, float, float, uint32_t);
 extern "C" uint64_t func_002600F0(GameTaskObject*, uint32_t);
@@ -11,7 +11,7 @@ extern "C" void func_0025B0D0(GameTaskObject*);
 extern "C" uint32_t func_0025AFD0(GameTaskObject*);
 extern "C" void func_00123FF0(float, float*, float*);
 extern "C" void func_00278900(GameTaskObject*, float*);
-extern "C" uint64_t func_002789A0(float, GameTaskObject*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint64_t func_0020C5A0(GameTaskObject* object)
 {
@@ -22,7 +22,7 @@ extern "C" uint64_t func_0020C5A0(GameTaskObject* object)
         if (result != 0) return func_002600F0(object, static_cast<uint32_t>(result) & 0xFFFF);
     } else {
         if (object->state_27E != 1) {
-            if (object->state_27E != 0) return func_002789A0(0.38f, object);
+            if (object->state_27E != 0) { func_002789A0(0.38f, object); return 0; }
             object->flags_48C = static_cast<uint8_t>((object->flags_48C & 0xFE) | 1);
             func_0025EE30(object, 0x400B);
             object->value_A48 = 0;
@@ -54,8 +54,8 @@ extern "C" uint64_t func_0020C5A0(GameTaskObject* object)
             func_00123FF0(-2.0f, reinterpret_cast<float*>(bytes + 0x130),
                          reinterpret_cast<float*>(bytes + 0x110));
             func_00278900(object, reinterpret_cast<float*>(bytes + 0x130));
-            return func_002789A0(0.38f, object);
+            { func_002789A0(0.38f, object); return 0; }
         }
     }
-    return func_002789A0(0.38f, object);
+    { func_002789A0(0.38f, object); return 0; }
 }

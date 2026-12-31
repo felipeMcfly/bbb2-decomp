@@ -31,7 +31,7 @@ extern "C" void func_002D20E0(void* first, void* second, uint16_t value,
                                 uint8_t mode, uint32_t resource);
 extern "C" void func_0025EE30(GameLeafTaskWaveState2C1C10* object, uint32_t event);
 extern "C" int32_t func_0025EE20(GameLeafTaskWaveState2C1C10* object);
-extern "C" void func_002789A0(float value, GameLeafTaskWaveState2C1C10* object);
+extern "C" void func_002789A0(float, void*);
 extern "C" volatile int32_t global_003403C0;
 
 extern "C" int32_t func_002C1C10(GameLeafTaskWaveState2C1C10* object)

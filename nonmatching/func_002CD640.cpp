@@ -6,9 +6,9 @@ extern "C" void func_0013F530();
 extern "C" int32_t func_002CCF60(void*, uint8_t);
 extern "C" void func_00123FF0(float, const void*, void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
-extern "C" int32_t func_00149F30(void*, const void*, const void*, int, int, int);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(const void*, const void*);
-extern "C" int32_t func_0027DAE0(void*, int);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" float func_0026DCF0(float, float, float);
 extern "C" void func_002CCF30(void*);
 extern "C" void func_00123918(void*, const void*, const void*);
@@ -22,7 +22,7 @@ extern "C" void func_00124200(void*, const void*);
 extern "C" void* func_0012E230(int32_t);
 extern "C" void func_001241C8(void*);
 extern "C" void* func_0016F170(int, int);
-extern "C" void func_0027EC40(void*, void*, int, const void*, int, int);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 // These EE addresses lie outside the signed GP-relative range.
 extern "C" float global_00333208[];
 
@@ -61,7 +61,7 @@ extern "C" int func_002CD640(void* object)
         func_00123FF0(*reinterpret_cast<float*>(p + 0x350), p + 0x30, ray);
         func_00123F20(p, p + 0x20, ray);
         unsigned char hit[0x30];
-        if (func_00149F30(hit, p + 0x20, ray, 0xA80, 0, 1) != 0)
+        if (func_00149F30(hit, p + 0x20, ray, 0xA80, nullptr, 1) != 0)
         {
             for (int i = 0; i < 4; ++i) reinterpret_cast<uint32_t*>(p)[i] = reinterpret_cast<uint32_t*>(hit)[i];
             const float distance = func_00123128(p, p + 0x20);
@@ -126,7 +126,7 @@ extern "C" int func_002CD640(void* object)
     {
         uint16_t& count = *reinterpret_cast<uint16_t*>(p + 0x35A);
         if ((count++ & 3) == 0)
-            func_0027EC40(func_0016F170(0x2700, 0), func_0016F170(0x2700, 1), 5, transform, 0, 0);
+            func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_0016F170(0x2700, 0))), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_0016F170(0x2700, 1))), 5, transform, 0, 0);
     }
     else *reinterpret_cast<uint16_t*>(p + 0x35A) = 0;
     if (p[0x366] & 0x40)
@@ -138,7 +138,7 @@ extern "C" int func_002CD640(void* object)
         {
             uint16_t& count = *reinterpret_cast<uint16_t*>(p + 0x35C);
             if ((count++ & 3) == 0)
-                func_0027EC40(func_0016F170(0x2700, 0), func_0016F170(0x2700, 1), 5, transform, 0, 0);
+                func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_0016F170(0x2700, 0))), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_0016F170(0x2700, 1))), 5, transform, 0, 0);
         }
         else *reinterpret_cast<uint16_t*>(p + 0x35C) = 0;
     }

@@ -5,12 +5,12 @@
 
 extern "C" void func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" float func_00122C80(const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" float func_00118918(uint32_t);
+extern "C" float func_00118918(float);
 extern "C" int32_t func_0028C700(uint32_t);
 extern "C" int32_t func_0028C830(uint32_t);
 extern "C" float func_00310220(sceVu0FVECTOR, int32_t, int32_t, sceVu0FVECTOR);
 extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FVECTOR);
-extern "C" void func_00123FF0(uint32_t, sceVu0FVECTOR, const sceVu0FVECTOR);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" int32_t func_002A1970(uint32_t, int32_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);
@@ -31,7 +31,7 @@ extern "C" bool func_0028B130(uint32_t owner_address, uint32_t actor_address)
         func_00124200(first, reinterpret_cast<float*>(bytes + 0x1E0));
         func_00124200(second, reinterpret_cast<float*>(bytes + 0x1F0));
         distance = func_00122C80(first, second);
-        if (func_00118918(0x4016CBE4) <= distance) bytes[0x93A] = 0;
+        if (func_00118918(0x1.2d97c8p+1f) <= distance) bytes[0x93A] = 0;
     }
     ++bytes[0x93A];
     if (static_cast<int8_t>(bytes[0x93A]) > 15) *reinterpret_cast<uint16_t*>(bytes + 0x940) = 0;
@@ -45,7 +45,7 @@ extern "C" bool func_0028B130(uint32_t owner_address, uint32_t actor_address)
             if (distance < *reinterpret_cast<float*>(owner + 4) && (bytes[0x939] != 0 || distance < *reinterpret_cast<float*>(owner + 4) - 5.0f)) {
                 bytes[0x939] = 1;
                 *reinterpret_cast<uint16_t*>(bytes + 0x86C) = *reinterpret_cast<int16_t*>(owner + 8) == 0 ? 1 : 2;
-                func_00123FF0(0xBF800000, reinterpret_cast<float*>(bytes + 0x870), reinterpret_cast<float*>(bytes + 0x880));
+                func_00123FF0(-0x1.0000000000000p+0f, reinterpret_cast<float*>(bytes + 0x870), reinterpret_cast<float*>(bytes + 0x880));
                 if (func_002A1970(actor_address, 1) == 0) return false;
                 func_00124C48(reinterpret_cast<float*>(bytes + 0x870), 0.0f, 0.0f, 0.0f);
             }

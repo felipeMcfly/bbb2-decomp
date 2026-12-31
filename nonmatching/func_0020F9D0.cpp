@@ -25,7 +25,7 @@ extern "C" void func_00211D40(const void* transform, uint32_t model, uint32_t pa
                                uint8_t helper, uint32_t owner, uint32_t active,
                                uint32_t zero);
 extern "C" void func_00212120(GameLeafActorTaskWave* object, int32_t value);
-extern "C" void func_002789A0(float value, GameLeafActorTaskWave* object);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_0020F9D0(GameLeafActorTaskWave* object,
                                  uint32_t event_code)

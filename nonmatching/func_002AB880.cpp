@@ -1,7 +1,7 @@
 #include "game_leaf_layouts_2a.hpp"
 
 extern "C" float func_0030C0D0(void* vector);
-extern "C" void func_00123408(void* destination, float value);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void* destination, void* source);
 extern "C" void* func_0016F170(int32_t pool, int32_t index);
 extern "C" void func_0027DDD0(void* object, void* first, void* second, int32_t flags, void* work);
@@ -13,10 +13,10 @@ extern "C" void func_0027C720(void* object, uint32_t first, uint32_t second);
 extern "C" void func_0027C6F0(void* object, uint32_t value);
 extern "C" void func_0027C5C0(void* object, void* work);
 extern "C" void func_0027C440(void* object, void* work);
-extern "C" void func_0013F5A0(void (*callback)());
-extern "C" void func_0013F5B0(void (*callback)(), uint32_t size);
-extern "C" void func_0013F590(void (*callback)());
-extern "C" void func_0013F570(void (*callback)());
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t size);
+extern "C" void func_0013F590(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_002AB790();
 extern "C" void func_002AB740();
 extern "C" void func_002AB710();
@@ -27,7 +27,7 @@ extern "C" uint32_t func_002AB880(GameLeafObject2AB880* object)
 {
     uint8_t work[64];
     float scalar = func_0030C0D0(reinterpret_cast<uint8_t*>(object) + 0x30);
-    func_00123408(work, scalar);
+    func_00123408(scalar, work);
     func_00124C38(work, &object->position_10[0]);
     void* first = func_0016F170(0x1600, 0x0b);
     void* second = func_0016F170(0x1600, 1);
@@ -47,9 +47,9 @@ extern "C" uint32_t func_002AB880(GameLeafObject2AB880* object)
     second = func_0016F170(0x1600, 1);
     func_0027DDD0(&object->subobject_50[0x80], first, second, 0, work);
     *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(object) + 0x2dc) = 0x28;
-    func_0013F5A0(&func_002AB790);
-    func_0013F5B0(&func_002AB740, 0x450);
-    func_0013F590(&func_002AB710);
-    func_0013F570(&func_002AB6D0);
+    func_0013F5A0(0x002AB790u);
+    func_0013F5B0(0x002AB740u, 0x450);
+    func_0013F590(0x002AB710u);
+    func_0013F570(0x002AB6D0u);
     return 1;
 }

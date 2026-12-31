@@ -10,7 +10,7 @@ extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_002ABF50(uint32_t, void*, const void*, uint32_t, int32_t, int32_t, uint32_t);
 extern "C" uint32_t func_0016F170(uint32_t, int32_t);
-extern "C" void func_0027EC40(uint32_t, uint32_t, int32_t, void*, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void* func_00149BF0(uint32_t, int32_t, int32_t);
 extern "C" void func_00257A30(uint32_t, int32_t, int32_t, void*, uint32_t*, int32_t);
 extern "C" void func_00257190(GameLeafActorTaskWave*, int32_t);
@@ -22,7 +22,7 @@ extern "C" void func_00124C48(float, float, float, void*);
 extern "C" void func_00124100(void*, const void*, const void*);
 extern "C" void func_0029D300(uint32_t, void*, const void*, uint32_t, int32_t, uint32_t, uint32_t, int32_t);
 extern "C" void func_0025A250(GameLeafActorTaskWave*);
-extern "C" void func_002789A0(float, GameLeafActorTaskWave*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_0029C420(GameLeafActorTaskWave* task, uint32_t argument)
 {
@@ -90,6 +90,6 @@ extern "C" int32_t func_0029C420(GameLeafActorTaskWave* task, uint32_t argument)
         if(owner[0xA4]==2 && task->counter_A48!=0)return func_002600F0(task,static_cast<uint16_t>(task->counter_A48));
     }
 finish:
-    func_002789A0(0.379999995f,task);
+    func_002789A0(0.379999995f, task);
     return 0;
 }

@@ -305,7 +305,7 @@ struct GameLeafObject286990
     uint8_t unknown_000_046[0x47];
     uint8_t value_047;
     uint8_t unknown_048_863[0x81C];
-    uint32_t* resource_864;
+    uint32_t resource_864;
     uint8_t unknown_868[1];
     uint8_t flags_869;
     uint8_t unknown_86A_8EB[0x82];

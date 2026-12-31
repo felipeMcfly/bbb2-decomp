@@ -1,10 +1,10 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 #include "game_task_layouts.hpp"
 
 extern "C" int32_t func_0023B2A0(void* task);
-extern "C" void* func_0013F9F0(int32_t (*callback)(void*), int32_t size,
-                               int32_t group, uint32_t id,
-                               int32_t flags, int32_t mode);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 
 struct Func0023B3D0Payload
 {
@@ -17,8 +17,8 @@ struct Func0023B3D0Payload
 extern "C" void func_0023B3D0(GameTaskObject* object, int32_t value_90)
 {
     Func0023B3D0Payload* payload =
-        static_cast<Func0023B3D0Payload*>(func_0013F9F0(
-            func_0023B2A0, 0xA0, 0x415, 0x304, 2, 6));
+        bleach::pc::ee_data_pointer<Func0023B3D0Payload>(func_0013F9F0(
+            0x0023B2A0u, 0xA0, 0x415, 0x304, 2, 6));
 
     if (payload != 0)
     {

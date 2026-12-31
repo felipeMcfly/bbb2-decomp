@@ -5,8 +5,7 @@ extern "C" void func_001241C8(void* object);
 extern "C" void func_00124C38(void* destination, void* source);
 extern "C" void func_00123EF0(void* object, void* first, void* second);
 extern "C" void* func_0016F170(uint32_t pool, uint32_t size);
-extern "C" void func_0027EC40(void* first, void* second, uint32_t third,
-                               uint32_t fourth, void* fifth, uint32_t sixth);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_0027C990(void* object, void* first, void* second,
                                uint32_t duration);
 extern "C" void func_0027C8B0(void* object, uint32_t resource,
@@ -17,9 +16,9 @@ extern "C" void func_0027C6F0(void* object, uint32_t value);
 extern "C" void func_002BB620(void);
 extern "C" void func_002BB600(void);
 extern "C" void func_002BB5F0(void);
-extern "C" void func_0013F5A0(void (*callback)(void));
-extern "C" void func_0013F5B0(void (*callback)(void), uint32_t size);
-extern "C" void func_0013F570(void (*callback)(void));
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F5B0(uint32_t, uint32_t size);
+extern "C" void func_0013F570(uint32_t);
 extern "C" const uint8_t global_00331670[];
 
 extern "C" uint32_t func_002BB7A0(GameLeafObject2BB7A0* object)
@@ -35,7 +34,7 @@ extern "C" uint32_t func_002BB7A0(GameLeafObject2BB7A0* object)
     object->value_04 = 0;
     first = func_0016F170(0x3000, 6);
     second = func_0016F170(0x3000, 1);
-    func_0027EC40(first, second, 0, 0, object->subobject_1E0, 0);
+    func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0, nullptr, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->subobject_1E0)), 0);
 
     func_0027C990(object->subobject_50, object->subobject_10,
                   object->subobject_20, 0x12C);
@@ -45,8 +44,8 @@ extern "C" uint32_t func_002BB7A0(GameLeafObject2BB7A0* object)
                   object->value_34);
     func_0027C6F0(object->subobject_50, object->value_3C);
 
-    func_0013F5A0(func_002BB620);
-    func_0013F5B0(func_002BB600, 0x450);
-    func_0013F570(func_002BB5F0);
+    func_0013F5A0(0x002BB620u);
+    func_0013F5B0(0x002BB600u, 0x450);
+    func_0013F570(0x002BB5F0u);
     return 1;
 }

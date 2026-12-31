@@ -148,7 +148,18 @@ bool service_children(EeAddress parent, TaskRecord& task) noexcept
             return dispatch_failed("validate child state", parent, task.state, link->step, link->task, state);
         }
         if (state == 0) state = 1;
-        if (state == 1 && !(flags & 2u) && !(mask & task.child_status[0])) {
+        if (state == 1 && (flags & 2u)) {
+            // 0x0013F708 checks the owning child's state. Dependencies run
+            // while their owner runs and finish when their owner stops.
+            const auto owner = *ee_data_pointer<EeAddress>(link->task + 0x0C);
+            const auto* owner_state = owner <= ram_end - 0x1D && task_data<uint32_t>(owner)
+                ? task_data<uint8_t>(owner + 0x1C) : nullptr;
+            if (!owner_state) {
+                return dispatch_failed("validate child owner", parent, task.state, link->step, link->task, state);
+            }
+            if (*owner_state >= 2) state = 2;
+        }
+        if (state == 1 && !(mask & task.child_status[0])) {
             current = address;
             for (;;) {
                 flags |= 4;

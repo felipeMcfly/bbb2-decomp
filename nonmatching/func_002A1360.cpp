@@ -8,14 +8,14 @@ extern "C" void func_0013F530(void);
 extern "C" uint32_t func_001319B0(void);
 typedef int32_t (*CallbackAddress)(GameLeafObject2A1500*);
 extern "C" int32_t func_002A1500(GameLeafObject2A1500*);
-extern "C" void func_0013F5A0(CallbackAddress);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_00123360(void*, int32_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(void*, float, float, float);
 #endif
 extern "C" void func_00124100(void*, void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
-extern "C" void func_0014ACF0(void*, uint32_t, uint32_t);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 
 extern "C" int32_t func_002A1360(GameLeafObject2A1500* object)
 {
@@ -32,7 +32,7 @@ extern "C" int32_t func_002A1360(GameLeafObject2A1500* object)
         object->flags_72 |= 0x400;
         object->counter_90 =
             static_cast<int16_t>((func_001319B0() & 3) * 30 + 0x28);
-        func_0013F5A0(func_002A1500);
+        func_0013F5A0(0x002A1500u);
         return 0;
     }
     for (uint32_t lane = 0; lane < 4; ++lane)

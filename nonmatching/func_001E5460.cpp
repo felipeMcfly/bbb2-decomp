@@ -11,7 +11,7 @@ extern "C" void func_0023B3D0(void*, uint32_t);
 extern "C" int32_t func_002771D0(void*, uint32_t);
 extern "C" void func_00257190(void*, uint32_t);
 extern "C" void func_00292A00(void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t);
-extern "C" int32_t func_002789A0(float, void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_001E5460(GameLeafActor1E4770* actor, int32_t action)
 {

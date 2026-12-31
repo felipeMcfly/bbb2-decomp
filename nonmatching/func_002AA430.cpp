@@ -5,7 +5,7 @@
 extern "C" {
 uint32_t func_0013F470(void);
 float func_0030C0D0(const void*);
-void func_00123408(void*, float);
+void func_00123408(float, void*);
 #ifndef _WIN64
 void func_00124C48(float*, float, float, float);
 #endif
@@ -39,7 +39,7 @@ extern "C" uint32_t func_002AA430(void* output)
                   *reinterpret_cast<float*>(context + 0x50),
                   *reinterpret_cast<float*>(context + 0x50));
     func_00124C38(reinterpret_cast<void*>(context + 0x10), bytes + 0x40);
-    func_00123408(camera_matrix, func_0030C0D0(reinterpret_cast<const void*>(context + 0x110)));
+    func_00123408(func_0030C0D0(reinterpret_cast<const void*>(context + 0x110)), camera_matrix);
     func_00124C48(point, 10.0f, 0.0f, 10.0f);
     const uint32_t material = func_0030E8B0();
     for (int32_t pair = 0, strip = 0; pair < 12; pair += 2, ++strip) {

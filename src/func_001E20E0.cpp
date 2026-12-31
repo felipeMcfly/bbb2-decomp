@@ -2,7 +2,7 @@
 
 #ifdef _WIN64
 extern "C" ee_address_t func_00137D70(uint32_t);
-extern "C" void func_0013F5A0(ee_address_t);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(ee_address_t, int32_t);
 extern "C" void func_0013F590(ee_address_t);
 extern "C" void func_0013F570(ee_address_t);
@@ -11,7 +11,7 @@ typedef void (*GameLeafCallback)(void);
 
 extern "C" void func_001E1EC0(void);
 extern "C" void* func_00137D70(uint32_t);
-extern "C" void func_0013F5A0(GameLeafCallback);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F5B0(const void*, uint32_t);
 extern "C" void func_0013F590(const void*);
 extern "C" void func_0013F570(const void*);
@@ -36,7 +36,7 @@ extern "C" int32_t func_001E20E0(GameTaskObject* object)
     func_0013F590(0x001E1690u);
     func_0013F570(0x001E1680u);
 #else
-    func_0013F5A0(func_001E1EC0);
+    func_0013F5A0(0x001E1EC0u);
     func_0013F5B0(global_001E1EB0, 0x460u);
     func_0013F590(global_001E1690);
     func_0013F570(global_001E1680);

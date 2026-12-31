@@ -20,7 +20,7 @@ extern "C" void func_00292A00(void*, void*, int32_t, int32_t, int32_t, int32_t, 
 extern "C" void func_00123F20(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" float func_002599A0(void*, uint32_t);
 extern "C" uint8_t* func_0016F170(uint32_t, uint32_t);
-extern "C" void func_0027EC40(uint8_t*, uint8_t*, int32_t, const void*, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" int32_t func_002600F0(void*, uint32_t);
 
 extern "C" int32_t func_002B0340(GameLeafObject2BA320* object)
@@ -31,7 +31,7 @@ extern "C" int32_t func_002B0340(GameLeafObject2BA320* object)
     if (had_resource != 0) {
         uint8_t* first = func_0016F170(0x2900u, 0u);
         uint8_t* second = func_0016F170(0x2900u, 1u);
-        func_0027EC40(first, second, 1, *reinterpret_cast<uint8_t**>(bytes + 0x290), 0, 0);
+        func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 1, *reinterpret_cast<uint8_t**>(bytes + 0x290), 0, 0);
         state = object->state_27E;
     }
     if (state != 1) {

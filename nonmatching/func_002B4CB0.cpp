@@ -4,7 +4,7 @@
 
 extern "C" uint8_t* func_0013F470();
 extern "C" void func_00123F20(void*, const void*, const void*);
-extern "C" uint32_t func_002915F0(float, uint32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" float func_0030C0D0(void*);
 extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void*, const void*);
@@ -23,11 +23,10 @@ extern "C" int32_t func_002B4CB0(GameLeafCounter2B4* object)
     if (object->value_2AA != 0)
     {
         *reinterpret_cast<uint32_t*>(raw_object + 0x2A4) =
-            func_002915F0(70.0f, 0x352, raw_object + 0x20,
-                         *reinterpret_cast<uint32_t*>(raw_object + 0x2A4), 0x80);
+            func_002915F0(70.0f, 0x352, raw_object + 0x20, *reinterpret_cast<uint32_t*>(raw_object + 0x2A4), 0x80);
         if ((*reinterpret_cast<uint16_t*>(raw_object + 0x2A0) % 6) == 0)
         {
-            sceVu0FVECTOR temporary;
+            alignas(16) float temporary[16]{};
             float angle = func_0030C0D0(raw_object + 0x30);
             func_00123408(angle, temporary);
             func_00124C38(temporary, raw_object + 0x20);

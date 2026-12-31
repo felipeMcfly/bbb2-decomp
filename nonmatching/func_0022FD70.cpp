@@ -8,12 +8,12 @@ extern "C" void func_0027DC60(void*, void*);
 extern "C" void func_0027C990(void*, void*, void*, int32_t);
 extern "C" void func_0027C980(void*, uint32_t, int32_t);
 extern "C" void func_0027C8B0(void*, int32_t, uint32_t, int32_t, int32_t);
-extern "C" uint32_t func_00159570(void);
-extern "C" void func_0027C720(void*, uint32_t, int32_t);
+extern "C" void* func_00159570(void);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, int32_t);
 extern "C" uint8_t* func_0030C270(uint32_t, int32_t);
 extern "C" void func_0027C4D0(void*, int32_t, uint8_t, uint32_t, int32_t);
-extern "C" void func_001991E0(float, sceVu0FVECTOR*, sceVu0FVECTOR*);
+extern "C" void func_001991E0(float, void*, const void*);
 extern "C" int32_t func_001319B0(void);
 extern "C" float func_00131960(void);
 extern "C" void func_0013F5A0(uint32_t);
@@ -32,9 +32,9 @@ extern "C" int32_t func_0022FD70(void* object)
     func_0027C990(bytes + 0x130, bytes + 0x30, bytes + 0x60, 300);
     func_0027C980(bytes + 0x130, 0x32E130, 1);
     func_0027C8B0(bytes + 0x130, 0x80, 0x32E150, 1, 0);
-    func_0027C720(bytes + 0x130, func_00159570(), 10);
+    func_0027C720(bytes + 0x130, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570())), 10);
     func_0027C6F0(bytes + 0x130, 0);
-    func_0027C4D0(bytes + 0x130, 0x80, func_0030C270(func_00159570(), 10)[0x1A], 0x32E180, 1);
+    func_0027C4D0(bytes + 0x130, 0x80, func_0030C270(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570())), 10)[0x1A], 0x32E180, 1);
     func_001991E0(2.5f, reinterpret_cast<sceVu0FVECTOR*>(bytes + 0x2C0),
                  reinterpret_cast<sceVu0FVECTOR*>(bytes + 0x30));
 

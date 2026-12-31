@@ -265,8 +265,11 @@ bool walk_vif1_chain(std::uint32_t address, std::uint32_t limit, DmaReader read,
             const auto source = external ? target : data;
             const auto payload = fetch(source, size);
             if (payload.size() != size || !vif1.feed(payload, gif, context)) {
-                std::fprintf(stderr, "VIF1 DMA payload failed at %08X (tag %08X, size %llu).\n",
-                             source, address, static_cast<unsigned long long>(size));
+                std::fprintf(stderr,
+                             "VIF1 DMA payload failed at %08X (tag %08X, words %016llX %016llX, size %u).\n",
+                             source, address, static_cast<unsigned long long>(word),
+                             static_cast<unsigned long long>(read_word<std::uint64_t>(header, 8)),
+                             static_cast<unsigned>(size));
                 return false;
             }
         }
@@ -302,7 +305,7 @@ std::uint16_t sample_keyboard(WindowInput& input) noexcept
 {
     constexpr std::pair<unsigned, PadButton> keys[]{
         {VK_RETURN, pad_start}, {VK_SPACE, pad_cross}, {'Z', pad_cross},
-        {'X', pad_circle}, {VK_BACK, pad_circle},
+        {'X', pad_circle}, {VK_BACK, pad_circle}, {'C', pad_square}, {'V', pad_triangle},
         {VK_UP, pad_up}, {'W', pad_up}, {VK_RIGHT, pad_right}, {'D', pad_right},
         {VK_DOWN, pad_down}, {'S', pad_down}, {VK_LEFT, pad_left}, {'A', pad_left}
     };
@@ -509,11 +512,15 @@ bool write_vif1_dma(std::uint32_t address, std::uint32_t value) noexcept
 
     // Execute the transfer before the EE can reuse its source buffer. The
     // copied GIF output is drained by the GS on the frame thread.
-    const auto queue = [](Bytes qword, GifPath path, void*) {
-        if (vif1_output.size() == 262144) return false;
-        QueuedGif entry{{}, path};
-        std::memcpy(entry.qword.data(), qword.data(), qword.size());
-        vif1_output.push_back(entry);
+    const auto queue = [](Bytes qwords, GifPath path, void*) {
+        constexpr std::size_t max_queued_quadwords = 262144;
+        if (qwords.size() / 16 > max_queued_quadwords - vif1_output.size()) return false;
+        while (!qwords.empty()) {
+            QueuedGif entry{{}, path};
+            std::memcpy(entry.qword.data(), qwords.data(), entry.qword.size());
+            vif1_output.push_back(entry);
+            qwords = qwords.subspan(entry.qword.size());
+        }
         return true;
     };
     const std::size_t previous = vif1_output.size();
@@ -551,10 +558,19 @@ bool detail::has_pending_vif1_output() noexcept
 bool detail::drain_vif1_output(GifSink gif, void* context)
 {
     auto pending = std::exchange(vif1_output, {});
+    bool ok = true;
     for (const auto& entry : pending) {
-        if (!gif(entry.qword, entry.path, context)) return false;
+        if (!gif(entry.qword, entry.path, context)) {
+            ok = false;
+            break;
+        }
     }
-    return true;
+    pending.clear();
+    // Keep the allocation for the next frame unless the sink queued more DMA.
+    if (vif1_output.empty() && vif1_output.capacity() < pending.capacity()) {
+        vif1_output.swap(pending);
+    }
+    return ok;
 }
 
 bool detail::submit_vif1_chain(std::uint32_t begin, std::uint32_t limit, DmaReader read,

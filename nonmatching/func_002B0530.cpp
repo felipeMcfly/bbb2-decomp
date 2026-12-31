@@ -3,8 +3,7 @@
 
 extern "C" void* func_0025A2B0(void);
 extern "C" uint32_t func_0016F170(uint32_t type, uint32_t index);
-extern "C" void func_0027EC40(uint32_t first, uint32_t second, uint32_t mode,
-                                const void* matrix, uint32_t arg4, uint32_t arg5);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void* func_00277AC0(GameLeafActorTaskWave* object);
 extern "C" int32_t func_002600F0(GameLeafActorTaskWave* object, uint32_t value);
 extern "C" void func_00123F20(void* destination, const void* left, const void* right);
@@ -25,7 +24,7 @@ extern "C" void func_0025C150(GameLeafActorTaskWave* object, const void* vector,
 extern "C" void func_0025EE30(GameLeafActorTaskWave* object, uint32_t event);
 extern "C" void func_002903B0(uint16_t value, const void* matrix);
 extern "C" void func_00124100(void* destination, const void* left, const void* right);
-extern "C" void func_002789A0(float value, GameLeafActorTaskWave* object);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_002B0530(GameLeafActorTaskWave* object)
 {

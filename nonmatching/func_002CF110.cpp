@@ -3,13 +3,13 @@
 extern "C" int32_t func_0027C1A0(void*);
 extern "C" void func_0013F530();
 extern "C" float func_0030C0D0(void*);
-extern "C" void func_00123408(float, sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FVECTOR, void*);
 extern "C" void func_0027DC60(void*, sceVu0FVECTOR);
 
 extern "C" int32_t func_002CF110(GameLeafObject2CF110* object)
 {
-    sceVu0FVECTOR transform;
+    alignas(16) float transform[16]{};
     uint16_t counter;
     uint8_t state;
 

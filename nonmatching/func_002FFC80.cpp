@@ -16,14 +16,14 @@ struct GameLeafOwner2FFC80
     uint16_t count_15A;
 };
 
-extern "C" void func_003084B0(uint32_t resource);
+extern "C" void func_003084B0(uint32_t resource, uint32_t value);
 extern "C" void func_00305AD0(uint32_t resource, uint32_t enabled);
 
 extern "C" void func_002FFC80(GameLeafOwner2FFC80* object)
 {
     for (int32_t i = 0; i < 13; ++i) {
         if (object->first_04[i].enabled_00 != 0) {
-            func_003084B0(object->first_04[i].resource_04);
+            func_003084B0(object->first_04[i].resource_04, object->first_04[i].enabled_00);
         }
     }
 

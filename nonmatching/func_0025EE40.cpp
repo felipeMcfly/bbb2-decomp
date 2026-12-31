@@ -1,7 +1,7 @@
 #include "game_task_layouts.hpp"
 
 extern "C" uint32_t func_00256E00(uint32_t, uint32_t);
-extern "C" int16_t func_001A09D0(uint32_t, uint32_t);
+extern "C" int16_t func_001A09D0(uint16_t, uint8_t);
 extern "C" void* func_00302EB0(uint32_t);
 
 struct GameTaskLookupObject302EB0

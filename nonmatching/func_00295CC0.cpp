@@ -4,7 +4,7 @@ extern "C" void* func_0026DAA0(uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void* func_0013F470();
 extern "C" uint32_t func_0016F130();
 extern "C" void* func_00137D70(uint32_t);
-extern "C" void func_00149DF0(float, void*, void*, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148560(uint32_t);
 extern "C" void func_00148620(uint32_t);
 extern "C" void func_0030BA40(uint32_t, uint32_t);
@@ -33,7 +33,7 @@ extern "C" int32_t func_00295CC0(uint8_t* object)
     const uint32_t transform_key = func_0016F130();
 
     void* transform = func_00137D70(transform_key);
-    func_00149DF0(6.0f, object + 0x20, transform, 0);
+    func_00149DF0(6.0f, object + 0x20, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(transform)), 0);
     func_00148560(*reinterpret_cast<uint32_t*>(object + 0x24));
     func_00148620(*reinterpret_cast<uint32_t*>(object + 0x24));
     func_0030BA40(*reinterpret_cast<uint32_t*>(object + 0x28), 0x4005);

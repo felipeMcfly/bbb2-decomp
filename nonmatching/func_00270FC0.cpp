@@ -1,6 +1,7 @@
 // Provisional C++98 reconstruction from the exported instruction listing.
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
+#include <cstring>
 
 typedef uint8_t undefined1;
 typedef uint16_t undefined2;
@@ -21,14 +22,14 @@ struct DecompilerVector {
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
 extern "C" float global_00340310;
-extern "C" uint32_t func_00122C80(...);
+extern "C" float func_00122C80(const void*, const void*);
 extern "C" uint32_t func_00123360(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
-extern "C" int32_t func_0025EE20(...);
-extern "C" uint32_t func_0025EE30(...);
+extern "C" int32_t func_0025EE20(void*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_002600F0(...);
 extern "C" uint32_t func_0026A860(...);
 extern "C" uint32_t func_0026AA30(...);
@@ -48,9 +49,9 @@ long func_00270FC0(undefined8 param_1)
   float fVar7;
   DecompilerVector auVar8;
   undefined1 auStack_60 [64];
-  float afStack_20 [2];
+  alignas(16) float afStack_20[4];
   float fStack_18;
-  DecompilerVector auStack_10;
+  alignas(16) float auStack_10[4];
   
   iVar5 = (int)param_1;
   if ((long)((ulong)*(byte *)(iVar5 + 0x487) << 0x39) < 0) {
@@ -85,7 +86,7 @@ long func_00270FC0(undefined8 param_1)
     *(undefined4 *)(iVar5 + 0xa48) = 0;
     *(undefined4 *)(iVar5 + 0xa4c) = 0;
     *(undefined4 *)(iVar5 + 0xa50) = 0;
-    func_0025EE30(param_1,0x1c);
+    func_0025EE30(reinterpret_cast<void*>(param_1),0x1c);
     *(char *)(iVar5 + 0x27e) = *(char *)(iVar5 + 0x27e) + '\x01';
   }
   iVar1 = *(int *)(iVar5 + 0xa50);
@@ -105,7 +106,7 @@ long func_00270FC0(undefined8 param_1)
   *(byte *)(iVar5 + 0x484) = *(byte *)(iVar5 + 0x484) & 0xef | 0x10;
   *(undefined4 *)(iVar5 + 0xa4c) = 1;
   *(byte *)(iVar5 + 0x4be) = *(byte *)(iVar5 + 0x4be) & 0x7f | 0x80;
-  lVar4 = func_0025EE20(param_1);
+  lVar4 = func_0025EE20(reinterpret_cast<void*>(param_1));
   if (lVar4 != 0) {
     lVar4 = func_002600F0(param_1,1);
     return lVar4;
@@ -114,9 +115,8 @@ long func_00270FC0(undefined8 param_1)
 LAB_002711a4:
   lVar4 = func_002CB350(uVar2);
   if (lVar4 != 0) {
-    auVar8 = _lqc2(*(DecompilerVector*)(iVar5 + 0x110));
-    auStack_10 = _sqc2(auVar8);
-    func_00123FF0(0xbf800000,auStack_10,auStack_10);
+    std::memcpy(auStack_10, reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5) + 0x110), sizeof(auStack_10));
+    func_00123FF0(-0x1.0000000000000p+0f, auStack_10, auStack_10);
     lVar4 = func_0026BBE0(iVar5 + 0xf0,auStack_10,(int)lVar4 + 0xf0);
     if (lVar4 != 0) {
       if (*(short *)(iVar5 + 0x232) < 0) {
@@ -132,7 +132,7 @@ LAB_002711a4:
         func_00124C48(*(undefined4 *)(iVar5 + 0x1c0),0,*(undefined4 *)(iVar5 + 0x1c8),afStack_20);
         fVar6 = (float)func_00124200(afStack_20,afStack_20);
         if (0.0001f < fVar6) {
-          fVar6 = (float)func_00122C80(iVar5 + 0x110,afStack_20);
+          fVar6 = (float)func_00122C80(reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5) + 0x110), afStack_20);
           if (fVar6 < -0.985f) {
             func_00123360(auStack_60,0x71);
             func_00124100(afStack_20,afStack_20,auStack_60);

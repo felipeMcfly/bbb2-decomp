@@ -6,7 +6,7 @@ extern "C" uint32_t func_00277AC0(GameTaskObject* task);
 extern "C" int32_t func_0025EE30(GameTaskObject* task, uint32_t code);
 extern "C" int32_t func_0025EE20(GameTaskObject* task);
 extern "C" int32_t func_002600F0(GameTaskObject* task, uint32_t code);
-extern "C" void func_002789A0(GameTaskObject* task, float value);
+extern "C" void func_002789A0(float, void*);
 extern "C" void func_00257520(GameTaskObject* task);
 
 extern "C" int32_t func_0029C0A0(GameTaskObject* task)
@@ -18,7 +18,7 @@ extern "C" int32_t func_0029C0A0(GameTaskObject* task)
     {
         if (task->state_27E != 0)
         {
-            func_002789A0(task, 0.38f);
+            func_002789A0(0.38f, task);
             return 0;
         }
 
@@ -34,6 +34,6 @@ extern "C" int32_t func_0029C0A0(GameTaskObject* task)
     if (active != 0)
         return func_002600F0(task, 1);
 
-    func_002789A0(task, 0.38f);
+    func_002789A0(0.38f, task);
     return 0;
 }

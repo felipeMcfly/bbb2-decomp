@@ -20,22 +20,22 @@ struct DecompilerVector {
 #define _sqc2(x) (x)
 #define CONCAT44(a,b) ((((uint64_t)(uint32_t)(a)) << 32) | (uint32_t)(b))
 
-extern "C" uint32_t func_00122C80(...);
-extern "C" uint32_t func_00123408(...);
+extern "C" float func_00122C80(const void*, const void*);
+extern "C" void func_00123408(float, void*);
 extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00123F20(...);
-extern "C" uint32_t func_00123FF0(...);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124200(...);
 extern "C" uint32_t func_00124C48(...);
-extern "C" uint32_t func_0025EE20(...);
-extern "C" uint32_t func_0025EE30(...);
+extern "C" int32_t func_0025EE20(void*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" int32_t func_002600F0(...);
 extern "C" uint32_t func_00267800(...);
 extern "C" int32_t func_002690D0(...);
 extern "C" uint32_t func_00279100(...);
 extern "C" int32_t func_002CB350(...);
-extern "C" uint32_t func_0030C0D0(...);
+extern "C" float func_0030C0D0(const void*);
 
 extern "C"
 long func_00268D20(undefined8 param_1)
@@ -46,10 +46,12 @@ long func_00268D20(undefined8 param_1)
   long lVar3;
   int iVar4;
   float fVar5;
+  float angle;
   undefined4 uVar6;
   DecompilerVector auVar7;
   undefined1 auStack_50 [64];
-  undefined8 uStack_10;
+  alignas(16) uint64_t vector_slot[2]{};
+  uint64_t& uStack_10 = vector_slot[0];
   undefined4 uStack_8;
   undefined4 uStack_4;
   
@@ -68,13 +70,13 @@ long func_00268D20(undefined8 param_1)
     if (fVar5 <= 0.0f) {
       uStack_8 = 0x3f800000;
     }
-    fVar5 = (float)func_00122C80(iVar4 + 0x110,&uStack_10);
+    fVar5 = (float)func_00122C80(reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar4) + 0x110), &uStack_10);
     if (fVar5 < 0.0f) {
-      func_0025EE30(param_1,0x801a);
-      func_00123FF0(0xbf800000,iVar4 + 0x110,&uStack_10);
+      func_0025EE30(reinterpret_cast<void*>(param_1),0x801a);
+      func_00123FF0(-0x1.0000000000000p+0f, reinterpret_cast<void*>(static_cast<uintptr_t>(iVar4 + 0x110)), &uStack_10);
     }
     else {
-      func_0025EE30(param_1,0x801a);
+      func_0025EE30(reinterpret_cast<void*>(param_1),0x801a);
       auVar7._8_4_ = uStack_8;
       auVar7._0_8_ = uStack_10;
       auVar7._12_4_ = uStack_4;
@@ -83,17 +85,17 @@ long func_00268D20(undefined8 param_1)
       *(DecompilerVector*)(iVar4 + 0x110) = auVar7;
     }
     func_00124C48(0,0xc0a00000,0x3fb33333,&uStack_10);
-    uVar6 = func_0030C0D0(iVar4 + 0x660);
-    func_00123408(uVar6,auStack_50);
+    angle = func_0030C0D0(reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar4 + 0x660)));
+    func_00123408(angle,auStack_50);
     func_00124100(&uStack_10,&uStack_10,auStack_50);
     *(byte *)(iVar4 + 0x4c0) = *(byte *)(iVar4 + 0x4c0) & 0xbf | 0x40;
-    func_00123FF0(0x3f800000,iVar4 + 0x130,&uStack_10);
+    func_00123FF0(0x1.0000000000000p+0f, reinterpret_cast<void*>(static_cast<uintptr_t>(iVar4 + 0x130)), &uStack_10);
     auVar7 = _lqc2(*(DecompilerVector*)(iVar4 + 0xf0));
     auVar7 = _sqc2(auVar7);
     *(DecompilerVector*)(iVar4 + 0xa60) = auVar7;
     func_00123EF0(iVar4 + 0xa60,iVar4 + 0xf0,iVar4 + 0x670);
     func_00124200(iVar4 + 0xa60,iVar4 + 0xa60);
-    func_00123FF0(0x40c00000,iVar4 + 0xa60,iVar4 + 0xa60);
+    func_00123FF0(0x1.8000000000000p+2f, reinterpret_cast<void*>(static_cast<uintptr_t>(iVar4 + 0xa60)), reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar4 + 0xa60)));
     func_00123F20(iVar4 + 0xa60,iVar4 + 0x670,iVar4 + 0xa60);
     *(undefined4 *)(iVar4 + 0xa48) = 0;
     *(char *)(iVar4 + 0x27e) = *(char *)(iVar4 + 0x27e) + '\x01';
@@ -112,17 +114,17 @@ long func_00268D20(undefined8 param_1)
   }
   *(byte *)(iVar4 + 0x4b9) = *(byte *)(iVar4 + 0x4b9) & 0xfb | 4;
   func_00123EF0(&uStack_10,iVar4 + 0xa60,iVar4 + 0xf0);
-  func_00123FF0(0x3f000000,&uStack_10,&uStack_10);
+  func_00123FF0(0x1.0000000000000p-1f, &uStack_10, &uStack_10);
   func_00123F20(iVar4 + 0xf0,iVar4 + 0xf0,&uStack_10);
   func_00279100(0x3f19999a,param_1,iVar4 + 0x660);
-  func_0025EE20(param_1);
+  func_0025EE20(reinterpret_cast<void*>(param_1));
   iVar2 = *(int *)(iVar4 + 0xa48);
   *(int *)(iVar4 + 0xa48) = iVar2 + 1;
   if (iVar2 < 9) {
     return 0;
   }
   *(byte *)(iVar4 + 0x48e) = *(byte *)(iVar4 + 0x48e) & 0xdf | 0x20;
-  func_0025EE30(param_1,0x801b);
+  func_0025EE30(reinterpret_cast<void*>(param_1),0x801b);
   func_00267800(param_1,iVar4 + 0x130);
   *(undefined4 *)(iVar4 + 0xa48) = 0;
   *(byte *)(iVar4 + 0x48c) = *(byte *)(iVar4 + 0x48c) & 0xfe | 1;

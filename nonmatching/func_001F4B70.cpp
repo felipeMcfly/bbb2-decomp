@@ -13,7 +13,7 @@ extern "C" void func_00124C38(sceVu0FVECTOR, const sceVu0FVECTOR);
 extern "C" void func_001F63D0(const sceVu0FVECTOR, uint32_t, int32_t, uint8_t, uint32_t);
 extern "C" void func_001F6990(const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t, uint8_t, uint32_t);
 extern "C" void func_00257400(GameTaskObject*);
-extern "C" void func_002789A0(uint32_t, GameTaskObject*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_001F4B70(GameTaskObject* task, uint32_t event)
 {
@@ -79,6 +79,6 @@ extern "C" int32_t func_001F4B70(GameTaskObject* task, uint32_t event)
     if (result != 0) return func_002600F0(task, 1);
     if (ownerBytes[0xA4] == 2 && task->value_A48 != 0)
         return func_002600F0(task, task->value_A48 & 0xFFFF);
-    func_002789A0(0x3EC28F5C, task);
+    func_002789A0(0.38f, task);
     return 0;
 }

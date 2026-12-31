@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 #include "pc_native_primitives.hpp"
 
-extern "C" uint32_t func_0014ACF0(const void*, uint32_t);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" int32_t func_0027C160(const void*);
 extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" void func_00124C38(sceVu0FMATRIX, const sceVu0FVECTOR);
@@ -23,7 +23,7 @@ extern "C" void func_00122B50(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FV
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
 extern "C" void func_00124090(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FMATRIX);
 extern "C" void func_00124180(float, float, float, sceVu0FVECTOR);
-extern "C" void func_001460C0(uint32_t);
+extern "C" void func_001460C0(void*);
 
 // The listing indexes this state through 32-bit words; no matching named
 // structure for this object is present in the current include headers.
@@ -37,7 +37,7 @@ extern "C" int32_t func_00208520(uint32_t* object)
     uint64_t first, second;
     int32_t mode;
     if (words[0x98] == 1) {
-        flags = func_0014ACF0(object + 0x5C, 0x880);
+        flags = func_0014ACF0(object + 0x170, 0x880, 1);
         mode = func_0027C160(object + 0x38);
         if (((reinterpret_cast<uint8_t*>(object)[0xF9] != 0) &&
              ((reinterpret_cast<uint8_t*>(object)[0x157] & 1) != 0))) changed = 1;
@@ -94,6 +94,6 @@ extern "C" int32_t func_00208520(uint32_t* object)
     uint32_t* destination = reinterpret_cast<uint32_t*>(words[0x2E] + 0x10);
     for (int i = 0; i < 16; ++i) destination[i] = object[4 + i];
     func_00124180(words[0x9A], words[0x9A], words[0x9A], reinterpret_cast<float*>(words[0x2E] + 0x10));
-    func_001460C0(words[0x2E]);
+    func_001460C0(reinterpret_cast<void*>(words[0x2E]));
     return 0;
 }

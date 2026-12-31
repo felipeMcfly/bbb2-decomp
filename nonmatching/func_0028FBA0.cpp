@@ -6,7 +6,7 @@ extern "C" void* func_00310340(void*, uint32_t);
 extern "C" void* func_002CB350(uint32_t);
 extern "C" int32_t func_0025D0E0(void*);
 extern "C" float func_00310090(void*, void*, int32_t, const sceVu0FVECTOR*, uint32_t*);
-extern "C" float func_00256670(uint32_t, uint32_t, uint16_t);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" float func_00118918(float);
 extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
 extern "C" void func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR*);

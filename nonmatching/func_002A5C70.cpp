@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 #include "pc_native_primitives.hpp"
 
-extern "C" int func_00149CA0(const void* first, const void* second);
+extern "C" int32_t func_00149CA0(uint32_t first, uint32_t index);
 extern "C" void func_00123238(sceVu0FMATRIX* matrix, int16_t angle);
 extern "C" void func_00123360(sceVu0FMATRIX* matrix, int16_t angle);
 extern "C" void func_00124090(sceVu0FMATRIX* out, const sceVu0FMATRIX* first, const sceVu0FMATRIX* second);
@@ -17,7 +17,8 @@ extern "C" void func_002A5970(void* object, uint32_t material, uint32_t paramete
 
 extern "C" void func_002A5C70(void* object, uint32_t* values, int divisor, void* context, void* first, int t0_value, int16_t angle_a, int16_t angle_b, int16_t angle_c, float scale_x, float scale_y, float scale_z, int16_t t1_value, uint16_t t2_value)
 {
-    const int count = func_00149CA0(first, context);
+    const int count = func_00149CA0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)),
+                                    static_cast<uint32_t>(reinterpret_cast<uintptr_t>(context)));
     if (count <= 0)
         return;
 

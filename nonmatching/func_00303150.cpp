@@ -14,7 +14,7 @@ struct GameObject303150
     uint8_t done_BE;
 };
 
-extern "C" void func_00124048(void* destination, const void* source, uint32_t length);
+extern "C" void func_00124048(void* destination, const void* source, const void* transform);
 
 extern "C" void func_00303150(GameObject303150* object)
 {
@@ -24,10 +24,10 @@ extern "C" void func_00303150(GameObject303150* object)
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(object);
     if (object->mode_BD == 0) {
         func_00124048(reinterpret_cast<void*>(static_cast<uintptr_t>(object->first_source_04) + 0x10u),
-                      bytes + 0x30, object->second_length_B0);
+                      bytes + 0x30, reinterpret_cast<const void*>(static_cast<uintptr_t>(object->second_length_B0)));
     }
     if (object->second_source_18 != 0 && object->done_BE == 0) {
         func_00124048(reinterpret_cast<void*>(static_cast<uintptr_t>(object->second_source_18) + 0x10u),
-                      bytes + 0x70, object->first_length_B4);
+                      bytes + 0x70, reinterpret_cast<const void*>(static_cast<uintptr_t>(object->first_length_B4)));
     }
 }

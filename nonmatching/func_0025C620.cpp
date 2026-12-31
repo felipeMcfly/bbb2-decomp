@@ -2,7 +2,7 @@
 #include "game_task_layouts.hpp"
 
 extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR, const void*);
-extern "C" void func_001459B0(void*, const sceVu0FVECTOR);
+extern "C" void func_001459B0(uint32_t, const void*);
 
 extern "C" void func_0025C620(GameTaskCleanupObject* object,
                                const sceVu0FVECTOR vector)
@@ -23,6 +23,6 @@ extern "C" void func_0025C620(GameTaskCleanupObject* object,
     }
 
     if (resource_address != 0) {
-        func_001459B0(reinterpret_cast<void*>(resource_address), temporary);
+        func_001459B0(resource_address, temporary);
     }
 }

@@ -2,7 +2,7 @@
 #include "game_leaf_records_2e6.hpp"
 
 extern "C" uint32_t* func_002E8D90(const void* source, int32_t element_size, uint16_t key);
-extern "C" void func_002E7210(uint32_t value, int16_t x, int16_t y, uint16_t mode);
+extern "C" void func_002E7210(uint32_t, int32_t, int32_t, uint32_t);
 
 struct GameLeafRecord2E2660
 {

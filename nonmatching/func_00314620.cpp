@@ -14,7 +14,7 @@ struct GameLeafResourceRecord314620
 extern "C" void* func_003146D0();
 extern "C" void* func_0012C720(const void* address);
 extern "C" void* func_0012B830();
-extern "C" void func_001265F0(void* destination, void* source, uint32_t key, const void* record);
+extern "C" void func_001265F0(void* destination, void* source, uintptr_t, const void* record);
 
 extern "C" void* func_00314620(void* fallback, const GameLeafResourceRecord314620* record)
 {
@@ -25,6 +25,6 @@ extern "C" void* func_00314620(void* fallback, const GameLeafResourceRecord31462
     const uint32_t resource = record->resource_00;
     void* source = func_0012C720((const uint8_t*)(uintptr_t)resource + record->index_1F * 0x10);
     void* destination = func_0012B830();
-    func_001265F0(destination, source, (uint32_t)(uintptr_t)&func_003146D0, record);
+    func_001265F0(destination, source, 0x003146D0u, record);
     return fallback;
 }

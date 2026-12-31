@@ -10,7 +10,7 @@ struct GameLeafOwner2FEF80
 };
 
 extern "C" void* func_00149AA0(uint32_t size);
-extern "C" void* func_0013EBE0(void);
+extern "C" int32_t func_0013EBE0(void);
 extern "C" void func_00137EA0(uint32_t resource);
 
 extern "C" uint32_t func_002FEF80(GameLeafOwner2FEF80* owner)

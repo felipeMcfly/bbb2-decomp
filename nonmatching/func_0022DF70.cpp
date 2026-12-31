@@ -1,6 +1,6 @@
 #include "ee_integer_types.hpp"
 
-extern "C" int func_0014ACF0(void*, int, int);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 
 extern "C" int func_0022DF70(void* object)
 {

@@ -5,8 +5,7 @@
 
 extern "C" void* func_002E8DE0(void* owner, int32_t kind, uint32_t count);
 extern "C" uint32_t* func_002EA730(void);
-extern "C" uint32_t func_002D8370(uint32_t key, int32_t arg1, int32_t arg2,
-                                   int16_t arg3, int32_t arg4);
+extern "C" uint32_t func_002D8370(uint32_t, int32_t, int32_t, int32_t, int32_t);
 extern "C" void func_002DA0F0(float value, uint8_t* object);
 extern "C" uint32_t func_002E7AE0(int32_t index);
 extern "C" void func_002DA1C0(uint32_t object, uint32_t value);

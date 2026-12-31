@@ -4,7 +4,7 @@
 
 extern "C" void func_0030BD50(void*);
 extern "C" void func_00123EF0(void*, const void*, const void*);
-extern "C" uint64_t func_0012FD70(uint32_t);
+extern "C" uint32_t func_0012FD70(int32_t slot);
 extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 

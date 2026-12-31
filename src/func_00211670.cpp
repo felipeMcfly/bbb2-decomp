@@ -1,6 +1,6 @@
 #include "ee_leaf_types.hpp"
 
-extern "C" uint32_t func_00148390(...);
+extern "C" void func_00148390(uint32_t);
 extern "C" uint32_t func_00149D70(...);
 
 extern "C" void func_00211670(int *param_1)

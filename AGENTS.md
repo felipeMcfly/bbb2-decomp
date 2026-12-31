@@ -33,6 +33,12 @@ The project has not yet established Bleach's exact compiler, assembler, flags, f
 - Do not assume the compiler or flags from another PS2 project apply here. Treat compiler comments, Splat guesses, and tool defaults as leads to verify with Bleach-specific probes.
 - Do not bulk-decompile or assign all candidates to modules before image ranges and function boundaries have been reviewed. Use small, reversible studies and preserve the candidate register.
 
+## Mandatory ELF validation for screens, transitions, and lists
+
+- Before implementing or changing any screen, transition, or list structure, inspect the original path in the local `work/elf/SCPS_151.19` identified by `config/target.json`. Record its branch conditions, callback destinations, and the offsets, operand widths, record sizes, and list strides used by the EE. EE addresses occupy 32-bit fields. Check these layouts in Win64 with `sizeof` and `offsetof` assertions where applicable.
+- Validate the running port with controlled runs from the same starting state, one without input and one with the real button event. Record which EE event was delivered, which callback and transition were executed, and what appeared on screen. For list changes, also verify the affected links or elements along both paths. For a selection screen, verify that its options are visible and that navigation and confirmation work through the game input path.
+- Base the implementation on the verified ELF behavior. Keep diagnostic experiments separate from the delivered fix. A forced transition, a provisional adjustment, or an assumed path cannot satisfy this validation. Record missing evidence and leave the affected behavior open until it is verified. See [CALLGRAPH_ENTRY.md](docs/CALLGRAPH_ENTRY.md#validação-obrigatória-contra-o-elf).
+
 ## Source and matching workflow
 
 - Keep confirmed source, when the matching pipeline is ready, separate from best-effort drafts. The intended roles are documented in [REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md); planned folders do not mean the build system already exists.

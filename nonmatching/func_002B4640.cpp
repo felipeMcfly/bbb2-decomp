@@ -10,8 +10,7 @@ extern "C" void* func_0027C1A0(void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123EF0(void*, const void*, const void*);
-extern "C" int32_t func_00149F30(void*, const void*, const void*,
-                                 uint32_t, uint32_t, uint32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void* func_0016F170(uint32_t, uint32_t);
@@ -23,7 +22,7 @@ extern "C" float func_00123128(const void*, const void*);
 extern "C" void func_00124180(float, float, float, void*);
 extern "C" void func_0027DC60(void*, const void*);
 extern "C" void func_00124200(void*, const void*);
-extern "C" uint32_t func_002915F0(float, uint32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 // These EE addresses lie outside the signed GP-relative range.
 extern "C" float global_003313F8[];
@@ -33,8 +32,8 @@ extern "C" int32_t func_002B4640(GameLeafObject2B4640* object)
     void* const context = func_0013F470();
     sceVu0FMATRIX temporary_matrix;
     sceVu0FVECTOR temporary_a;
-    sceVu0FVECTOR temporary_b;
-    sceVu0FVECTOR temporary_c;
+    alignas(16) float temporary_b[16]{};
+    alignas(16) float temporary_c[16]{};
     float fade = 1.0f;
     uint32_t count;
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(object);
@@ -54,7 +53,7 @@ extern "C" int32_t func_002B4640(GameLeafObject2B4640* object)
     func_00123F20(object->vector_010, object->vector_010, temporary_a);
     func_00123EF0(temporary_a, object->vector_010, object->vector_020);
     if (func_00149F30(&temporary_matrix[0], object->vector_020,
-                      temporary_a, 0x880u, 0u, 1u) != 0) {
+                      temporary_a, 0x880u, nullptr, 1u) != 0) {
         for (count = 0; count < 4u; ++count)
             object->vector_010[count] = temporary_matrix[0][count];
     }
@@ -114,9 +113,7 @@ extern "C" int32_t func_002B4640(GameLeafObject2B4640* object)
     func_00124200(temporary_a, temporary_a);
     func_00123FF0(global_003313F8[0] * fade, bytes + 0xF8 + 0x10,
                   temporary_a);
-    object->resource_294 = func_002915F0(70.0f, 0x351u,
-                                         object->vector_020,
-                                         object->resource_294, 0x80u);
+    object->resource_294 = func_002915F0(70.0f, 0x351u, object->vector_020, object->resource_294, 0x80u);
     object->timer_290 = static_cast<uint16_t>(object->timer_290 + 1u);
     return 0;
 }

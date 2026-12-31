@@ -301,6 +301,14 @@ extern "C" void func_0012ABD0(int32_t param_1)
                         return false;
                     }
 #endif
+#ifdef _WIN64
+                    static const bool trace_callbacks = std::getenv("PC_EE_FRAME_CALLBACK_TRACE") != nullptr;
+                    if (trace_callbacks && callback_cursor != cursor) {
+                        std::fprintf(stderr, "EE packets frame=%u callback=%08X context=%08X range=%08X..%08X\n",
+                                     global_00340210, node->callback, node->context,
+                                     bleach::pc::ee_address(callback_cursor), *next);
+                    }
+#endif
                     remaining = static_cast<uint32_t>(global_00340640 -
                                                       reinterpret_cast<uintptr_t>(cursor));
                     global_003406C0 = remaining;

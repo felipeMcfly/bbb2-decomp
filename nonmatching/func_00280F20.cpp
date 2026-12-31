@@ -5,10 +5,10 @@ extern "C" void* func_00149BF0(uint32_t, uint32_t, uint32_t);
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
 #endif
-extern "C" int32_t func_0014A370(float, sceVu0FMATRIX, const sceVu0FVECTOR*, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" void func_00124C38(sceVu0FMATRIX, const sceVu0FMATRIX);
-extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, sceVu0FMATRIX, uint32_t, uint32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 
 struct GameLeafPointTest2A
 {

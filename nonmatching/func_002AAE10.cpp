@@ -1,6 +1,6 @@
 #include "game_leaf_wave_slice_callbacks.hpp"
 
-extern "C" int32_t func_0014ACF0(void* memory, uint32_t size, uint32_t mode);
+extern "C" uint32_t func_0014ACF0(void*, uint32_t, uint32_t);
 extern "C" void func_002AB640(const sceVu0FVECTOR vector, uint32_t value10,
                                 uint32_t value14, uint32_t value18,
                                 uint32_t value1C);

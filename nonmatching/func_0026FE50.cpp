@@ -14,7 +14,7 @@ extern "C" void func_0025EE30(GameTaskObject*, uint32_t);
 extern "C" uint32_t func_00256910(uint32_t, uint16_t, uint32_t);
 extern "C" int32_t func_0025EE20(GameTaskObject*);
 extern "C" float func_00123128(float*, float*);
-extern "C" uint32_t func_00256670(uint32_t, uint16_t, uint32_t);
+extern "C" float func_00256670(uint32_t, uint32_t, uint32_t);
 extern "C" void func_00123FF0(float, float*, float*);
 extern "C" void func_00123F20(float*, float*, float*);
 extern "C" void func_002903B0(uint16_t, void*);

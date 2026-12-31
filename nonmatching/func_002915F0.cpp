@@ -6,16 +6,17 @@ extern "C" void func_00123EF0(sceVu0FVECTOR, const sceVu0FVECTOR*, const sceVu0F
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
 extern "C" float func_002CC4C0(void);
 extern "C" void func_00124200(sceVu0FVECTOR, const sceVu0FVECTOR*);
-extern "C" void func_00123FF0(void*, float, const sceVu0FVECTOR*);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR*, const sceVu0FVECTOR*);
-extern "C" void func_00131C70(int32_t*, uint32_t*, const sceVu0FVECTOR*);
+extern "C" void func_00131C70(float, int32_t*, uint32_t*, const void*);
 extern "C" uint32_t func_00131F70(uint32_t, uint32_t, int32_t, uint32_t);
 
-extern "C" uint32_t func_002915F0(int32_t mode, const sceVu0FVECTOR* first,
-                                    uint32_t fallback, uint32_t output, float scale)
+extern "C" uint32_t func_002915F0(float range, int32_t resource, const void* position,
+                                    uint32_t previous, int32_t scale)
 {
+    const auto* first = static_cast<const sceVu0FVECTOR*>(position);
     if (global_003409A4 != 0) {
-        return fallback;
+        return previous;
     }
     unsigned char* owner = reinterpret_cast<unsigned char*>(func_0012E230(-1));
     sceVu0FVECTOR delta;
@@ -27,8 +28,7 @@ extern "C" uint32_t func_002915F0(int32_t mode, const sceVu0FVECTOR* first,
     float limit = func_002CC4C0();
     if (distance > limit) {
         func_00124200(delta, reinterpret_cast<const sceVu0FVECTOR*>(delta));
-        func_00123FF0(delta, limit,
-                      reinterpret_cast<const sceVu0FVECTOR*>(delta));
+        func_00123FF0(limit, delta, reinterpret_cast<const sceVu0FVECTOR*>(delta));
         func_00123F20(adjusted,
                       reinterpret_cast<const sceVu0FVECTOR*>(delta),
                       reinterpret_cast<const sceVu0FVECTOR*>(owner + 0x30));
@@ -37,11 +37,11 @@ extern "C" uint32_t func_002915F0(int32_t mode, const sceVu0FVECTOR* first,
     }
     int32_t quotient;
     uint32_t remainder;
-    func_00131C70(&quotient, &remainder,
+    func_00131C70(range, &quotient, &remainder,
                   reinterpret_cast<const sceVu0FVECTOR*>(adjusted));
     int32_t product = scale * quotient;
     if (product < 0) {
         product += 0x7F;
     }
-    return func_00131F70(output, fallback, product >> 7, remainder);
+    return func_00131F70(previous, resource, product >> 7, remainder);
 }

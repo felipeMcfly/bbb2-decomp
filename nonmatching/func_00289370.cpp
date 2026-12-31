@@ -2,10 +2,7 @@
 #include "game_leaf_wave_slice_followup.hpp"
 
 extern "C" void* func_0028C830(GameLeafContext2892D0* context);
-extern "C" float func_00310090(sceVu0FVECTOR result, void* object,
-                                int32_t mode,
-                                sceVu0FVECTOR reference,
-                                int32_t option);
+extern "C" float func_00310090(void*, const void*, uint32_t, const void*, void*);
 
 extern "C" uint32_t func_00289370(GameLeafSequenceOwner2892D0* owner,
                                   GameLeafContext2892D0* context)

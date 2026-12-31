@@ -19,7 +19,7 @@ extern "C" void func_00291DC0(float parameter,
                                const sceVu0FVECTOR* position,
                                uint32_t resource, uint32_t mode,
                                uint8_t value_13, uint32_t value_08);
-extern "C" void func_002789A0(GameTaskObject* object, float parameter);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
 {
@@ -43,7 +43,7 @@ extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
         {
             GameTaskOwnerState* const owner = object->owner();
             if (owner->state_A5 == 1)
-                func_002789A0(object, 0.38f);
+                func_002789A0(0.38f, object);
             return 0;
         }
     }
@@ -88,6 +88,6 @@ extern "C" int32_t func_00281F20(GameTaskObject* object, uint32_t task_id)
     if (owner->state_A5 == 2 && object->value_A48 != 0)
         return func_002600F0(object, object->value_A48 & 0xFFFFu);
     if (owner->state_A5 == 1)
-        func_002789A0(object, 0.38f);
+        func_002789A0(0.38f, object);
     return 0;
 }

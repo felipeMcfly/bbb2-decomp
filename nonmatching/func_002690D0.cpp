@@ -16,7 +16,7 @@ int32_t func_00276BD0(GameLeafActorTaskWave* actor);
 int32_t func_00275B60(GameLeafActorTaskWave* actor);
 int32_t func_0025EE20(GameLeafActorTaskWave* actor);
 void func_0025EE30(GameLeafActorTaskWave* actor, uint32_t event);
-float func_00256670(uint32_t resource, uint16_t index, int32_t mode);
+float func_00256670(uint32_t, uint32_t, uint32_t);
 uint8_t func_00256910(uint32_t resource, uint16_t index, int32_t mode);
 uint32_t func_002597F0(GameLeafActorTaskWave* actor);
 void func_00291940(uint32_t distance, uint32_t result, sceVu0FVECTOR* vector,

@@ -1,3 +1,4 @@
+#include "pc_runtime_memory.hpp"
 #include "ee_integer_types.hpp"
 
 struct GameLeafObject2A7550
@@ -16,7 +17,8 @@ extern "C" void* func_002CB350(uint32_t);
 extern "C" uint32_t func_00249490(void);
 extern "C" void* func_00245AD0(uint32_t);
 extern "C" int32_t func_002A7720(void*);
-extern "C" void* func_0013F9F0(int32_t (*)(void*), uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 extern "C" void func_0013F530(void);
 extern "C" void func_001484E0(uint32_t, float, float, float, float);
 extern "C" void func_00144DA0(uint32_t);
@@ -26,8 +28,8 @@ extern "C" uint32_t func_002A7550(GameLeafObject2A7550* self)
     void* owner = func_002CB350(self->resource_28);
     if (owner == 0) { func_0013F530(); return 0; }
     if (self->unknown_2C[0] != static_cast<uint8_t>(func_00249490())) {
-        void* allocation = func_0013F9F0(
-            func_002A7720, 0x30, 0x100, 0x201, 2, 0);
+        void* allocation = bleach::pc::ee_data_pointer<uint8_t>(func_0013F9F0(
+            0x002A7720u, 0x30, 0x100, 0x201, 2, 0));
         if (allocation != 0) *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(allocation) + 0x28) = self->resource_28;
         func_0013F530();
         return 0;

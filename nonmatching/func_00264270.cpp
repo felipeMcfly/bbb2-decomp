@@ -4,7 +4,7 @@
 
 extern "C" uint32_t func_00277AC0(GameTaskObject* task);
 extern "C" void func_0025EE30(GameTaskObject* task, uint32_t code);
-extern "C" void func_0025EE20(GameTaskObject* task, uint32_t flags);
+extern "C" void func_0025EE20(void*);
 extern "C" int32_t func_002600F0(GameTaskObject* task, uint32_t code);
 
 extern "C" int32_t func_00264270(GameTaskObject* task)
@@ -26,7 +26,7 @@ extern "C" int32_t func_00264270(GameTaskObject* task)
 
     const uint8_t previous_flags = task->flags_4BC;
     const uint32_t flags = (previous_flags & 0x7Fu) | 0x80u;
-    func_0025EE20(task, previous_flags);
+    func_0025EE20(task);
     task->flags_4BC = static_cast<uint8_t>(flags);
     const int32_t elapsed = static_cast<int32_t>(task->value_A48);
     task->value_A48 = static_cast<uint32_t>(elapsed + 1);

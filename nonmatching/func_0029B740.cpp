@@ -13,8 +13,8 @@ extern "C" void func_00123F20(sceVu0FVECTOR, const sceVu0FVECTOR, const sceVu0FV
 extern "C" void func_002903B0(uint16_t, void*);
 extern "C" int32_t func_0025B5F0(GameTaskObject*, int32_t);
 extern "C" void func_002ABA10(uint32_t, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t, uint8_t);
-extern "C" void func_00164250(int32_t, int32_t, int32_t, int32_t);
-extern "C" void func_002789A0(uint32_t, GameTaskObject*);
+extern "C" void func_00164250(uint32_t, uint32_t, uint32_t, const void*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" int32_t func_0029B740(GameTaskObject* task)
 {
@@ -84,11 +84,11 @@ extern "C" int32_t func_0029B740(GameTaskObject* task)
             func_00123F20(temporary[0], temporary[0], task->vector_F0);
             func_002ABA10(task->value_008, temporary[0], reinterpret_cast<float*>(bytes + 0x110),
                           task->value_2E0, 0x11, task->id_012);
-            func_00164250(2, 4, 0xF, 0);
+            func_00164250(2, 4, 0xF, nullptr);
         }
         if (result != 0) return func_002600F0(task, 2);
     }
 finish:
-    func_002789A0(0x3EC28F5C, task);
+    func_002789A0(0.38f, task);
     return 0;
 }

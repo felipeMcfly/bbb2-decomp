@@ -33,7 +33,7 @@ extern "C" void func_00124C48(float, float, float, void*);
 #endif
 extern "C" uint64_t func_0024B790(...);
 extern "C" float func_002599A0(uint64_t, int32_t);
-extern "C" uint32_t func_0025B6C0(...);
+extern "C" void func_0025B6C0(void*, const void*);
 extern "C" int32_t func_002765D0(...);
 extern "C" int32_t func_00276BD0(...);
 extern "C" int32_t func_002771D0(...);
@@ -136,7 +136,8 @@ long func_002782B0(undefined8 param_1,uint param_2,undefined2 param_3)
   }
   else {
     if ((*(byte *)(iVar5 + 0x496) & 1) != 0) {
-      func_0025B6C0(param_1,iVar5 + 0x130);
+      func_0025B6C0(reinterpret_cast<void*>(static_cast<uintptr_t>(param_1)),
+          reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5 + 0x130)));
     }
     lVar3 = 8;
     *(byte *)(iVar5 + 0x48c) = *(byte *)(iVar5 + 0x48c) & 0xfe;

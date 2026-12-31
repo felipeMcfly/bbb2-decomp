@@ -1,14 +1,14 @@
-#include "ee_integer_types.hpp"
+#include "ee_vu0_types.hpp"
 
 extern "C" int32_t func_0024C590(...);
-extern "C" void func_001C0E00(...);
-extern "C" void func_001236E8(...);
-extern "C" void func_001485E0(...);
+extern "C" void func_001C0E00(uint32_t*);
+extern "C" void func_001236E8(void*, int16_t, int16_t, int16_t);
+extern "C" void func_001485E0(uint32_t, const void*);
 extern "C" void func_001265F0(...);
-extern "C" void func_00142800(...);
-extern "C" void func_001427A0(...);
+extern "C" void func_00142800(uint32_t, uint32_t);
+extern "C" void func_001427A0(int32_t, uint32_t);
 extern "C" void func_001484E0(void*, float, float, float, float);
-extern "C" void func_001484C0(void*, float, float, float, float);
+extern "C" void func_001484C0(float, float, float, float, uint32_t);
 extern "C" float func_001C0AD0(void);
 extern "C" float func_001C0AA0(void);
 extern "C" void func_001485D0(void*, float, float);
@@ -22,13 +22,14 @@ extern "C" void func_0024EFD0(void* object)
     uint32_t* words = reinterpret_cast<uint32_t*>(object);
     if ((bytes[0x4BC] & 1) != 0) return;
 
-    uint8_t matrixA[60];
-    uint8_t matrixB[60];
-    uint16_t pairA;
-    uint16_t pairB;
-    func_001C0E00(matrixB);
-    func_001236E8(matrixA, pairA, pairB, 0);
-    func_001485E0(words[0x290 / 4], matrixA);
+    sceVu0FMATRIX matrix;
+    uint32_t state[35];
+    func_001C0E00(state);
+    const auto first = static_cast<int16_t>(state[15]);
+    const auto second = static_cast<int16_t>(state[15] >> 16);
+    func_001236E8(matrix, first, second, 0);
+    matrix[3][3] = 1.0f;
+    func_001485E0(words[0x290 / 4], matrix);
 
     uint8_t alphaFlag = bytes[0x4BE];
     if ((alphaFlag & 0x20) != 0) {
@@ -50,9 +51,11 @@ extern "C" void func_0024EFD0(void* object)
     void* render_object = reinterpret_cast<void*>(words[0x290 / 4]);
     if (dim || fade != 0) {
         func_001484E0(render_object, 1.0f, 1.0f, 1.0f, factor);
-        func_001484C0(render_object, 1.0f, 1.0f, 1.0f, factor);
+        func_001484C0(1.0f, 1.0f, 1.0f, factor,
+                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(render_object)));
     } else {
-        func_001484C0(render_object, 1.0f, 1.0f, 1.0f, 1.0f);
+        func_001484C0(1.0f, 1.0f, 1.0f, 1.0f,
+                      static_cast<uint32_t>(reinterpret_cast<uintptr_t>(render_object)));
     }
     float color_input = func_001C0AD0();
     *reinterpret_cast<float*>(bytes + 0x4B0) = color_input;

@@ -2,6 +2,8 @@
 // Extent includes the final control-transfer delay slot; not independently byte-validated.
 #include "ee_integer_types.hpp"
 
+#include <bit>
+
 typedef uint8_t undefined1;
 typedef uint16_t undefined2;
 typedef uint32_t undefined4;
@@ -25,8 +27,8 @@ extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00124100(...);
 extern "C" uint32_t func_00124C48(...);
 extern "C" uint32_t func_001319B0(...);
-extern "C" int32_t func_0014A230(...);
-extern "C" int32_t func_0028CA90(...);
+extern "C" int32_t func_0014A230(void*, const void*, const void*, uint32_t, uint32_t);
+extern "C" int32_t func_0028CA90(const void*);
 extern "C" int32_t func_002A3350(float, float, float, int32_t, int32_t, int32_t, int32_t);
 extern "C" uint32_t func_0030C070(...);
 extern "C" uint32_t func_0030C0D0(...);
@@ -99,7 +101,11 @@ func_002A2370(float param_1,float param_2,float param_3,undefined8 param_4,undef
         uStack_38 = auVar9._8_8_;
         uStack_40 = auVar9._0_4_;
         fStack_3c = fStack_3c - 5.0f;
-        lVar3 = func_0014A230(auStack_30,&uStack_40,auStack_50,0x880,1);
+        const uint32_t position[4] = {uStack_40, std::bit_cast<uint32_t>(fStack_3c),
+            static_cast<uint32_t>(uStack_38), static_cast<uint32_t>(uStack_38 >> 32)};
+        const uint32_t direction[4] = {auStack_50._0_4_, auStack_50._4_4_,
+            auStack_50._8_4_, auStack_50._12_4_};
+        lVar3 = func_0014A230(auStack_30, position, direction, 0x880, 1);
         if (lVar3 == 0) {
           *(undefined2 *)(iVar6 + 0x86c) = param_6;
           auVar9 = _lqc2(auStack_50);
@@ -165,7 +171,7 @@ func_002A2370(float param_1,float param_2,float param_3,undefined8 param_4,undef
     *(char *)(iVar6 + 0x943) = *(char *)(iVar6 + 0x943) + '\x01';
   }
   if (*(short *)(iVar6 + 0x946) == 0) {
-    lVar3 = func_0028CA90(param_4);
+    lVar3 = func_0028CA90(reinterpret_cast<const void*>(static_cast<uintptr_t>(param_4)));
     if (lVar3 == 0) {
       *(undefined1 *)(iVar6 + 0x942) = 0;
       *(undefined1 *)(iVar6 + 0x943) = 0;

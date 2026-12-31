@@ -1,4 +1,5 @@
 #include "ee_vu0_types.hpp"
+#include "pc_runtime_memory.hpp"
 
 extern "C" int32_t func_0013F490();
 extern "C" void* func_002462A0();
@@ -25,11 +26,11 @@ extern "C" void func_0027E7E0(void* first, void* second, uint16_t size,
     if (task == 0)
         return;
 
-    *reinterpret_cast<void**>(task + 0xC4) = first;
-    *reinterpret_cast<void**>(task + 0xC8) = second;
+    *reinterpret_cast<ee_address_t*>(task + 0xC4) = bleach::pc::ee_address(first);
+    *reinterpret_cast<ee_address_t*>(task + 0xC8) = bleach::pc::ee_address(second);
     *reinterpret_cast<uint16_t*>(task + 0xD4) = size;
     func_001241C8(task + 0x80);
-    *reinterpret_cast<void**>(task + 0xC0) = callback;
+    *reinterpret_cast<ee_address_t*>(task + 0xC0) = bleach::pc::ee_address(callback);
     *reinterpret_cast<uint16_t*>(task + 0xD6) = flags;
     task[0xD8] = static_cast<uint8_t>((task[0xD8] & 0xF9) | 4);
 }

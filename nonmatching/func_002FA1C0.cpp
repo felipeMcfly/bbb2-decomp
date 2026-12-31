@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" void* func_0013F9F0(const void* resource, uint32_t size, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t kind);
-extern "C" void func_00149DF0(float scale, void* destination, const void* source, uint32_t mode);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t object);
 extern "C" void func_001241C8(void* object);
 extern "C" void func_00147260(uint32_t object);
@@ -15,12 +15,12 @@ extern "C" void* func_002FA1C0(const void* first, const void* second, uint32_t a
     if (object == 0)
         return 0;
 
-    func_00149DF0(6.0f, object + 0x4C, first, 0);
+    func_00149DF0(6.0f, object + 0x4C, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), 0);
     func_00148620(*(uint32_t*)(object + 0x50));
     func_001241C8((uint8_t*)(uintptr_t)*(uint32_t*)(object + 0x50) + 0x10);
     func_00147260(*(uint32_t*)(object + 0x50));
     for (int32_t i = 0; i < 5; ++i) {
-        func_00149DF0(6.0f, object + 0x60 + i * 0x14, second, 0);
+        func_00149DF0(6.0f, object + 0x60 + i * 0x14, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0);
         func_00124260(object + 0xD0 + i * 0x10);
         func_00124260(object + 0x120 + i * 0x10);
     }

@@ -8,15 +8,15 @@ uint32_t func_0027C130(void*);
 uint32_t func_0027C120(void*);
 void* func_0013F470(void);
 uint32_t func_0030C270(uint32_t, uint32_t);
+uint32_t func_0012C520(void);
 #ifndef _WIN64
 void func_00124C48(float, float, float, void*);
 #endif
-void* func_0012C520(void);
 void func_0027FFA0(uint16_t, void*, void*, void*, uint16_t);
 void func_0013F530(void);
 float func_00122FD8(float);
 uint32_t func_0027DC60(void*, void*);
-void func_0027DAE0(void*, int32_t);
+void func_0027DAE0(void*, uint32_t);
 void func_0013F5A0(uint32_t);
 }
 
@@ -36,7 +36,7 @@ extern "C" uint32_t func_00296410(void* object)
             *reinterpret_cast<uint32_t*>(system + 0x24));
         EeVector128 position;
         func_00124C48(0.0f, 0.0f, 0.0f, &position);
-        void* material = func_0012C520();
+        void* material = reinterpret_cast<void*>(static_cast<uintptr_t>(func_0012C520()));
         func_0027FFA0(*reinterpret_cast<uint16_t*>(reinterpret_cast<unsigned char*>(model) + 0x20),
                       bytes + 0x230, &position, material,
                       *reinterpret_cast<uint16_t*>(reinterpret_cast<unsigned char*>(model) + 0x22));

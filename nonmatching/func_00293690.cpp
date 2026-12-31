@@ -11,7 +11,7 @@ extern "C" void func_00124C48(float, float, float, void*);
 extern "C" void func_00123918(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_00123FF0(float, void*, const void*);
-extern "C" uint32_t func_00149F30(void*, const void*, const void*, uint32_t, uint32_t, uint32_t);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(const void*, const void*);
 extern "C" void func_001241C8(void*);
 extern "C" void func_00124180(float, float, float, void*);
@@ -53,13 +53,15 @@ extern "C" uint32_t func_00293690(Object293690* o) {
     if (tail < 8.0f) fade = 1.0f - tail / 8.0f;
     ++o->counter_342;
     float length = (static_cast<float>(old_count) / 10.0f) * 2.0f;
-    sceVu0FVECTOR origin, movement, scale, output;
+    sceVu0FVECTOR origin;
+    alignas(16) float output[8]{};
+    sceVu0FMATRIX movement, scale;
     func_00124C48(0.0f, 0.0f, 0.0f, origin);
     func_00123918(movement, origin, bytes + 0x20);
     func_00124C38(movement, o);
     if (o->counter_342 <= 2) func_0027DC60(bytes + 0x140, movement);
     func_00123FF0(length * 120.0f, origin, bytes + 0x20);
-    if (func_00149F30(output, o, origin, 0xA80, 0, 1) != 0)
+    if (func_00149F30(output, o, origin, 0xA80, nullptr, 1) != 0)
         length = func_00123128(output, o) / 120.0f;
     func_001241C8(scale);
     func_00124180(fade, fade, length, scale);

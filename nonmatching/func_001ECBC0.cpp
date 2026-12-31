@@ -18,7 +18,7 @@ extern "C" void* func_00149BF0(void* source, int32_t start, int32_t count);
 extern "C" void func_001F27E0(const sceVu0FVECTOR* vector, uint32_t value,
                                 uint32_t mode, uint8_t id, uint32_t value_08,
                                 uint32_t* resource);
-extern "C" void func_002789A0(float duration, GameTaskObject* object);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint32_t func_001ECBC0(GameTaskObject* object)
 {

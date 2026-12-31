@@ -2,7 +2,7 @@
 #include "game_leaf_wave_slice.hpp"
 
 extern "C" float func_0030C0D0(const void* value);
-extern "C" void func_00123408(float value, void* output);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(void* value, const void* object);
 extern "C" void* func_0016F170(uint32_t size, uint32_t kind);
 extern "C" void func_0027E9E0(void* first, void* second, uint32_t flags, void* output, uint32_t extra);

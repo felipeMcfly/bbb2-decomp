@@ -3,7 +3,7 @@
 extern "C" void* func_0013F9F0(const void* resource, uint32_t size, uint32_t arg2,
                                 uint32_t arg3, uint32_t arg4, uint32_t arg5);
 extern "C" uint32_t func_001B3EE0(void);
-extern "C" void func_001B31E0(int32_t value, uint32_t flags);
+extern "C" void func_001B31E0(uint32_t index, uint32_t descriptor);
 extern "C" uint32_t func_00151710(void);
 extern "C" void func_00151770(int32_t value);
 extern "C" uint32_t func_001B3E50(int32_t value);

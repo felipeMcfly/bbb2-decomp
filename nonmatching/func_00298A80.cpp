@@ -7,7 +7,7 @@ extern "C" void* func_0016F170(uint32_t size, uint32_t mode);
 extern "C" void* func_00149BF0(void* table, int32_t group, int32_t index);
 extern "C" void func_0027E9E0(void* first, void* second, int32_t mode,
                                void* descriptor, int32_t flags);
-extern "C" void func_0013F5A0(uint32_t callback_address);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_00298A00(void);
 
 extern "C" int32_t func_00298A80(void)
@@ -22,7 +22,6 @@ extern "C" int32_t func_00298A80(void)
         void* const descriptor = func_00149BF0(state + 0x28C, 0, indices[i]);
         func_0027E9E0(first, second, 2, descriptor, 0);
     }
-    func_0013F5A0(static_cast<uint32_t>(
-        reinterpret_cast<uintptr_t>(&func_00298A00)));
+    func_0013F5A0(0x00298A00u);
     return 1;
 }

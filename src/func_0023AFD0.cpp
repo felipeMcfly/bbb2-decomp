@@ -10,7 +10,7 @@ extern "C" void func_00156E90(uint32_t, uint32_t, uint32_t);
 extern "C" void* func_00151820(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_001542C0(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_00154090(float, void*);
-extern "C" void func_001540A0(float, float, void*);
+extern "C" void func_001540A0(void*, float, float);
 extern "C" void func_00153FD0(float, float, void*);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F590(uint32_t);
@@ -42,7 +42,7 @@ extern "C" uint32_t func_0023AFD0(uint32_t* object)
 
     handle = func_00151820(object[0], 0, 3, 1, 0, 0);
     func_001542C0(handle, resource, 0x75, 0, 0xC7E, 0xF);
-    func_001540A0(16.0f, 2.0f, handle);
+    func_001540A0(handle, 16.0f, 2.0f);
     func_00153FD0(0.8f, 0.8f, handle);
 
     func_0013F5A0(BLEACH_EE_SYMBOL_ADDRESS(global_0023AD70, 0x0023AD70u));

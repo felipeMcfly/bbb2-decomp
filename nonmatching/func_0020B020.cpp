@@ -1,7 +1,7 @@
 #include "ee_integer_types.hpp"
 typedef uint8_t undefined1; typedef uint16_t undefined2; typedef uint32_t undefined4; typedef uint64_t undefined8;
 typedef uint8_t byte; typedef uint32_t uint; typedef unsigned long ulong;
-extern "C" uint64_t func_0013F4A0(...);
+extern "C" void func_0013F4A0(uint32_t, uint32_t);
 extern "C" uint64_t func_0013F530(...);
 extern "C" uint64_t func_0016F170(...);
 extern "C" uint64_t func_00245A10(...);

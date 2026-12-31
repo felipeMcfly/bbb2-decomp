@@ -31,7 +31,7 @@ extern "C" uint64_t func_0013F470(...);
 extern "C" uint32_t func_0013F530(...);
 extern "C" float func_0026DCF0(float, float, float);
 extern "C" int32_t func_0027C1A0(...);
-extern "C" uint32_t func_0027DAE0(...);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" uint32_t func_0027DC60(...);
 extern "C" int32_t func_002C10D0(...);
 extern "C" int32_t func_002C1100(...);

@@ -6,7 +6,7 @@ extern "C" uint32_t func_00245A10(uint32_t value);
 extern "C" uint32_t func_002459A0(uint32_t value);
 extern "C" void func_0013F530(void);
 extern "C" void func_002BE950(void);
-extern "C" void func_0013F5A0(void (*callback)(void));
+extern "C" void func_0013F5A0(uint32_t);
 
 extern "C" uint32_t func_002BE8E0(const GameLeafResourceCheckObject* object)
 {
@@ -16,7 +16,7 @@ extern "C" uint32_t func_002BE8E0(const GameLeafResourceCheckObject* object)
         return 0;
     }
     if (func_002459A0(resource) == 0) {
-        func_0013F5A0(func_002BE950);
+        func_0013F5A0(0x002BE950u);
         return 1;
     }
     return 0;

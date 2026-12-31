@@ -30,25 +30,25 @@ extern "C" uint32_t func_0013F570(...);
 extern "C" uint32_t func_0013F590(...);
 extern "C" uint32_t func_0013F5A0(...);
 extern "C" uint32_t func_0013F5B0(...);
-extern "C" uint32_t func_001460C0(...);
-extern "C" uint32_t func_00148400(...);
-extern "C" int32_t func_00148440(...);
-extern "C" int32_t func_00148460(...);
+extern "C" void func_001460C0(void*);
+extern "C" void func_00148400(uint32_t, uint32_t);
+extern "C" int32_t func_00148440(uint32_t, int32_t);
+extern "C" int32_t func_00148460(uint32_t, int32_t);
 extern "C" uint32_t func_00148480(...);
 extern "C" uint32_t func_001484A0(...);
-extern "C" uint32_t func_00148560(...);
-extern "C" uint32_t func_00148620(...);
-extern "C" uint32_t func_00149DF0(...);
-extern "C" uint32_t func_0014AED0(...);
-extern "C" uint64_t func_00161EE0(...);
-extern "C" int16_t func_001A09D0(...);
+extern "C" void func_00148560(uint32_t);
+extern "C" void func_00148620(uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
+extern "C" void func_0014AED0(void*, uint32_t, uint32_t, uint32_t);
+extern "C" uint32_t func_00161EE0(uint16_t);
+extern "C" int16_t func_001A09D0(uint16_t, uint8_t);
 extern "C" uint64_t func_001C0E40(...);
 extern "C" uint32_t func_001F74D0(...);
 extern "C" int32_t func_002CB350(...);
 extern "C" uint32_t func_002D5290(...);
 extern "C" uint32_t func_002D5310(...);
 extern "C" uint32_t func_002D6F00(...);
-extern "C" uint32_t func_0030B3B0(...);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" uint32_t func_0030BA40(...);
 extern "C" uint32_t func_0030D2B0(...);
 extern "C" uint32_t func_0030DFB0(...);
@@ -86,11 +86,11 @@ undefined4 func_001F7B90(undefined8 param_1)
   else {
     uVar5 = func_00161EE0(0x600);
     uVar5 = func_00137D70(uVar5);
-    func_00149DF0(0x40c00000,param_1,uVar5,0);
+    func_00149DF0(6.0f, reinterpret_cast<void*>(static_cast<uintptr_t>(param_1)), uVar5, 0);
     func_00148620(*(undefined4 *)(iVar9 + 4));
     func_00148560(*(undefined4 *)(iVar9 + 4));
     func_0030BA40(*(undefined4 *)(iVar9 + 8),1);
-    func_0030B3B0(*(undefined4 *)(iVar9 + 8),param_1);
+    func_0030B3B0(*(undefined4 *)(iVar9 + 8), reinterpret_cast<void*>(static_cast<uintptr_t>(param_1)));
     puVar8 = (undefined4 *)(iVar9 + 0x20);
     iVar6 = 8;
     puVar7 = (undefined4 *)(*(int *)(iVar9 + 4) + 0x10);
@@ -102,7 +102,7 @@ undefined4 func_001F7B90(undefined8 param_1)
       puVar7[1] = uVar2;
       puVar7 = puVar7 + 2;
     } while (0 < iVar6);
-    func_001460C0(*(undefined4 *)(iVar9 + 4));
+    func_001460C0(reinterpret_cast<void*>(*(undefined4 *)(iVar9 + 4)));
     iVar6 = (int)lVar4;
     if (lVar4 != 0) {
       if (*(int *)(iVar6 + 0x498) == 0) {
@@ -170,7 +170,8 @@ undefined4 func_001F7B90(undefined8 param_1)
     func_0030DFB0(iVar9 + 0x94,*(undefined4 *)(iVar9 + 0x80),*(undefined4 *)(iVar9 + 0x84),5,
                  *(undefined4 *)(iVar6 + 8));
     func_0030D2B0(0x42480000,iVar9 + 0x10c,1,iVar9 + 0x50);
-    func_0014AED0(iVar9 + 0x130,0,iVar9 + 0x50,iVar9 + 0x60);
+    func_0014AED0(reinterpret_cast<void*>(static_cast<uintptr_t>(iVar9) + 0x130),
+                  0, iVar9 + 0x50, iVar9 + 0x60);
     *(undefined1 *)(iVar9 + 0x13b) = 1;
     *(undefined **)(iVar9 + 0x13c) = global_0032CD90;
     func_0030E880(iVar9 + 0x160,uVar3,0x40,iVar9 + 0x50);

@@ -10,7 +10,7 @@ extern "C" uint32_t func_0027D5B0(void);
 extern "C" void func_0027DDD0(void*, uint32_t, uint32_t, uint32_t, void*);
 extern "C" void func_001483B0(uint32_t, uint32_t);
 extern "C" void func_00291940(float, uint32_t, void*, uint32_t, uint32_t);
-extern "C" void func_0025EE30(GameTaskObject*);
+extern "C" void func_0025EE30(void*, uint32_t);
 extern "C" void func_0025EE20(GameTaskObject*);
 extern "C" int32_t func_0027DC60(void*, void*);
 extern "C" void func_00148390(uint32_t);
@@ -38,7 +38,7 @@ extern "C" int32_t func_00282350(GameTaskObject* object)
                       *reinterpret_cast<uint32_t*>(self + 0xA74));
         func_00291940(70.0f, 0x3BA, self + 0xF0, 0, 0x80);
         self[0xAF0] = 1;
-        func_0025EE30(object);
+        func_0025EE30(object,1);
         ++*reinterpret_cast<int8_t*>(self + 0x27E);
     }
     func_0025EE20(object);

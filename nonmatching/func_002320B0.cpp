@@ -7,7 +7,7 @@ extern "C" void func_00156050(GameLeafObject2320B0*);
 extern "C" void func_00156FA0(uint32_t, uint32_t);
 extern "C" void func_00156E90(uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_00152320(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" void func_001531C0(float, uint32_t, uint32_t, uint32_t);
+extern "C" void func_001531C0(uint32_t);
 extern "C" void func_00152E80(float, float, float, uint32_t);
 extern "C" float func_003137A0(uint32_t);
 extern "C" void func_0013F5A0(uintptr_t);
@@ -31,12 +31,12 @@ extern "C" uint32_t func_002320B0(GameLeafObject2320B0* object)
     }
 
     uint32_t setup = func_001ACEF0();
-    uint32_t renderer = func_00137D70(setup);
+    func_00137D70(setup);
     func_00156050(object);
     func_00156FA0(object->owner_00, 0);
     func_00156E90(object->owner_00, 0, 0);
     object->sound_14 = func_00152320(object->owner_00, 0, 0, 1, 0, 0);
-    func_001531C0(6.0f, object->sound_14, renderer, 0);
+    func_001531C0(object->sound_14);
 
     if (object->mode_08 == 3) {
         func_00152E80(0.0f, 1.0f, 0.5f, object->sound_14);

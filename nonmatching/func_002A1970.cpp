@@ -11,9 +11,7 @@ void func_00123FF0(float scale, sceVu0FVECTOR* destination,
 void func_00123F20(sceVu0FVECTOR* destination,
                    const sceVu0FVECTOR* first,
                    const sceVu0FVECTOR* second);
-int32_t func_0014A370(float direction, void* hit_record,
-                      const sceVu0FVECTOR* position, uint32_t mask,
-                      uint32_t option);
+int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 int32_t func_0014A230(void* hit_record,
                       const sceVu0FVECTOR* position,
                       const sceVu0FVECTOR* direction, uint32_t mask,

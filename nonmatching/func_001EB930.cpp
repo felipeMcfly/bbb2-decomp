@@ -8,7 +8,7 @@ extern "C" int32_t func_002837B0(int32_t mode);
 extern "C" void func_001B3F10(int32_t value);
 extern "C" void func_00283630(int32_t value);
 extern "C" int32_t func_001B3EE0(void);
-extern "C" void func_001B31E0(int32_t command, uint32_t value);
+extern "C" void func_001B31E0(uint32_t index, uint32_t descriptor);
 extern "C" uint32_t func_001A12F0(void);
 extern "C" uint32_t func_001319B0(void);
 extern "C" int32_t func_001B1D90(uint32_t index);

@@ -1,17 +1,13 @@
 #include "ee_integer_types.hpp"
 
-extern "C" void func_001609C0(void* object, uint32_t count);
-extern "C" void func_00160950(void* object, uint32_t index, const void* data);
-extern "C" const unsigned char global_0029CCE0[];
-extern "C" const unsigned char global_0029CC90[];
-extern "C" const unsigned char global_0029CC80[];
-extern "C" const unsigned char global_0029CC10[];
+extern "C" void func_001609C0(uint32_t, uint32_t);
+extern "C" void func_00160950(uint32_t, uint32_t, uint32_t);
 
 extern "C" void func_0029CB90(void* object)
 {
-    func_001609C0(object, 0x27u);
-    func_00160950(object, 3u, global_0029CCE0);
-    func_00160950(object, 4u, global_0029CC90);
-    func_00160950(object, 0x19u, global_0029CC80);
-    func_00160950(object, 0x26u, global_0029CC10);
+    func_001609C0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)), 0x27u);
+    func_00160950(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)), 3u, 0x0029CCE0u);
+    func_00160950(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)), 4u, 0x0029CC90u);
+    func_00160950(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)), 0x19u, 0x0029CC80u);
+    func_00160950(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)), 0x26u, 0x0029CC10u);
 }

@@ -6,16 +6,16 @@ extern "C" uint32_t func_0013F470();
 extern "C" int64_t func_0025B520(uint32_t);
 extern "C" void func_0030BA40(uint32_t, uint32_t);
 extern "C" int32_t func_00149BF0(uint32_t, uint16_t, uint16_t);
-extern "C" int64_t func_0030B3B0(uint32_t, int32_t*);
+extern "C" int32_t func_0030B3B0(uint32_t, void*);
 extern "C" void func_0026DA30(uint32_t);
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_00124C48(uint32_t, uint32_t, uint32_t, sceVu0FVECTOR);
-extern "C" int64_t func_0014A370(float, sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_001241C8(sceVu0FMATRIX);
 extern "C" void func_00124C38(sceVu0FMATRIX, const sceVu0FVECTOR);
-extern "C" void func_0027EC40(uint32_t, uint32_t, int32_t, const sceVu0FMATRIX, int32_t, int32_t);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_00291940(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-extern "C" int64_t func_0030EE00(uint32_t, uint32_t, uint32_t, int32_t*, uint32_t, int32_t, int32_t);
+extern "C" int32_t func_0030EE00(float, float, float, void*, const void*, int32_t, int32_t);
 extern "C" void func_0030DFB0(int32_t*, uint32_t, int16_t, int32_t, uint32_t);
 extern "C" int64_t func_002907E0(uint32_t*, uint32_t);
 extern "C" void func_00290520(uint32_t*, uint32_t, uint32_t);
@@ -54,6 +54,6 @@ extern "C" uint32_t func_002811A0(int32_t* p)
     if (p[5]==0x1005 && *reinterpret_cast<int8_t*>(device_obj+0xA5)) { bool any=false; for (int i=0;i<3;++i) { uint32_t a=func_0016F170(0x500,1), b=func_0016F170(0x500,0); int32_t r=func_00149BF0(p[4],global_0032FD74[i*2],global_0032FD74[i*2+1]); uint8_t* q=reinterpret_cast<uint8_t*>(p)+i*8;
       if (!q[0x1A0] && static_cast<float>(p[0x67+i*2])<*reinterpret_cast<float*>(r+0x34)) { sceVu0FVECTOR v; sceVu0FMATRIX m; func_00124C48(*reinterpret_cast<uint32_t*>(r+0x30),p[0x67+i*2],*reinterpret_cast<uint32_t*>(r+0x38),v); if (func_0014A370(*reinterpret_cast<float*>(r+0x34)-p[0x67+i*2]+10.0f,reinterpret_cast<float*>(m),v,0x880,1)) { q[0x1A0]=1; func_001241C8(m); func_00124C38(m,reinterpret_cast<float*>(m)); func_0027EC40(b,a,7,m,0,0); any=true; } } }
       if (any) { int32_t r=func_00149BF0(p[4],global_0032FD78[0],global_0032FD7A[0]); func_00291940(0x428C0000,0x11F,r+0x30,0,0x80); } }
-    int32_t owner=p[4]; if (func_0030EE00(0x3F800000,0x3F800000,0x3F800000,p+7,owner,0,0)) { uint8_t* aobj=reinterpret_cast<uint8_t*>(actor); func_0030DFB0(p+7,*reinterpret_cast<uint32_t*>(aobj+0x2E0),static_cast<int16_t>(p[10]),1,*reinterpret_cast<uint32_t*>(aobj+8)); if (func_002907E0(reinterpret_cast<uint32_t*>(p+0x28),*reinterpret_cast<uint32_t*>(aobj+0x290)+0x10)) { func_00290520(reinterpret_cast<uint32_t*>(p+0x28),actor+0x520,*reinterpret_cast<uint32_t*>(aobj+0x290)+0x10); func_00290500(reinterpret_cast<uint32_t*>(p+0x28)); } func_0026A870(aobj+0x630); }
+    int32_t owner=p[4]; if (func_0030EE00(1.0f, 1.0f, 1.0f, p+7, reinterpret_cast<const void*>(static_cast<uintptr_t>(owner)), 0, 0)) { uint8_t* aobj=reinterpret_cast<uint8_t*>(actor); func_0030DFB0(p+7,*reinterpret_cast<uint32_t*>(aobj+0x2E0),static_cast<int16_t>(p[10]),1,*reinterpret_cast<uint32_t*>(aobj+8)); if (func_002907E0(reinterpret_cast<uint32_t*>(p+0x28),*reinterpret_cast<uint32_t*>(aobj+0x290)+0x10)) { func_00290520(reinterpret_cast<uint32_t*>(p+0x28),actor+0x520,*reinterpret_cast<uint32_t*>(aobj+0x290)+0x10); func_00290500(reinterpret_cast<uint32_t*>(p+0x28)); } func_0026A870(aobj+0x630); }
     func_0030E140(p+7); *reinterpret_cast<int16_t*>(p+100)=static_cast<int16_t>(*reinterpret_cast<int16_t*>(p+100)+1); return 0;
 }

@@ -1,8 +1,8 @@
 #include "ee_integer_types.hpp"
 
 extern "C" void* func_0013F470(void);
-extern "C" void func_001483B0(void*, uint32_t);
-extern "C" void func_00148390(void*);
+extern "C" void func_001483B0(uint32_t, uint32_t);
+extern "C" void func_00148390(uint32_t);
 extern "C" void* func_00302EB0(uint32_t, int16_t);
 extern "C" void func_00303150(void*);
 
@@ -24,23 +24,23 @@ extern "C" uint32_t func_002CFFB0(void* callback_data)
         const uint32_t first_word = *reinterpret_cast<uint32_t*>(child_owner + 4);
         uint8_t* const first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(first_word));
         if (first != 0) {
-            func_001483B0(first, *reinterpret_cast<uint32_t*>(render_state + 0xF0));
+            func_001483B0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), *reinterpret_cast<uint32_t*>(render_state + 0xF0));
         }
         const uint32_t second_word = *reinterpret_cast<uint32_t*>(child_owner + 0x18);
         uint8_t* const second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(second_word));
         if (second != 0) {
-            func_001483B0(second, *reinterpret_cast<uint32_t*>(render_state + 0xF0));
+            func_001483B0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), *reinterpret_cast<uint32_t*>(render_state + 0xF0));
         }
     } else {
         const uint32_t first_word = *reinterpret_cast<uint32_t*>(child_owner + 4);
         uint8_t* const first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(first_word));
         if (first != 0) {
-            func_00148390(first);
+            func_00148390(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)));
         }
         const uint32_t second_word = *reinterpret_cast<uint32_t*>(child_owner + 0x18);
         uint8_t* const second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(second_word));
         if (second != 0) {
-            func_00148390(second);
+            func_00148390(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)));
         }
     }
 

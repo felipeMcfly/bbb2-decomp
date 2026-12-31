@@ -2,5 +2,5 @@
 
 extern "C" bool func_00277150(const GameLeafOwner277* object)
 {
-    return object->nested_294->value_A4 == 2;
+    return object->nested()->value_A4 == 2;
 }

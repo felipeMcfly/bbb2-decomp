@@ -12,7 +12,7 @@ extern "C" float func_00131960();
 #ifndef _WIN64
 extern "C" void func_00124C48(float,float,float,void*);
 #endif
-extern "C" int func_0014A370(uint32_t,void*,void*,uint32_t,int);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_00123238(void*,uint32_t);
 extern "C" void func_00124C38(void*,const void*);
 extern "C" void func_00206E40(void*,void*,int,uint32_t,uint32_t,uint32_t,uint32_t);
@@ -32,7 +32,7 @@ extern "C" int32_t func_00206280(uint32_t* args)
                 float minx=1e30f,maxx=-1e30f,minz=1e30f,maxz=-1e30f;
                 for(int j=0;j<4;++j){float* p=reinterpret_cast<float*>(static_cast<uintptr_t>(*reinterpret_cast<int*>(candidate+j)));if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];if(p[2]<minz)minz=p[2];if(p[2]>maxz)maxz=p[2];}
                 func_00124C48((maxx-minx)*func_00131960()+minx,0xC47A0000,(maxz-minz)*func_00131960()+minz,point);
-                if(func_0014A370(0x461C4000,box,point,0x880,1)!=0){func_00123238(vec,0x400);func_00124C38(vec,point);++accepted;}
+                if(func_0014A370(10000.0f,box,point,0x880,1)!=0){func_00123238(vec,0x400);func_00124C38(vec,point);++accepted;}
             }
             func_00206E40(vec,box,r+2,args[0],args[1],args[2],args[3]);
             args[4]=static_cast<uint32_t>(func_001319B0()%0x3C+0xB4);

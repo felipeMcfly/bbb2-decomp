@@ -58,7 +58,7 @@ extern "C" uint32_t func_00137D70(uint32_t);
 extern "C" uint32_t func_00137E10(uint32_t);
 extern "C" ee_address_t func_00126480(ee_address_t, uint32_t);
 extern "C" void* func_00125CB0(uint32_t);
-extern "C" void func_00125B50(ee_address_t);
+extern "C" uint32_t func_00125B50(ee_address_t);
 extern "C" void func_00125A40(uint32_t, uint32_t, uint32_t);
 extern "C" uint8_t* func_0030A750(uint32_t, uint32_t, uint32_t, uint16_t);
 extern "C" void func_003059C0(GameRecord3057*, int32_t);
@@ -615,7 +615,7 @@ bool native_call(State& state, ee_address_t target)
         v0 = sx32(ee_address(func_00125CB0(a0)));
         return true;
     case 0x00125B50:
-        func_00125B50(a0);
+        v0 = sx32(func_00125B50(a0));
         return true;
     case 0x00125A40:
         func_00125A40(a0, a1, a2);
@@ -1581,8 +1581,15 @@ void report_fault(const Fault& error) noexcept
     std::fputs(".\n", stderr);
 }
 
+struct NativeStackBuffer {
+    std::size_t argument = 0;
+    std::span<const std::byte> input;
+    std::span<std::byte> output;
+};
+
 abi::LiftedResult invoke_native_arguments(State& state, ee_address_t pc,
-                                          std::span<const abi::NativeArgument> arguments)
+                                          std::span<const abi::NativeArgument> arguments,
+                                          std::span<const NativeStackBuffer> buffers)
 {
     struct CallRegisters {
         State& state;
@@ -1597,7 +1604,7 @@ abi::LiftedResult invoke_native_arguments(State& state, ee_address_t pc,
         }
     } saved{state};
 
-    std::size_t integers = 0;
+    std::size_t integers = buffers.size();
     std::size_t floats = 0;
     for (auto argument : arguments) {
         if (argument.floating && floats < 8) {
@@ -1607,17 +1614,31 @@ abi::LiftedResult invoke_native_arguments(State& state, ee_address_t pc,
         }
     }
     const auto spill_bytes = integers > 8 ? (integers - 8) * sizeof(uint64_t) : 0;
+    std::array<std::byte*, 8> mapped{};
     auto sp = abi::guest_address(pc, state.gpr[29].lo);
+    for (const auto& buffer : buffers) {
+        if (buffer.argument >= mapped.size() || buffer.argument >= integers || mapped[buffer.argument]) {
+            fault(pc, "invalid native-to-EE buffer argument");
+        }
+        const auto size = std::max(buffer.input.size(), buffer.output.size());
+        if (!size || size > sp) fault(pc, "invalid native-to-EE buffer stack");
+        sp = static_cast<ee_address_t>((sp - size) & ~std::size_t{15});
+        auto* memory = ram(pc, sp, size, 16);
+        mapped[buffer.argument] = memory;
+        std::ranges::copy(buffer.input, memory);
+        state.gpr[4 + buffer.argument] = {sx32(sp), 0};
+    }
     if (spill_bytes > sp) fault(pc, "invalid native-to-EE argument stack");
     sp = static_cast<ee_address_t>((sp - spill_bytes) & ~std::size_t{15});
     state.gpr[29].lo = sx32(sp);
     state.gpr[31].lo = 0;
-
-    integers = floats = 0;
+    integers = 0;
+    floats = 0;
     for (auto argument : arguments) {
         if (argument.floating && floats < 8) {
             state.fpr[12 + floats++] = static_cast<uint32_t>(argument.bits);
         } else {
+            while (integers < mapped.size() && mapped[integers]) ++integers;
             if (integers < 8) {
                 state.gpr[4 + integers] = {argument.bits, 0};
             } else {
@@ -1629,25 +1650,432 @@ abi::LiftedResult invoke_native_arguments(State& state, ee_address_t pc,
     const auto lifted = find_lifted(pc);
     if (!lifted) fault(pc, "native-to-EE bridge has no lifted entry");
     call(state, pc, 0);
+    for (const auto& buffer : buffers) {
+        if (!buffer.output.empty()) {
+            std::ranges::copy_n(mapped[buffer.argument], buffer.output.size(), buffer.output.begin());
+        }
+    }
     return {state.gpr[2].lo, state.fpr[0]};
 }
 
-} // namespace
-
-abi::LiftedResult abi::call_from_native(ee_address_t pc, std::span<const NativeArgument> arguments)
+abi::LiftedResult invoke_from_native(ee_address_t pc, std::span<const abi::NativeArgument> arguments,
+                                     std::span<const NativeStackBuffer> buffers = {})
 {
-    if (active_state) return invoke_native_arguments(*active_state, pc, arguments);
+    if (active_state) return invoke_native_arguments(*active_state, pc, arguments, buffers);
 
     State state;
     const ActiveState active(state);
     state.gpr[28].lo = gp;
     state.gpr[29].lo = stack_top;
     try {
-        return invoke_native_arguments(state, pc, arguments);
+        return invoke_native_arguments(state, pc, arguments, buffers);
     } catch (const Fault& error) {
         report_fault(error);
         std::abort();
     }
+}
+
+abi::LiftedResult invoke_from_native(ee_address_t pc, std::span<const abi::NativeArgument> arguments,
+                                     const NativeStackBuffer& buffer)
+{
+    return invoke_from_native(pc, arguments, std::span{&buffer, 1});
+}
+
+struct NativeCall {
+    explicit NativeCall(ee_address_t entry) : entry(entry) {}
+
+    void scalar(uint32_t value)
+    {
+        arguments[argument_count++] = abi::native_argument(entry, value);
+        ++integer_count;
+    }
+
+    void floating(float value)
+    {
+        arguments[argument_count++] = abi::native_argument(entry, value);
+    }
+
+    void input(const void* pointer, std::size_t size)
+    {
+        if (const auto address = try_ee_address(pointer)) {
+            scalar(*address);
+        } else {
+            buffers[buffer_count++] = {
+                .argument = integer_count++, .input = {static_cast<const std::byte*>(pointer), size},
+            };
+        }
+    }
+
+    void output(void* pointer, std::size_t size)
+    {
+        if (const auto address = try_ee_address(pointer)) {
+            scalar(*address);
+        } else {
+            buffers[buffer_count++] = {
+                .argument = integer_count++, .output = {static_cast<std::byte*>(pointer), size},
+            };
+        }
+    }
+
+    void inout(void* pointer, std::size_t size)
+    {
+        if (const auto address = try_ee_address(pointer)) {
+            scalar(*address);
+        } else {
+            const std::span bytes{static_cast<std::byte*>(pointer), size};
+            buffers[buffer_count++] = {.argument = integer_count++, .input = bytes, .output = bytes};
+        }
+    }
+
+    abi::LiftedResult invoke() const
+    {
+        return invoke_from_native(entry, std::span{arguments}.first(argument_count),
+                                  std::span{buffers}.first(buffer_count));
+    }
+
+private:
+    ee_address_t entry;
+    std::array<abi::NativeArgument, 8> arguments{};
+    std::array<NativeStackBuffer, 8> buffers{};
+    std::size_t argument_count = 0;
+    std::size_t buffer_count = 0;
+    std::size_t integer_count = 0;
+};
+
+} // namespace
+
+abi::LiftedResult abi::call_from_native(ee_address_t pc, std::span<const NativeArgument> arguments)
+{
+    return invoke_from_native(pc, arguments);
+}
+
+extern "C" float func_00122C80(const void* first, const void* second)
+{
+    NativeCall call(0x00122C80u);
+    call.input(first, 16);
+    call.input(second, 16);
+    return as_float(call.invoke().floating);
+}
+
+extern "C" void func_00123FF0(float scale, void* output, const void* input)
+{
+    NativeCall call(0x00123FF0u);
+    call.floating(scale);
+    call.output(output, 16);
+    call.input(input, 16);
+    call.invoke();
+}
+
+extern "C" void func_00123538(float angle, void* output)
+{
+    NativeCall call(0x00123538u);
+    call.floating(angle);
+    call.output(output, 48);
+    call.invoke();
+}
+
+extern "C" void func_001235C0(void* output, int32_t x, int32_t y, int32_t z)
+{
+    NativeCall call(0x001235C0u);
+    call.output(output, 48);
+    call.scalar(x);
+    call.scalar(y);
+    call.scalar(z);
+    call.invoke();
+}
+
+extern "C" void func_00123788(float x, float y, float z, void* output)
+{
+    NativeCall call(0x00123788u);
+    call.floating(x);
+    call.floating(y);
+    call.floating(z);
+    call.output(output, 48);
+    call.invoke();
+}
+
+extern "C" void func_00123818(float angle, void* output, const void* axis)
+{
+    NativeCall call(0x00123818u);
+    call.floating(angle);
+    call.output(output, 64);
+    call.input(axis, 16);
+    call.invoke();
+}
+
+#if defined(BLEACH_HAS_LOCAL_EE_ARENA_BLOCKS)
+extern "C" void func_00123e50(void* output, const void* matrix)
+{
+    NativeCall call(0x00123E50u);
+    call.output(output, 48);
+    call.input(matrix, 48);
+    call.invoke();
+}
+
+extern "C" void func_00124580(void* output, const void* quaternion)
+{
+    NativeCall call(0x00124580u);
+    call.output(output, 48);
+    call.input(quaternion, 16);
+    call.invoke();
+}
+#endif
+
+extern "C" void func_00123918(void* output, const void* from, const void* to)
+{
+    NativeCall call(0x00123918u);
+    call.output(output, 64);
+    call.input(from, 16);
+    call.input(to, 16);
+    call.invoke();
+}
+
+extern "C" void func_00124048(volatile void* output, const void* first, const void* second)
+{
+    NativeCall call(0x00124048u);
+    call.output(const_cast<void*>(output), 64);
+    call.input(first, 64);
+    call.input(second, 64);
+    call.invoke();
+}
+
+extern "C" void func_00124FE0(void* output, const void* input, uint32_t projection, uint32_t screen)
+{
+    NativeCall call(0x00124FE0u);
+    call.output(output, 16);
+    call.input(input, 16);
+    call.scalar(projection);
+    call.scalar(screen);
+    call.invoke();
+}
+
+extern "C" void func_00124A20(float scale, void* output, const void* first, const void* second)
+{
+    NativeCall call(0x00124A20u);
+    call.floating(scale);
+    call.output(output, 16);
+    call.input(first, 16);
+    call.input(second, 16);
+    call.invoke();
+}
+
+extern "C" void func_00131C70(float range, int32_t* level, uint32_t* pan, const void* position)
+{
+    NativeCall call(0x00131C70u);
+    call.floating(range);
+    call.output(level, sizeof(*level));
+    call.output(pan, sizeof(*pan));
+    call.input(position, 16);
+    call.invoke();
+}
+
+extern "C" int32_t func_00149F30(void* hit, const void* position, const void* direction,
+                                uint32_t mask, void* secondary, uint32_t mode)
+{
+    NativeCall call(0x00149F30u);
+    call.inout(hit, 19);
+    call.input(position, 16);
+    call.input(direction, 16);
+    call.scalar(mask);
+    call.output(secondary, sizeof(uint32_t));
+    call.scalar(mode);
+    return static_cast<int32_t>(call.invoke().integer);
+}
+
+extern "C" int32_t func_0014A370(float distance, void* hit, const void* position,
+                                uint32_t mask, uint32_t mode)
+{
+    NativeCall call(0x0014A370u);
+    call.floating(distance);
+    call.inout(hit, 19);
+    call.input(position, 16);
+    call.scalar(mask);
+    call.scalar(mode);
+    return static_cast<int32_t>(call.invoke().integer);
+}
+
+extern "C" int32_t func_0014A230(void* hit, const void* position, const void* direction,
+                                uint32_t mask, uint32_t mode)
+{
+    NativeCall call(0x0014A230u);
+    call.inout(hit, 19);
+    call.input(position, 16);
+    call.input(direction, 16);
+    call.scalar(mask);
+    call.scalar(mode);
+    return static_cast<int32_t>(call.invoke().integer);
+}
+
+extern "C" void func_001459B0(uint32_t resource, const void* translation)
+{
+    NativeCall call(0x001459B0u);
+    call.scalar(resource);
+    call.input(translation, 16);
+    call.invoke();
+}
+
+extern "C" void func_00145E50(uint32_t resource, void* output)
+{
+    NativeCall call(0x00145E50u);
+    call.scalar(resource);
+    call.output(output, 16);
+    call.invoke();
+}
+
+extern "C" void func_0025B6C0(void* object, const void* offset)
+{
+    constexpr ee_address_t entry = 0x0025B6C0u;
+    NativeCall call(entry);
+    call.scalar(static_cast<uint32_t>(abi::pointer_result(entry, object)));
+    call.input(offset, 16);
+    call.invoke();
+}
+
+extern "C" void func_0027EC40(uint32_t first, uint32_t second, uint32_t animation,
+                               const void* transform, uint32_t owner, uint32_t mode)
+{
+    NativeCall call(0x0027EC40u);
+    call.scalar(first);
+    call.scalar(second);
+    call.scalar(animation);
+    call.input(transform, 64);
+    call.scalar(owner);
+    call.scalar(mode);
+    call.invoke();
+}
+
+extern "C" int32_t func_00285BE0(void* state, void* context)
+{
+    constexpr ee_address_t entry = 0x00285BE0u;
+    NativeCall call(entry);
+    call.inout(state, 0x3C);
+    call.scalar(static_cast<uint32_t>(abi::pointer_result(entry, context)));
+    return static_cast<int32_t>(call.invoke().integer);
+}
+
+extern "C" float func_00310090(void* output, const void* resource, uint32_t mode,
+                                const void* position, void* radius)
+{
+    constexpr ee_address_t entry = 0x00310090u;
+    NativeCall call(entry);
+    call.output(output, 16);
+    call.scalar(static_cast<uint32_t>(abi::pointer_result(entry, resource)));
+    call.scalar(mode);
+    call.input(position, 16);
+    call.inout(radius, sizeof(float));
+    return as_float(call.invoke().floating);
+}
+
+extern "C" int32_t func_002DB0B0(void* output, int16_t resource, int16_t first, int16_t second)
+{
+    NativeCall call(0x002DB0B0u);
+    call.output(output, 64);
+    call.scalar(resource);
+    call.scalar(first);
+    call.scalar(second);
+    return static_cast<int32_t>(call.invoke().integer);
+}
+
+extern "C" void func_0012C450(void* output, const void* first, const void* second)
+{
+    NativeCall call(0x0012C450u);
+    call.output(output, 64);
+    call.input(first, 16);
+    call.input(second, 16);
+    call.invoke();
+}
+
+extern "C" int16_t func_002A5060(const void* table, const void* vector)
+{
+    constexpr ee_address_t entry = 0x002A5060u;
+    NativeCall call(entry);
+    call.scalar(static_cast<uint32_t>(abi::pointer_result(entry, table)));
+    call.input(vector, 16);
+    return static_cast<int16_t>(call.invoke().integer);
+}
+
+extern "C" void func_00123408(float angle, void* output)
+{
+    NativeCall call(0x00123408u);
+    call.floating(angle);
+    call.output(output, 48);
+    call.invoke();
+}
+
+extern "C" void func_00145330(uint32_t resource, uint32_t index, const float* vector, int32_t mode)
+{
+    // The EE call passes the input vector in a2. The native caller supplies
+    // a host stack local, while an existing EE pointer can be passed through.
+    constexpr ee_address_t entry = 0x00145330u;
+    if (try_ee_address(vector)) {
+        abi::invoke_lifted_from_native<void>(entry, resource, index, vector, mode);
+        return;
+    }
+    const std::array arguments{
+        abi::native_argument(entry, resource), abi::native_argument(entry, index),
+        abi::native_argument(entry, mode),
+    };
+    invoke_from_native(entry, arguments, {.argument = 2, .input = std::as_bytes(std::span{vector, 4})});
+}
+
+extern "C" void func_001485E0(uint32_t resource, const void* matrix)
+{
+    // Four LQC2 instructions read the 64-byte matrix through a1.
+    constexpr ee_address_t entry = 0x001485E0u;
+    if (try_ee_address(matrix)) {
+        abi::invoke_lifted_from_native<void>(entry, resource, matrix);
+        return;
+    }
+    const std::array arguments{abi::native_argument(entry, resource)};
+    const auto bytes = std::span{static_cast<const std::byte*>(matrix), 64};
+    invoke_from_native(entry, arguments, {.argument = 1, .input = bytes});
+}
+
+extern "C" void func_00154130(uint32_t object, const void* position)
+{
+    // The entry loads x, y and z from a1 before tail-calling 0x00124C48.
+    constexpr ee_address_t entry = 0x00154130u;
+    if (try_ee_address(position)) {
+        abi::invoke_lifted_from_native<void>(entry, object, position);
+        return;
+    }
+    const std::array arguments{abi::native_argument(entry, object)};
+    const auto bytes = std::span{static_cast<const std::byte*>(position), 12};
+    invoke_from_native(entry, arguments, {.argument = 1, .input = bytes});
+}
+
+extern "C" void func_0015AD30(uint8_t* output)
+{
+    // The ELF tail-calls the copy routine with a2 = 31.
+    constexpr ee_address_t entry = 0x0015AD30u;
+    if (try_ee_address(output)) {
+        abi::invoke_lifted_from_native<void>(entry, output);
+        return;
+    }
+    invoke_from_native(entry, {}, {.output = std::as_writable_bytes(std::span{output, 31})});
+}
+
+extern "C" void func_001C0E00(uint32_t* output)
+{
+    // The tail call copies the 140-byte table entry to a0.
+    constexpr ee_address_t entry = 0x001C0E00u;
+    if (try_ee_address(output)) {
+        abi::invoke_lifted_from_native<void>(entry, output);
+        return;
+    }
+    invoke_from_native(entry, {}, {.output = std::as_writable_bytes(std::span{output, 35})});
+}
+
+extern "C" void func_002464E0(void* input)
+{
+    // The first call copies 60 bytes from a0 into the EE configuration record.
+    constexpr ee_address_t entry = 0x002464E0u;
+    if (try_ee_address(input)) {
+        abi::invoke_lifted_from_native<void>(entry, input);
+        return;
+    }
+    const auto bytes = std::span{static_cast<const std::byte*>(input), 60};
+    invoke_from_native(entry, {}, {.input = bytes});
 }
 
 extern "C" float* func_001C0E40()
@@ -1676,6 +2104,24 @@ extern "C" uint32_t func_001326E0()
 extern "C" void func_00132710()
 {
     abi::invoke_lifted_from_native<void>(0x00132710u);
+}
+
+// The ELF reads a selector with lw and passes it to a numeric switch.
+// Several native drafts declare these values as pointers.
+extern "C" uint32_t func_001B3E50(uint32_t slot)
+{
+    return abi::invoke_lifted_from_native<uint32_t>(0x001B3E50u, slot);
+}
+
+extern "C" void func_001B0C70(uint32_t selector)
+{
+    abi::invoke_lifted_from_native<void>(0x001B0C70u, selector);
+}
+
+// EE compares the word key with task records and returns an EE address.
+extern "C" uintptr_t func_002CB4E0(uint32_t key)
+{
+    return abi::invoke_lifted_from_native<uint32_t>(0x002CB4E0u, key);
 }
 
 void fail_missing_native_entry(const char* symbol)
@@ -1711,6 +2157,8 @@ bool run_entry(ee_address_t address, ee_address_t argument, uint32_t context, in
         return true;
     } catch (const Fault& error) {
         report_fault(error);
+        std::fprintf(stderr, "EE entry %08X a0=%08X a1=%08X ra=%08X\n",
+                     address, argument, context, static_cast<uint32_t>(state.gpr[31].lo));
         return false;
     }
 }
@@ -1718,7 +2166,7 @@ bool run_entry(ee_address_t address, ee_address_t argument, uint32_t context, in
 namespace {
 constexpr ee_address_t stream_pool = 0x0035E280u;
 constexpr ee_address_t stream_record_size = 0x19Cu;
-constexpr std::size_t stream_count = 16;
+constexpr auto stream_count = pc_hal::AudioCommandPlayer::xa_stream_count;
 constexpr ee_address_t active_stream_head = 0x0034078Cu;
 using StreamClock = std::chrono::steady_clock;
 struct StreamRequest {
@@ -1726,10 +2174,9 @@ struct StreamRequest {
     StreamClock::time_point end{};
 };
 std::array<StreamRequest, stream_count> audio_stream_requests{};
-uint64_t stream_archive_size = 0;
 }
 
-bool initialize_audio_stream_requests(uint64_t archive_size) noexcept
+bool initialize_audio_stream_requests() noexcept
 {
     constexpr ee_address_t initialize_pool = 0x00137C30u;
     constexpr ee_address_t start_iop_stream_worker = 0x0013DB40u;
@@ -1743,7 +2190,6 @@ bool initialize_audio_stream_requests(uint64_t archive_size) noexcept
         // Run the original EE list initialization up to the IOP thread boundary.
         if (initialize(state, initialize_pool) != start_iop_stream_worker) return false;
         audio_stream_requests = {};
-        stream_archive_size = archive_size;
         return true;
     } catch (const Fault& error) {
         report_fault(error);
@@ -1751,41 +2197,68 @@ bool initialize_audio_stream_requests(uint64_t archive_size) noexcept
     }
 }
 
-bool service_audio_stream_requests() noexcept
+bool service_audio_stream_requests(pc_hal::AudioCommandPlayer& audio) noexcept
 {
     constexpr ee_address_t recycle_stream = 0x00137690u;
     const auto now = StreamClock::now();
+    std::array<bool, stream_count> visited{};
     auto current = *ee_data_pointer<ee_address_t>(active_stream_head);
     for (std::size_t remaining = stream_count; current && remaining; --remaining) {
         if (current < stream_pool || current >= stream_pool + stream_count * stream_record_size ||
             (current - stream_pool) % stream_record_size) return false;
         const auto record = current;
         current = *ee_data_pointer<ee_address_t>(record + 4);
-        auto& request = audio_stream_requests[(record - stream_pool) / stream_record_size];
+        const auto slot = (record - stream_pool) / stream_record_size;
+        if (visited[slot]) return false;
+        visited[slot] = true;
+        auto& request = audio_stream_requests[slot];
         const auto handle = *ee_data_pointer<uint32_t>(record + 0x0C);
+        auto& flags = *ee_data_pointer<uint32_t>(record + 0x10);
         if (request.handle != handle) {
             const auto offset = *ee_data_pointer<uint32_t>(record + 0x188);
             const auto length = *ee_data_pointer<uint32_t>(record + 0x18C);
             const auto pitch = *ee_data_pointer<uint16_t>(record + 0x2C);
             request = {handle, now};
-            if (pitch && uint64_t{offset} + length <= stream_archive_size) {
-                // XA.PAK stores two channels of 16-byte SPU blocks with 28
-                // samples per channel. The EE passes the SPU pitch in Q12.
+            const auto* path = ee_data_pointer<char>(record + 0x88);
+            constexpr unsigned path_capacity = 0x100;
+            std::string_view file(path, std::find(path, path + path_capacity, char{}) - path);
+            if (file.ends_with(";1")) file.remove_suffix(2);
+            if (!(flags & 1u) && file.ends_with("XA.PAK") &&
+                audio.start_xa(slot, offset, length, pitch) && !pc_hal::audio_output_available()) {
+                // Keep EE task timers moving when there is no WaveOut device.
                 const auto samples = (length / 32u) * 28.0;
                 const auto seconds = std::chrono::duration<double>(samples * 4096.0 / (48000.0 * pitch));
                 request.end += std::chrono::duration_cast<StreamClock::duration>(seconds);
             }
         }
-        auto& flags = *ee_data_pointer<uint32_t>(record + 0x10);
-        if (flags & 1u) {
-            auto& fade_frames = *ee_data_pointer<uint32_t>(record + 0x20);
-            if (fade_frames && --fade_frames) continue;
-        } else if (now < request.end) {
+
+        auto& volume = *ee_data_pointer<int32_t>(record + 0x18);
+        const auto level = *ee_data_pointer<int32_t>(record + 0x24);
+        auto& frames = *ee_data_pointer<uint32_t>(record + 0x20);
+        const bool stopping = (flags & 1u) != 0;
+        const auto goal = stopping ? 0 : *ee_data_pointer<int32_t>(record + 0x1C);
+        if (frames) {
+            // EE 0x00137B08 advances the current level toward the target once per tick.
+            volume += (std::clamp(goal, 0, 128) - std::clamp(volume, 0, 128)) /
+                      static_cast<int64_t>(frames);
+            --frames;
+        }
+        if (stopping ? frames != 0 : audio.xa_active(slot) || now < request.end) {
+            audio.set_xa_gain(slot, std::clamp(volume / 128.f, 0.f, 1.f) *
+                                    std::clamp(level / 128.f, 0.f, 1.f));
             continue;
         }
+        audio.stop_xa(slot);
+        request = {};
         flags |= 1u;
         int32_t result;
         if (!run_entry(recycle_stream, record, result)) return false;
+    }
+    for (std::size_t slot = 0; slot < visited.size(); ++slot) {
+        if (!visited[slot] && audio_stream_requests[slot].handle) {
+            audio.stop_xa(slot);
+            audio_stream_requests[slot] = {};
+        }
     }
     return !current;
 }
@@ -1836,6 +2309,9 @@ void call(State& state, ee_address_t target, ee_address_t return_address)
         } else if ((target == 0x00134AA0u || target == 0x00134B60u ||
                     target == 0x00134C20u || target == 0x00134CD0u) && native_call(state, target)) {
             // These commands target the PC PCM player instead of the IOP RPC queue.
+            target = static_cast<ee_address_t>(state.gpr[31].lo);
+        } else if (target == 0x003084D0u && native_call(state, target)) {
+            // Use the PC UI packet builder for both direct calls and frame callbacks.
             target = static_cast<ee_address_t>(state.gpr[31].lo);
         } else if (const auto block = find_lifted(target)) {
             target = block(state, target);
@@ -1893,10 +2369,10 @@ void checkpoint(State& state, ee_address_t pc)
 std::byte* ram(ee_address_t pc, ee_address_t address, std::size_t size, std::size_t alignment)
 {
     if (!is_ee_ram_range(address, size)) {
-        fault(pc, "memory access outside mapped EE RAM");
+        throw Fault{pc, "memory access outside mapped EE RAM", address};
     }
     if (address % alignment) {
-        fault(pc, "unaligned EE memory access");
+        throw Fault{pc, "unaligned EE memory access", address};
     }
     const auto storage = map_bytes(address, size);
     if (storage.empty()) {
@@ -2049,6 +2525,7 @@ uint32_t vector_control(ee_address_t pc, State& state, unsigned reg)
     case 16: return state.vu_status;
     case 17: return state.vu_mac;
     case 18: return state.vu_clip;
+    case 22: return bits(state.q);
     default:
         if (reg < 16) {
             return state.vi[reg];

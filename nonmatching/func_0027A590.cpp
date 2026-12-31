@@ -26,8 +26,8 @@ extern "C" void func_0027EF30(uint32_t id, void* resource,
 extern "C" void func_00124C48(float x, float y, float z,
                                sceVu0FVECTOR* output);
 #endif
-extern "C" void* func_0030C0D0(const sceVu0FVECTOR* input);
-extern "C" void func_00123408(const void* input, sceVu0FMATRIX output);
+extern "C" float func_0030C0D0(const sceVu0FVECTOR* input);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124100(sceVu0FMATRIX output,
                                const sceVu0FMATRIX left,
                                const sceVu0FMATRIX right);
@@ -37,9 +37,7 @@ extern "C" void func_00123F20(sceVu0FMATRIX output,
 extern "C" void func_00124C38(sceVu0FMATRIX output,
                                const sceVu0FMATRIX input);
 extern "C" void* func_0016F170(uint32_t size, uint32_t kind);
-extern "C" void func_0027EC40(void* first, void* second, uint32_t mode,
-                               const sceVu0FMATRIX matrix, uint32_t a,
-                               uint32_t b);
+extern "C" void func_0027EC40(uint32_t, uint32_t, uint32_t, const void*, uint32_t, uint32_t);
 extern "C" void func_00293050(const sceVu0FMATRIX matrix,
                                const sceVu0FVECTOR* position,
                                uint32_t resource, uint32_t kind,
@@ -122,7 +120,7 @@ extern "C" int32_t func_0027A590(GameTaskObject* object)
             func_00124C38(matrix, source);
             first = func_0016F170(0x100, 6);
             second = func_0016F170(0x100, 1);
-            func_0027EC40(first, second, 0, matrix, 0, 0);
+            func_0027EC40(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(second)), 0, matrix, 0, 0);
             if (*reinterpret_cast<uint32_t*>(
                     reinterpret_cast<uint8_t*>(object) + 0xA70) < 0x0F)
                 func_00293050(source, &object->vector_110, object->value_2E0,

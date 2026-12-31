@@ -15,7 +15,7 @@ extern "C" void func_003078F0(int32_t*, int32_t*, uint32_t, uint32_t);
 extern "C" void func_00154120(float, float, uint32_t);
 extern "C" uint32_t func_002837B0(uint32_t);
 extern "C" void func_00153860(uint32_t, uint32_t);
-extern "C" void func_001529B0(uint32_t, uint32_t, uint16_t, uint32_t, uint32_t, uint32_t);
+extern "C" void func_001529B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" int32_t func_00152690(uint32_t);
 extern "C" int32_t func_00305AF0(uint32_t);
 extern "C" void func_00305A00(uint32_t, int32_t, int32_t);

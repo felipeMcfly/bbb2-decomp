@@ -6,7 +6,7 @@ extern "C" void func_0013F4A0(uint32_t, uint32_t);
 extern "C" void func_0027DAF0(GameLeafTaskRecord*);
 extern "C" int32_t func_0027DC60(GameLeafTaskRecord*, uint32_t);
 extern "C" int32_t func_001319B0();
-extern "C" void func_0027DAE0(GameLeafTaskRecord*, uint32_t);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void func_0027DB10(GameLeafTaskRecord*);
 
 extern "C" int32_t func_00298530(GameLeafTaskRecord* object)

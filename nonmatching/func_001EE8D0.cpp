@@ -12,11 +12,11 @@ extern "C" uint32_t func_00247FB0();
 extern "C" int32_t func_00246D10(int32_t, int32_t, uint32_t);
 extern "C" int32_t func_00246DA0(int32_t, uint32_t, uint32_t);
 extern "C" int32_t func_001319B0();
-extern "C" int32_t func_00131960();
+extern "C" float func_00131960();
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
 #endif
-extern "C" int32_t func_0014A370(float, sceVu0FVECTOR*, const sceVu0FVECTOR*, int32_t, int32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_00123360(void*, int32_t);
 extern "C" void func_00124C38(const void*, const sceVu0FVECTOR*);
 extern "C" void func_001EEEE0(void*, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -66,8 +66,8 @@ extern "C" int32_t func_001EE8D0(GameLeafObject1EE660* object)
                   -1000.0f,
                   (max_z - min_z) * static_cast<float>(func_00131960()) + min_z,
                   &position);
-    sceVu0FVECTOR output;
-    if (func_0014A370(10000.0f, &output, &position, 0x880, 1) != 0) {
+    sceVu0FVECTOR output[2]{};
+    if (func_0014A370(10000.0f, output, &position, 0x880, 1) != 0) {
         uint8_t matrix[0x40];
         func_00123360(matrix, (func_001319B0() & 1) ? -0x800 : 0x800);
         func_00124C38(matrix, &position);

@@ -17,7 +17,7 @@ extern "C" bool func_0026D8F0(GameLeafFlags26D8*);
 extern "C" bool func_0026D9E0(const GameLeafFlags26D8*);
 extern "C" bool func_002597B0(void);
 extern "C" void func_00142800(uint32_t, uint32_t);
-extern "C" void func_001265F0(uint32_t, uint32_t, const void*, void*);
+extern "C" void func_001265F0(uint32_t, uint32_t, uintptr_t, void*);
 extern "C" void func_0026D960(GameLeafFlags26D8*, uint8_t);
 extern "C" void func_002950A0(void);
 
@@ -32,7 +32,7 @@ extern "C" void func_00294FF0(GameLeafObject294FF0* object)
 
     if (func_002597B0())
     {
-        func_001265F0(0, 0x28, reinterpret_cast<const void*>(&func_002950A0), object);
+        func_001265F0(0, 0x28, 0x002950A0u, object);
     }
     else
     {

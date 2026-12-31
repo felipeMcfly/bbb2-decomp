@@ -8,8 +8,7 @@ extern "C" void func_001236E8(sceVu0FMATRIX* out, int16_t x, int16_t y, int16_t 
 extern "C" void func_00124100(sceVu0FMATRIX* out, const sceVu0FMATRIX* a, const sceVu0FMATRIX* b);
 extern "C" void func_00222820(sceVu0FVECTOR* position, const sceVu0FMATRIX* transform,
                               uint32_t arg2, uint32_t arg3, uint8_t arg4, uint32_t arg5);
-extern "C" int32_t func_002915F0(uint32_t scale_bits, uint32_t kind, void* object,
-                                  uint32_t previous, uint32_t color);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 struct Leaf22300Args { uint32_t actor; uint32_t argument_04; uint32_t rate; int32_t remaining; uint32_t animation; uint32_t frame; };
 
@@ -50,6 +49,5 @@ extern "C" uint32_t func_00222300(Leaf22300Args* args)
     } else {
         args->remaining--;
     }
-    return static_cast<uint32_t>(func_002915F0(0x428C0000, 0x26D,
-        reinterpret_cast<uint8_t*>(actor) + 0xF0, args->animation, 0x80));
+    return static_cast<uint32_t>(func_002915F0(70.0f, 0x26D, reinterpret_cast<uint8_t*>(actor) + 0xF0, args->animation, 0x80));
 }

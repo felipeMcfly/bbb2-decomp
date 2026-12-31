@@ -6,7 +6,7 @@ extern "C" void func_001241C8(void*);
 extern "C" int32_t func_00149BF0(void*, int32_t, int32_t);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" int32_t func_0027DC60(void*, const void*);
-extern "C" void func_0027DAE0(void*, int32_t);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void func_0013F530();
 extern "C" void func_001484E0(const void*, float, float, float, float);
 extern "C" int32_t func_0025B4B0(GameTaskObject*);
@@ -19,7 +19,7 @@ extern "C" void func_0025AD80(GameTaskObject*, int32_t);
 extern "C" uint64_t func_001001F0();
 extern "C" int32_t func_00256C50(GameTaskObject*);
 extern "C" void func_0027EF30(int32_t, int32_t, int32_t, int32_t);
-extern "C" int32_t func_002915F0(float, int32_t, const void*, int32_t, int32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 struct GameLeafCallback1E3D70 {
     GameTaskObject* actor_00;

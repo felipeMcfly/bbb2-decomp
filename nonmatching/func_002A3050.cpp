@@ -18,7 +18,7 @@ extern "C" void func_002A52D0(void* animation, sceVu0FVECTOR* vector,
                                int32_t index);
 extern "C" void* func_002A5580(void);
 extern "C" int16_t func_002A5160(void* animation, sceVu0FVECTOR* vector);
-extern "C" int16_t func_002A5060(void* animation, sceVu0FVECTOR* vector);
+extern "C" int16_t func_002A5060(const void* animation, const void* vector);
 
 extern "C" void func_002A3050(GameLeafAnimationState2A3050* object)
 {

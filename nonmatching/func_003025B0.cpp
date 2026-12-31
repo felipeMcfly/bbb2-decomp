@@ -2,7 +2,7 @@
 #include "pc_runtime_memory.hpp"
 
 extern "C" void func_001241C8(sceVu0FVECTOR* output);
-extern "C" void func_0012C450(sceVu0FVECTOR* matrix);
+extern "C" void func_0012C450(void* matrix, const void* first, const void* second);
 extern "C" void func_00124C38(sceVu0FVECTOR* matrix, sceVu0FVECTOR* source);
 extern "C" void func_0012E290(sceVu0FVECTOR* matrix, int32_t mode);
 extern "C" void func_0012E660(float value, int32_t mode);
@@ -36,7 +36,7 @@ extern "C" void func_003025B0(GameLeafObject3025B0* self)
         ((self->value_70 - self->value_6C) * -0.1f) *
         ((self->value_70 - self->value_6C) * -0.1f) + self->value_88;
 
-    func_0012C450(&temporary[0]);
+    func_0012C450(&temporary[0], &temporary[4], &temporary[3]);
     func_00124C38(&temporary[0], &temporary[4]);
     func_0012E290(&temporary[0], -1);
     func_0012E660(self->value_6C + self->value_78 + self->value_68, -1);

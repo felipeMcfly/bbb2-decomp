@@ -2,7 +2,7 @@
 #include "game_leaf_record_277.hpp"
 #include "game_task_layouts.hpp"
 
-extern "C" uint32_t func_002771D0(GameTaskObject*, uint16_t);
+extern "C" uint32_t func_002771D0(GameTaskObject*, uint32_t);
 
 extern "C" uint32_t func_00277170(GameTaskObject* object)
 {
@@ -13,7 +13,7 @@ extern "C" uint32_t func_00277170(GameTaskObject* object)
         return 0;
 
     GameLeafOwner277* owner = reinterpret_cast<GameLeafOwner277*>(object);
-    const int8_t state = static_cast<int8_t>(owner->nested_294->value_A4);
+    const int8_t state = static_cast<int8_t>(owner->nested()->value_A4);
     if (state != 1 && state != 2)
         return 0;
 

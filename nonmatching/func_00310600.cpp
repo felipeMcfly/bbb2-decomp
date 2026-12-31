@@ -21,7 +21,7 @@ extern "C" uint8_t* func_00310600(uint8_t* output, const uint32_t* second, const
     output[0x02] = 0;
     output[0x03] = 0x10;
     *reinterpret_cast<uint32_t*>(output + 0x04) = 0;
-    *reinterpret_cast<uint32_t*>(output + 0x08) = 0x00010101;
+    *reinterpret_cast<uint32_t*>(output + 0x08) = 0x01000101;
     *reinterpret_cast<uint32_t*>(output + 0x0C) = 0x68038001;
     *reinterpret_cast<uint32_t*>(output + 0x10) = first[0];
     *reinterpret_cast<uint32_t*>(output + 0x14) = first[1];
@@ -47,18 +47,18 @@ extern "C" uint8_t* func_00310600(uint8_t* output, const uint32_t* second, const
     second_descriptor[0x02] = 0;
     second_descriptor[0x03] = 0x10;
     *reinterpret_cast<uint32_t*>(second_descriptor + 0x04) = 0;
-    *reinterpret_cast<uint32_t*>(second_descriptor + 0x08) = 0x00010102;
+    *reinterpret_cast<uint32_t*>(second_descriptor + 0x08) = 0x01000102;
     *reinterpret_cast<uint32_t*>(second_descriptor + 0x0C) = 0x6C038001;
     for (uint32_t i = 0; i < 12; ++i)
         *reinterpret_cast<uint32_t*>(second_descriptor + 0x20 + i * 4) = second[i];
 
     uint8_t* second_end = align_descriptor(second_descriptor + 0x50);
-    *reinterpret_cast<uint16_t*>(second_descriptor + 0x10) = static_cast<uint16_t>((second_end - second_descriptor) / 16 - 1);
+    *reinterpret_cast<uint16_t*>(second_descriptor) = static_cast<uint16_t>((second_end - second_descriptor) / 16 - 1);
     *reinterpret_cast<uint16_t*>(second_end + 0x00) = 4;
     second_end[0x02] = 0;
     second_end[0x03] = 0x30;
     *reinterpret_cast<uint32_t*>(second_end + 0x04) = BLEACH_EE_SYMBOL_ADDRESS(global_00339670, 0x00339670u);
-    *reinterpret_cast<uint32_t*>(second_end + 0x08) = 0x00010102;
+    *reinterpret_cast<uint32_t*>(second_end + 0x08) = 0x01000102;
     *reinterpret_cast<uint32_t*>(second_end + 0x0C) = 0x00018000;
     return second_end + 0x10;
 }

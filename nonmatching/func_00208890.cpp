@@ -3,7 +3,7 @@
 extern "C" int32_t func_0027C1A0(void*);
 extern "C" int32_t func_002CB350(int32_t);
 extern "C" void func_0013F530();
-extern "C" void func_0027C720(void*, int32_t, int32_t);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, int32_t);
 extern "C" int32_t func_0030C270(int32_t, int32_t);
 extern "C" void* func_0016F170(int32_t, int32_t);

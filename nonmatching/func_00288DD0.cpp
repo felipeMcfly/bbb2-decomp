@@ -25,11 +25,11 @@ extern "C" uint32_t func_00123EF0(...);
 extern "C" uint32_t func_00124C48(...);
 extern "C" uint16_t func_00249E50(...);
 extern "C" int32_t func_0024B820(...);
-extern "C" int32_t func_002A21E0(...);
+extern "C" int32_t func_002A21E0(float, float, float, void*, void*, int32_t);
 extern "C" uint32_t func_002A3150(...);
-extern "C" int32_t func_002CA920(...);
+extern "C" void* func_002CA920(const void*);
 extern "C" uint32_t func_0030C070(...);
-extern "C" uint32_t func_00310090(...);
+extern "C" float func_00310090(void*, const void*, uint32_t, const void*, void*);
 extern "C" int32_t func_00310340(...);
 
 extern "C"
@@ -47,7 +47,8 @@ undefined4 func_00288DD0(int param_1,undefined8 param_2)
   undefined4 uStack_c;
   
   iVar1 = *(int *)(param_1 + 8);
-  lVar3 = func_002CA920(param_2);
+  lVar3 = static_cast<int32_t>(reinterpret_cast<uintptr_t>(
+      func_002CA920(reinterpret_cast<const void*>(static_cast<uintptr_t>(param_2)))));
   iVar5 = (int)param_2;
   if ((long)((ulong)*(byte *)(iVar5 + 0x49d) << 0x39) < 0) {
     if (*(char *)(iVar5 + 0xa02) == '\0') {
@@ -123,10 +124,13 @@ undefined4 func_00288DD0(int param_1,undefined8 param_2)
         } while (*(int *)((int)lVar3 + 0x28) != *(int *)(iVar5 + 0x9b8));
       }
       if (lVar3 != 0) {
-        func_00310090(iVar5 + 0x8c0,lVar3,0,iVar5 + 0xf0,0);
+        func_00310090(reinterpret_cast<void*>(static_cast<uintptr_t>(iVar5 + 0x8c0)),
+                       reinterpret_cast<const void*>(static_cast<uintptr_t>(lVar3)), 0,
+                       reinterpret_cast<const void*>(static_cast<uintptr_t>(iVar5 + 0xf0)), nullptr);
         func_00123EF0(iVar5 + 0x880,iVar5 + 0x8c0,iVar5 + 0xf0);
         *(undefined4 *)(iVar5 + 0x884) = 0;
-        lVar3 = func_002A21E0(0x42d20000,0xc1a00000,0x41a00000,param_2,iVar5 + 0x8c0,2);
+        lVar3 = func_002A21E0(105.0f, -20.0f, 20.0f, reinterpret_cast<void*>(static_cast<uintptr_t>(param_2)),
+                              reinterpret_cast<void*>(static_cast<uintptr_t>(iVar5 + 0x8c0)), 2);
         if (lVar3 != 0) {
           func_00123EF0(auStack_10,iVar5 + 0x8c0,iVar5 + 0xf0);
           uStack_c = 0;

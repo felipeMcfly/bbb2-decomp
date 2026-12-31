@@ -11,7 +11,7 @@ void func_0027EC70(void*, void*, uint32_t, const void*, const void*, uint32_t);
 #ifndef _WIN64
 void func_00124C48(float, float, float, void*);
 #endif
-int32_t func_00149F30(void*, const sceVu0FVECTOR, const sceVu0FVECTOR, uint32_t, uint32_t, uint32_t);
+int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 void func_00123F20(void*, const void*, const void*);
 void* func_0013F530(void);
 void* func_00149BF0(void*, uint32_t, uint32_t);
@@ -52,8 +52,8 @@ extern "C" int32_t func_001E3820(Func001E3820Object* self)
         sceVu0FVECTOR displacement;
         for(int i=0;i<4;++i) displacement[i]=self->vector_040[i];
         func_00124C48(-self->vector_030[0]* self->value_2E0,0,-self->vector_030[2]* self->value_2E0,self->vector_040);
-        sceVu0FVECTOR out;
-        if(func_00149F30(out,displacement,self->vector_040,0x880,0,1)!=0) self->flag_2D8=1;
+        alignas(16) float out[8]{};
+        if(func_00149F30(out,displacement,self->vector_040,0x880, nullptr,1)!=0) self->flag_2D8=1;
         uint32_t* dst=reinterpret_cast<uint32_t*>(self->vector_090);uint32_t* src=reinterpret_cast<uint32_t*>(self->vector_010);
         for(int i=0;i<8;++i){dst[i*2]=src[i*2];dst[i*2+1]=src[i*2+1];}
         func_00124C48(-self->vector_030[0]* self->value_2E0,0,-self->vector_030[2]* self->value_2E0,self->vector_040);

@@ -6,8 +6,8 @@ extern "C" void* func_00149BF0(void* source, int32_t start, int32_t count);
 extern "C" void func_002D1780(void* destination, void* source, void* scratch,
                                 uint16_t id, int32_t mode, uint16_t width, uint16_t height);
 extern "C" void func_0026D830(void* object);
-extern "C" void func_0013F5A0(uint32_t address);
-extern "C" void func_0013F590(uint32_t address);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F590(uint32_t);
 extern "C" void func_00238750();
 extern "C" void func_002386E0();
 extern "C" const uint8_t global_0032E6E8[];
@@ -40,7 +40,7 @@ extern "C" uint32_t func_002389D0(uint8_t* object)
     if (id == 0x3000) {
         func_0026D830(object + 0x78);
     }
-    func_0013F5A0((uint32_t)(uintptr_t)&func_00238750);
-    func_0013F590((uint32_t)(uintptr_t)&func_002386E0);
+    func_0013F5A0(0x00238750u);
+    func_0013F590(0x002386E0u);
     return 1;
 }

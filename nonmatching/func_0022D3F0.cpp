@@ -11,7 +11,7 @@ extern "C" void func_0027C980(void* object, const void* data, uint32_t count);
 extern "C" void func_0027C8B0(void* object, uint32_t first,
                                const void* data, uint32_t count, uint32_t last);
 extern "C" void* func_00159570();
-extern "C" void func_0027C720(void* object, void* value, uint32_t count);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void* object, uint32_t value);
 extern "C" const uint8_t* func_0030C270(void* resource, uint32_t kind);
 extern "C" void func_0027C4D0(void* object, uint32_t value, uint8_t selector,
@@ -42,7 +42,7 @@ extern "C" uint32_t func_0022D3F0(GameLeafSetup22D3F0* object)
                   &object->previous_position_40, 0xFFFFFFFFu);
     func_0027C980(&object->unknown_E0_263, global_0032DF90, 1);
     func_0027C8B0(&object->unknown_E0_263, 0, global_0032DFB0, 1, 0);
-    func_0027C720(&object->unknown_E0_263, func_00159570(), 8);
+    func_0027C720(&object->unknown_E0_263, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(func_00159570())), 8);
     func_0027C6F0(&object->unknown_E0_263, 0);
     const uint8_t* const resource = func_0030C270(func_00159570(), 8);
     func_0027C4D0(&object->unknown_E0_263, 0x40, resource[0x1A],

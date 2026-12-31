@@ -15,7 +15,7 @@ extern "C" float func_00131960(void);
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
 #endif
 extern "C" void func_00123EF0(sceVu0FVECTOR, sceVu0FVECTOR, sceVu0FVECTOR);
-extern "C" uint32_t func_0014A370(float, sceVu0FVECTOR, sceVu0FVECTOR, uint32_t, uint32_t);
+extern "C" int32_t func_0014A370(float, void*, const void*, uint32_t, uint32_t);
 extern "C" void func_002254A0(sceVu0FVECTOR, sceVu0FVECTOR, uint32_t, uint32_t, uint32_t, uint32_t);
 extern "C" void func_0013F530(void);
 extern "C" void func_0013F5A0(uint32_t);
@@ -35,7 +35,7 @@ extern "C" uint32_t func_00224BD0(GameLeafEffect24BD0* effect)
     float random_x;
     float random_z;
     sceVu0FVECTOR candidate;
-    sceVu0FVECTOR hit;
+    alignas(16) float hit[8]{};
     sceVu0FVECTOR direction;
 
     if (func_00245A10(effect->arguments_00[3]) == 0)

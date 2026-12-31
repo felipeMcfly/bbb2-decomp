@@ -3,7 +3,7 @@
 extern "C" int32_t func_00245A10(uint32_t value);
 extern "C" uint8_t func_002459A0(uint32_t value);
 extern "C" void func_0013F530(void);
-extern "C" void func_0013F5A0(uintptr_t address);
+extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_001EE8D0(void* state);
 
 extern "C" int32_t func_001EE860(void* state)
@@ -14,7 +14,7 @@ extern "C" int32_t func_001EE860(void* state)
         return 0;
     }
     if (func_002459A0(value) == 0) {
-        func_0013F5A0(reinterpret_cast<uintptr_t>(&func_001EE8D0));
+        func_0013F5A0(0x001EE8D0u);
         return 1;
     }
     return 0;

@@ -1,6 +1,6 @@
 #include "ee_integer_types.hpp"
 
-extern "C" void func_00153870(void*, int);
+extern "C" void func_00153870(uint32_t, int32_t);
 extern "C" void func_0022BB30(void*, void*, int, int);
 
 extern "C" void func_0022B9C0(void* state, int flag, int value)
@@ -11,7 +11,7 @@ extern "C" void func_0022B9C0(void* state, int flag, int value)
         int i;
         unsigned char* entry = *reinterpret_cast<unsigned char**>(p);
         for (i = 0; i < count; ++i) {
-            func_00153870(entry, static_cast<signed char>(flag));
+            func_00153870(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(entry)), static_cast<signed char>(flag));
             entry += 0xA0;
         }
     }

@@ -7,7 +7,7 @@ struct GameLeafPosition302770
     float value_64;
 };
 
-extern "C" sceVu0FMATRIX* func_0012E090(int64_t selector);
+extern "C" uint32_t func_0012E090(int32_t selector);
 extern "C" void func_0012C890(void* object, int32_t zero);
 
 extern "C" void func_00302770(void* object, const GameLeafPosition302770* position)
@@ -17,7 +17,7 @@ extern "C" void func_00302770(void* object, const GameLeafPosition302770* positi
     int row;
     int column;
 
-    scratch = func_0012E090(-1);
+    scratch = reinterpret_cast<sceVu0FMATRIX*>(static_cast<uintptr_t>(func_0012E090(-1)));
     for (row = 0; row < 4; ++row)
     {
         for (column = 0; column < 4; ++column)
@@ -28,7 +28,7 @@ extern "C" void func_00302770(void* object, const GameLeafPosition302770* positi
     matrix[3][0] += position->value_60;
     matrix[3][1] += position->value_64;
 
-    scratch = func_0012E090(-1);
+    scratch = reinterpret_cast<sceVu0FMATRIX*>(static_cast<uintptr_t>(func_0012E090(-1)));
     for (row = 0; row < 4; ++row)
     {
         for (column = 0; column < 4; ++column)

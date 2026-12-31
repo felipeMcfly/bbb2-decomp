@@ -4,7 +4,7 @@ extern "C" void* func_0013F9F0(uint32_t, uint32_t, uint32_t,
                                  uint32_t, uint32_t, uint32_t);
 extern "C" void func_0012C2F0(void*, void*, void*);
 extern "C" void func_00124C38(void*, void*);
-extern "C" void func_00291250(float, uint32_t, void*, uint32_t, uint32_t);
+extern "C" int32_t func_00291250(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" void func_0027FFA0(uint16_t param_1, void* param_2, void* param_3,
                                void* param_4, uint16_t param_5)

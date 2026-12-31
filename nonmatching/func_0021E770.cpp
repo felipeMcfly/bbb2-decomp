@@ -9,7 +9,7 @@ extern "C" void func_00123488(void*, uint16_t);
 extern "C" void func_00124090(void*, const void*, const void*);
 extern "C" void func_00124C38(void*, const void*);
 extern "C" void func_00123FF0(float, const void*, void*);
-extern "C" int32_t func_00149F30(void*, const void*, const void*, int, int, int);
+extern "C" int32_t func_00149F30(void*, const void*, const void*, uint32_t, void*, uint32_t);
 extern "C" float func_00123128(const void*, const void*);
 extern "C" void func_00124180(float, float, float, void*);
 extern "C" void func_00144DA0(void*);
@@ -17,7 +17,7 @@ extern "C" void func_001460C0(void*);
 extern "C" void* func_00149BF0(void*, int, int);
 extern "C" void* func_0016F170(int, int);
 extern "C" void func_0027EC70(void*, void*, int, int, void*, int);
-extern "C" void func_002915F0(uint32_t, uint32_t, void*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 
 extern "C" int func_0021E770(void* object)
 {
@@ -84,7 +84,7 @@ extern "C" int func_0021E770(void* object)
     *reinterpret_cast<float*>(p + 0x290) = 2.0f;
     func_00123FF0(*reinterpret_cast<float*>(p + 0x290) * -200.0f, p + 0x80, p + 0x80);
     unsigned char hit[0x30];
-    if (func_00149F30(hit, p + 0x90, p + 0x80, 0xA00, 0, 1) != 0)
+    if (func_00149F30(hit, p + 0x90, p + 0x80, 0xA00, nullptr, 1) != 0)
         *reinterpret_cast<float*>(p + 0x290) = func_00123128(p + 0x90, hit) / 200.0f;
     if (*reinterpret_cast<float*>(p + 0x290) < *reinterpret_cast<float*>(p + 0x28C))
         *reinterpret_cast<float*>(p + 0x28C) = *reinterpret_cast<float*>(p + 0x290);
@@ -124,6 +124,6 @@ extern "C" int func_0021E770(void* object)
     *reinterpret_cast<float*>(position + 0x10) = *reinterpret_cast<float*>(p + 0xC0) * -200.0f;
     *reinterpret_cast<float*>(position + 0x14) = *reinterpret_cast<float*>(p + 0xC4) * -200.0f;
     *reinterpret_cast<float*>(position + 0x18) = *reinterpret_cast<float*>(p + 0xC8) * -200.0f;
-    func_002915F0(0x428C0000, 0x339, p + 0x2D0, *reinterpret_cast<uint32_t*>(p + 0x324), 0x80);
+    func_002915F0(70.0f, 0x339, p + 0x2D0, *reinterpret_cast<uint32_t*>(p + 0x324), 0x80);
     return 0;
 }

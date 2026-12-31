@@ -1,11 +1,11 @@
+#include "pc_runtime_memory.hpp"
 // Provisional reconstruction from work/current_wave_slice.tsv.
 // Exported inclusive extent: 0x002B4B00-0x002B4BA3; boundary remains provisional.
 #include "game_leaf_wave_slice_callbacks.hpp"
 
 extern "C" void func_002B49A0(void);
-extern "C" void* func_0013F9F0(uint32_t entry, int32_t priority,
-                               int32_t stack_size, int32_t argument_size,
-                               int32_t argument_count, int32_t flags);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 
 extern "C" void func_002B4B00(const sceVu0FVECTOR* first,
                                const sceVu0FVECTOR* second,
@@ -13,8 +13,8 @@ extern "C" void func_002B4B00(const sceVu0FVECTOR* first,
                                uint32_t value_48, uint32_t value_4C)
 {
     GameLeafPayload2B4B00* const payload =
-        static_cast<GameLeafPayload2B4B00*>(func_0013F9F0(
-            static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&func_002B49A0)),
+        bleach::pc::ee_data_pointer<GameLeafPayload2B4B00>(func_0013F9F0(
+            0x002B49A0u,
             0x2A0, 0x240, 0x309, 2, 6));
     int i;
 

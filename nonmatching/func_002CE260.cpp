@@ -2,7 +2,7 @@
 
 extern "C" {
 float func_0030C0D0(const sceVu0FVECTOR* vector);
-void func_00123408(float angle, sceVu0FMATRIX* matrix);
+void func_00123408(float, void*);
 void func_00124180(sceVu0FMATRIX* matrix, float x, float y, float z);
 void func_00124C38(sceVu0FMATRIX* matrix, const sceVu0FVECTOR* vector);
 void* func_0016F170(uint16_t model, uint16_t animation);

@@ -6,9 +6,7 @@
 
 extern "C" uint8_t global_00330B00[];
 extern "C" void* func_0013F470(void);
-extern "C" void func_0014AED0(uint8_t* destination, int32_t value,
-                                GameLeafObject2A15B0* owner,
-                                sceVu0FVECTOR vector);
+extern "C" void func_0014AED0(void*, uint32_t, uint32_t, uint32_t);
 extern "C" uint32_t func_0028C950(uint8_t value);
 extern "C" void func_00310440(GameLeafRecord310440* record, int32_t value,
                                void* pointer);
@@ -18,16 +16,17 @@ extern "C" void func_00124C48(float x, float y, float z,
                                sceVu0FVECTOR vector);
 #endif
 extern "C" void func_00310410(GameLeafRecord310440* record);
-extern "C" void func_0013F5A0(uint32_t resource);
-extern "C" void func_0013F570(uint32_t resource);
+extern "C" void func_0013F5A0(uint32_t);
+extern "C" void func_0013F570(uint32_t);
 extern "C" void func_002A1500(void);
 extern "C" void func_002A1330(void);
 
 extern "C" int32_t func_002A15B0(GameLeafObject2A15B0* object)
 {
     void* const context = func_0013F470();
-    func_0014AED0(reinterpret_cast<uint8_t*>(object) + 0x30, 0, object,
-                  object->vector_10);
+    func_0014AED0(reinterpret_cast<uint8_t*>(object) + 0x30, 0,
+                  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object)),
+                  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object->vector_10)));
     object->state_3B = 1;
     object->resource_3C = global_00330B00;
 
@@ -44,9 +43,7 @@ extern "C" int32_t func_002A15B0(GameLeafObject2A15B0* object)
     func_00124C48(0.0f, 0.0f, 0.0f,
                   *reinterpret_cast<sceVu0FVECTOR*>(object->allocation_6C));
     func_00310410(record);
-    func_0013F5A0(static_cast<uint32_t>(
-        reinterpret_cast<uintptr_t>(func_002A1500)));
-    func_0013F570(static_cast<uint32_t>(
-        reinterpret_cast<uintptr_t>(func_002A1330)));
+    func_0013F5A0(0x002A1500u);
+    func_0013F570(0x002A1330u);
     return 1;
 }

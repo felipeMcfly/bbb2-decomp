@@ -12,7 +12,7 @@ struct GameLeafCommandState30B190
     uint16_t flags_98;
 };
 
-extern "C" void func_00144CF0(uint32_t callback, int16_t value);
+extern "C" void func_00144CF0(uint32_t, int32_t);
 
 extern "C" uint32_t func_0030B190(GameLeafCommandState30B190* state)
 {

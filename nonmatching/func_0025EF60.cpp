@@ -2,7 +2,7 @@
 
 extern "C" void *func_00256E00(void *owner, void *key);
 extern "C" void *func_00302EB0(void *table, int32_t index);
-extern "C" int32_t func_001A09D0(void *owner, int32_t index);
+extern "C" int16_t func_001A09D0(uint16_t, uint8_t);
 extern "C" void func_0025F090(void *owner, void *key, void *value,
                                int32_t first_index, int32_t second_index,
                                void *first_match, void *second_match,
@@ -19,8 +19,8 @@ extern "C" void func_0025EF60(void *owner, void *key, void *value,
     void *second_match;
 
     if (use_default_indices == 0) {
-        first_index = func_001A09D0(key, 0);
-        second_index = func_001A09D0(key, 1);
+        first_index = func_001A09D0(static_cast<uint16_t>(reinterpret_cast<uintptr_t>(key)), 0);
+        second_index = func_001A09D0(static_cast<uint16_t>(reinterpret_cast<uintptr_t>(key)), 1);
     } else {
         first_index = -1;
         second_index = -1;

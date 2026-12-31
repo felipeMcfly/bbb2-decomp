@@ -9,7 +9,7 @@ extern "C" void func_00124200(sceVu0FVECTOR* out, const sceVu0FVECTOR* in);
 extern "C" void func_00123FF0(float scale, sceVu0FVECTOR* out, const sceVu0FVECTOR* in);
 extern "C" void func_00123F20(sceVu0FVECTOR* out, const sceVu0FVECTOR* a, const sceVu0FVECTOR* b);
 extern "C" int32_t func_0027DC60(void* a, void* b);
-extern "C" void func_0027DAE0(void* a, int32_t state);
+extern "C" void func_0027DAE0(void*, uint32_t);
 extern "C" void func_0013F530();
 
 struct Leaf94550 { uint32_t owner; uint8_t unknown_04_BF[0xBC]; sceVu0FVECTOR position_C0; sceVu0FVECTOR target_D0; int16_t frame_E0; uint8_t unknown_E2_E4[3]; uint8_t state_E5; };

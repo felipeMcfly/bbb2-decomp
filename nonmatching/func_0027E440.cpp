@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 #include "game_leaf_wave_slice_callbacks.hpp"
 
-extern "C" uint32_t func_0013F440(void* object);
+extern "C" uint32_t func_0013F440(void);
 extern "C" void func_0013F530(void);
 extern "C" uint32_t func_00245590(void);
 extern "C" void func_00149DF0(float scale, void* object, uint32_t value,
@@ -9,12 +9,11 @@ extern "C" void func_00149DF0(float scale, void* object, uint32_t value,
 extern "C" void func_0030BA40(void* context, uint16_t value);
 extern "C" void func_0030BCE0(void* context, const char* name);
 extern "C" void func_0030BCD0(void* context, const char* name);
-extern "C" void func_00148620(void* object);
+extern "C" void func_00148620(uint32_t);
 extern "C" void func_00313650(void* subobject, uint32_t value, uint32_t mode);
 extern "C" void func_00124180(float x, float y, float z,
                                 sceVu0FVECTOR* output);
-extern "C" void func_00124048(sceVu0FVECTOR* output,
-                                const sceVu0FVECTOR* first, ...);
+extern "C" void func_00124048(void* output, const void* first, const void* second);
 extern "C" void func_00123F20(sceVu0FVECTOR* output,
                                const sceVu0FVECTOR* first,
                                const sceVu0FVECTOR* second);
@@ -33,7 +32,7 @@ extern "C" const char global_0027DF00[];
 
 extern "C" uint32_t func_0027E440(GameLeafObject27E440* self)
 {
-    if (self->state_C0 != 0 && func_0013F440(self) != 0)
+    if (self->state_C0 != 0 && func_0013F440() != 0)
     {
         func_0013F530();
         return 0;
@@ -52,7 +51,7 @@ extern "C" uint32_t func_0027E440(GameLeafObject27E440* self)
                       global_0027E1B0);
 
     if (self->owner_04 != 0)
-        func_00148620(reinterpret_cast<void*>(static_cast<uintptr_t>(self->owner_04)));
+        func_00148620(self->owner_04);
 
     func_00313650(&self->subobject_14[0], self->value_C8, 0);
 
@@ -77,7 +76,8 @@ extern "C" uint32_t func_0027E440(GameLeafObject27E440* self)
         }
         else if (self->mode_D6 == 0)
         {
-            func_00124048(&self->matrix_40[0], &self->matrix_40[0]);
+            func_00124048(self->matrix_40, self->matrix_40,
+                          reinterpret_cast<const void*>(static_cast<uintptr_t>(self->state_C0)));
         }
         else
         {

@@ -3,7 +3,7 @@
 extern "C" int16_t func_0030A170(const uint8_t* resource);
 extern "C" void func_002DA680(void* subobject, int32_t value);
 extern "C" int16_t func_002EA800(int16_t id, int32_t index);
-extern "C" void func_00131B30(int16_t value, int32_t mode);
+extern "C" void func_00131B30(int32_t, int32_t);
 
 static int16_t lookup_resource(uint32_t resource)
 {

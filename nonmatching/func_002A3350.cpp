@@ -17,7 +17,7 @@ extern int16_t func_002A4350(uint64_t, int32_t, int32_t, const sceVu0FVECTOR*, c
 extern int16_t func_002A4770(uint64_t, int32_t, const sceVu0FVECTOR*, int32_t, int16_t, int16_t, uint8_t);
 extern uint16_t func_002A4E10(uint64_t, const sceVu0FVECTOR*);
 extern uint16_t func_002A4EE0(uint64_t, const sceVu0FVECTOR*);
-extern int16_t func_002A5060(uint64_t, const sceVu0FVECTOR*);
+extern int16_t func_002A5060(const void*, const void*);
 extern int16_t func_002A5160(uint64_t, const sceVu0FVECTOR*);
 }
 
@@ -104,7 +104,7 @@ extern "C" int func_002A3350(float param_1, float param_2, float param_3, const 
         uVar22 = func_00247FF0();
         uVar22 = func_00248320(uVar22);
         uVar22 = func_00137D70(uVar22);
-        sVar13 = func_002A5060(uVar22,param_4);
+        sVar13 = func_002A5060(reinterpret_cast<const void*>(static_cast<uintptr_t>(uVar22)), param_4);
       }
       uVar22 = func_00247FF0();
       uVar22 = func_002482F0(uVar22);
@@ -134,7 +134,7 @@ extern "C" int func_002A3350(float param_1, float param_2, float param_3, const 
           uVar22 = func_00247FF0();
           uVar22 = func_00248320(uVar22);
           uVar22 = func_00137D70(uVar22);
-          sStack_8 = func_002A5060(uVar22,param_6);
+          sStack_8 = func_002A5060(reinterpret_cast<const void*>(static_cast<uintptr_t>(uVar22)), param_6);
         }
         if (sStack_8 == -1) {
           uVar22 = func_00247FF0();

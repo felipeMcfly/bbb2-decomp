@@ -6,7 +6,7 @@ struct GameLeafCallback210FB0 { uint32_t words[0xC2]; };
 extern "C" int32_t func_0027C1A0(uint32_t*);
 extern "C" int32_t func_00149BF0(uint32_t, int32_t, int32_t);
 extern "C" void func_0027C720(uint32_t*, uint32_t, uint32_t);
-extern "C" uint32_t func_002915F0(uint32_t, uint32_t, uint32_t*, uint32_t, uint32_t);
+extern "C" uint32_t func_002915F0(float, int32_t, const void*, uint32_t, int32_t);
 extern "C" void func_00291940(uint32_t, uint32_t, uint32_t*, uint32_t, uint32_t);
 extern "C" void func_0027DC60(uint32_t*, uint32_t*);
 extern "C" void func_00124180(uint32_t, uint32_t, uint32_t, uint32_t*);
@@ -48,7 +48,7 @@ extern "C" void func_00210FB0(GameLeafCallback210FB0* task)
                     task->words[0xa9] = 0x3fc00000; task->words[0xad] = 1;
                 }
             }
-            task->words[0xc0] = func_002915F0(0x428c0000, 0x334, task->words + 0x10, task->words[0xc0], 0x80);
+            task->words[0xc0] = func_002915F0(70.0f, 0x334, task->words + 0x10, task->words[0xc0], 0x80);
         } else ++task->words[0xa8];
         for (int i = 0; i < 8; ++i) {
             task->words[0x14 + i * 2] = task->words[4 + i * 2];

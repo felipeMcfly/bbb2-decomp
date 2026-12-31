@@ -1,17 +1,16 @@
+#include "pc_runtime_memory.hpp"
 #include "game_leaf_record_257b.hpp"
 
 extern "C" uint32_t func_002579A0(uint8_t* record);
-extern "C" void* func_0013F9F0(uint32_t (*callback)(uint8_t*), uint32_t size,
-                                uint32_t type, uint32_t id, uint32_t flags,
-                                uint32_t group);
+extern "C" uint32_t func_0013F9F0(uint32_t resource, uint32_t size, uint16_t priority,
+                                  uint16_t tag, uint32_t callback, uint32_t flags);
 
 extern "C" void func_00257AD0(uint16_t param_1, uint16_t param_2,
                                uint32_t param_3, uint32_t param_4,
                                uint16_t param_5)
 {
     GameLeafTaskPayload257AD0* const payload =
-        static_cast<GameLeafTaskPayload257AD0*>(
-            func_0013F9F0(func_002579A0, 0xA0u, 0x415u, 0x30Au, 2u, 3u));
+        bleach::pc::ee_data_pointer<GameLeafTaskPayload257AD0>(func_0013F9F0(0x002579A0u, 0xA0u, 0x415u, 0x30Au, 2u, 3u));
 
     if (payload != 0)
     {

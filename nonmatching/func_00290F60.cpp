@@ -4,10 +4,10 @@
 
 extern "C" {
 void func_00123DA0(void*, const float*);
+void func_00124048(void*, const void*, const void*);
 #ifndef _WIN64
 void func_00124C48(float, float, float, float*);
 #endif
-void func_00124048(void*, const float*, const void*);
 void func_001240D0(float*, const float*, const void*);
 float func_00122C80(const void*, const void*);
 float func_00124200(const void*, const void*);

@@ -87,7 +87,7 @@ extern "C" int32_t func_00207260(GameLeafObject207E70* object)
                 direction -= 2;
             func_002D82A0(object->resource_74, direction + 1);
 
-            uint8_t temporary[0x22];
+            alignas(uint32_t) uint8_t temporary[0x3C];
             func_00246330(temporary);
             *reinterpret_cast<uint16_t*>(temporary + 0x20) =
                 static_cast<uint16_t>(object->item_6C);

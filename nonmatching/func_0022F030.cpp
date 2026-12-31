@@ -6,9 +6,9 @@ extern "C" int32_t func_002460D0(void);
 extern "C" void func_0013F530(void);
 extern "C" void func_00152DE0(float, sceVu0FVECTOR*);
 extern "C" float func_00152E00(sceVu0FVECTOR*);
-extern "C" sceVu0FVECTOR* func_00153140(sceVu0FVECTOR*);
-extern "C" sceVu0FVECTOR* func_00153150(sceVu0FVECTOR*);
-extern "C" sceVu0FVECTOR* func_001531A0(sceVu0FVECTOR*);
+extern "C" uint32_t func_00153140(const void*);
+extern "C" uint32_t func_00153150(uint32_t);
+extern "C" uint32_t func_001531A0(uint32_t);
 extern "C" void func_00123F20(const sceVu0FVECTOR*, const sceVu0FVECTOR*, sceVu0FVECTOR*);
 extern "C" float func_00122B70(const sceVu0FVECTOR*);
 #ifndef _WIN64
@@ -27,7 +27,7 @@ extern "C" int32_t func_0022F030(uint8_t* object)
     sceVu0FVECTOR* vector;
     sceVu0FVECTOR previous;
     sceVu0FVECTOR direction;
-    sceVu0FVECTOR target;
+    sceVu0FVECTOR target[4];
     int32_t counter;
     uint32_t index;
     int32_t active;
@@ -52,15 +52,14 @@ extern "C" int32_t func_0022F030(uint8_t* object)
         }
     }
 
-    vector = func_00153140(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50));
+    vector = reinterpret_cast<sceVu0FVECTOR*>(static_cast<uintptr_t>(func_00153140(object + 0x50)));
     {
         sceVu0FVECTOR* destination = reinterpret_cast<sceVu0FVECTOR*>(object + 0xF0);
         int32_t lane;
         for (lane = 0; lane < 4; ++lane) (*destination)[lane] = (*vector)[lane];
     }
     *reinterpret_cast<float*>(object + 0x104) += 0.18f;
-    func_00123F20(func_00153140(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50)),
-                  func_00153140(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50)),
+    func_00123F20(vector, vector,
                   reinterpret_cast<sceVu0FVECTOR*>(object + 0x100));
     previous[0] = *reinterpret_cast<float*>(object + 0x100);
     previous[1] = 0.0f;
@@ -71,12 +70,15 @@ extern "C" int32_t func_0022F030(uint8_t* object)
         func_00122B50(&direction, &direction, reinterpret_cast<sceVu0FVECTOR*>(object + 0x100));
         func_00124200(&direction, &direction);
         func_00123818(func_00122B70(reinterpret_cast<sceVu0FVECTOR*>(object + 0x100)) * 0.24f,
-                      &target, &direction);
-        func_00124090(func_00153150(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50)),
-                      func_00153150(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50)), &target);
+                      target, &direction);
+        func_00124090(reinterpret_cast<sceVu0FVECTOR*>(static_cast<uintptr_t>(
+            func_00153150(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object + 0x50))))),
+                      reinterpret_cast<sceVu0FVECTOR*>(static_cast<uintptr_t>(
+            func_00153150(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object + 0x50))))), target);
     }
     if (*reinterpret_cast<int32_t*>(object + 0x2C4) == 0) {
-        sceVu0FVECTOR* resource = func_001531A0(reinterpret_cast<sceVu0FVECTOR*>(object + 0x50));
+        const auto address = func_001531A0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object + 0x50)));
+        auto* resource = reinterpret_cast<sceVu0FVECTOR*>(static_cast<uintptr_t>(address));
         if (func_0030F4C0(1.0f, 1.0f, object + 0x188, resource, 0, 0) != 0)
             func_0030D290(object + 0x188);
     }

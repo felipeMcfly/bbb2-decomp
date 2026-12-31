@@ -19,7 +19,7 @@ extern "C" void func_002EA990(uint32_t resource, int16_t value_04,
                                 uint16_t value_0A, uint16_t value_0C,
                                 uint16_t value_0E, uint8_t* callback_data);
 extern "C" void func_001265F0(int32_t zero, uint16_t lookup_value,
-                                void (*callback)(void), GameLeafRecord2EAC70* record);
+                                uintptr_t, GameLeafRecord2EAC70* record);
 extern "C" void func_002EAD30(void);
 extern "C" const uint16_t global_00333640[];
 
@@ -40,7 +40,7 @@ extern "C" void func_002EAC70(uint32_t unused_a0, uint32_t unused_a1,
     if (state != 0)
     {
         func_001265F0(0, global_00333640[record->lookup_index_19],
-                      func_002EAD30, record);
+                      0x002EAD30u, record);
         state = record->state_1A;
     }
 

@@ -19,7 +19,7 @@ extern "C" void func_00292A00(void* object, void* destination, int32_t count,
 extern "C" void func_00278900(void* object, uint32_t value);
 extern "C" uint32_t func_00278670(float scale_x, float scale_y, void* object, uint32_t flags);
 extern "C" uint32_t func_002600F0(void* object, uint32_t value);
-extern "C" void func_002789A0(float speed, void* object);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint32_t func_0029C280(GameLeafObject29C280* object)
 {

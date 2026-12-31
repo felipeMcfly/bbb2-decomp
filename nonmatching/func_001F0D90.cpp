@@ -2,7 +2,7 @@
 
 extern "C" uint32_t func_0016F170(uint32_t, uint32_t);
 extern "C" void func_0027EC70(uint32_t, uint32_t, uint32_t, void*, uint32_t, uint32_t);
-extern "C" void func_00149DF0(GameTaskObject*, uint32_t, float, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_00148620(uint32_t);
 extern "C" void func_00148560(uint32_t);
 extern "C" void func_0027DDD0(void*, uint32_t, uint32_t, uint32_t, void*);
@@ -24,7 +24,7 @@ extern "C" int32_t func_001F0D90(GameTaskObject* object)
     uint32_t second = func_0016F170(0x2A00, 1);
     func_0027EC70(first, second, 0, bytes + 0x20, 0, 0);
     uint32_t third = func_0016F170(0x2A00, 3);
-    func_00149DF0(object, third, 6.0f, 0);
+    func_00149DF0(6.0f, object, third, 0);
     func_00148620(*reinterpret_cast<uint32_t*>(bytes + 4));
     func_00148560(*reinterpret_cast<uint32_t*>(bytes + 4));
     first = func_0016F170(0x2A00, 5);

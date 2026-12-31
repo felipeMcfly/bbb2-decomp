@@ -1,7 +1,7 @@
 #include "ee_vu0_types.hpp"
 
 extern "C" uint32_t func_001319B0();
-extern "C" void func_00149DF0(uint8_t*, uint32_t, float, uint32_t);
+extern "C" void func_00149DF0(float, void*, uint32_t, uint32_t);
 extern "C" void func_001236E8(void*, int16_t, int16_t, int16_t);
 extern "C" void func_00124C38(void*, sceVu0FVECTOR*);
 extern "C" void func_0013F5A0(uint32_t);
@@ -11,7 +11,7 @@ extern "C" void func_0013F570(uint32_t);
 extern "C" int32_t func_002A57A0(uint8_t* object)
 {
     uint32_t related = *reinterpret_cast<uint32_t*>(object + 4);
-    func_00149DF0(object, *reinterpret_cast<uint32_t*>(object + 0x14), 6.0f, 0);
+    func_00149DF0(6.0f, object, *reinterpret_cast<uint32_t*>(object + 0x14), 0);
     if ((object[0x8C] & 1) == 0) {
         *reinterpret_cast<uint16_t*>(object + 0x70) = static_cast<uint16_t>(func_001319B0() & 0xFFF);
         *reinterpret_cast<uint16_t*>(object + 0x72) = static_cast<uint16_t>(func_001319B0() & 0xFFF);

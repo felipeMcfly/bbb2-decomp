@@ -22,7 +22,7 @@ extern "C" void func_002CFBC0(sceVu0FVECTOR*, const sceVu0FVECTOR*, uint32_t, ui
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR*);
 #endif
 extern "C" void func_00124100(sceVu0FVECTOR*, const sceVu0FVECTOR*, const sceVu0FMATRIX*);
-extern "C" void func_002789A0(float, GameLeafActorTaskWave*);
+extern "C" void func_002789A0(float, void*);
 
 extern "C" uint64_t func_002B2D60(GameLeafActorTaskWave* actor)
 {

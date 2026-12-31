@@ -5,7 +5,7 @@ extern "C" void func_00124200(void*, void*);
 extern "C" void func_00123F20(void*, void*, void*);
 extern "C" void func_00123918(void*, void*, void*);
 extern "C" void func_00124C38(void*, void*);
-extern "C" void func_00123FF0(void*, void*, float);
+extern "C" void func_00123FF0(float, void*, const void*);
 extern const char global_0022E630[];
 
 extern "C" void func_0022E770(void* vector, void* arg)
@@ -21,6 +21,6 @@ extern "C" void func_0022E770(void* vector, void* arg)
         func_00123F20(temp, vector, result + 0x90);
         func_00123918(result, temp, vector);
         func_00124C38(result, vector);
-        func_00123FF0(result + 0x90, result + 0x90, 2.0f);
+        func_00123FF0(2.0f, result + 0x90, result + 0x90);
     }
 }

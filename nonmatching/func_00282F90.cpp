@@ -8,8 +8,8 @@ extern "C" uint16_t func_0027D500(uint32_t);
 extern "C" void func_0027EB00(uint32_t, uint32_t, uint32_t, void*, uint32_t);
 extern "C" void func_0027C990(void*, void*, void*, uint32_t);
 extern "C" void func_0027C8B0(void*, uint32_t, const void*, uint32_t, uint32_t);
-extern "C" void* func_0016F1B0(void);
-extern "C" void func_0027C720(void*, void*, uint32_t);
+extern "C" uint32_t func_0016F1B0(void);
+extern "C" void func_0027C720(void*, uint32_t, uint32_t);
 extern "C" void func_0027C6F0(void*, uint32_t);
 extern "C" void* func_002CB350(uint32_t);
 extern "C" void func_0013F5A0(const void*);
@@ -33,7 +33,7 @@ extern "C" int32_t func_00282F90(uint8_t* object)
     func_0027C990(object + 0x30, object, object + 0x10, 0xC);
     func_0027C8B0(object + 0x30, *reinterpret_cast<uint32_t*>(object + 0x20),
                   global_0032FDD0, 1, 1);
-    func_0027C720(object + 0x30, func_0016F1B0(), 0);
+    func_0027C720(object + 0x30, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(static_cast<uintptr_t>(func_0016F1B0())))), 0);
     func_0027C6F0(object + 0x30, *reinterpret_cast<uint32_t*>(object + 0x24));
 
     void* record = func_002CB350(*reinterpret_cast<uint32_t*>(object + 0x24));

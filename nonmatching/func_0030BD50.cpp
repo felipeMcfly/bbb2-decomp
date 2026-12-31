@@ -1,16 +1,16 @@
 #include "ee_integer_types.hpp"
 
 extern "C" uint64_t func_00124C48(...);
-extern "C" uint64_t func_0012FBF0(...);
-extern "C" uint64_t func_0012FB10(...);
-extern "C" uint64_t func_0012FD70(...);
+extern "C" int16_t func_0012FBF0(int32_t slot);
+extern "C" int16_t func_0012FB10(int32_t slot);
+extern "C" uint32_t func_0012FD70(int32_t slot);
 extern "C" uint64_t func_001236E8(...);
-extern "C" uint64_t func_0012FA30(...);
-extern "C" uint64_t func_0012F950(...);
+extern "C" int16_t func_0012FA30(int32_t slot);
+extern "C" int16_t func_0012F950(int32_t slot);
 extern "C" uint64_t func_00124100(...);
 extern "C" uint64_t func_00123F20(...);
 extern "C" uint64_t func_001241C8(...);
-extern "C" uint64_t func_00124048(...);
+extern "C" void func_00124048(volatile void*, const void*, const void*);
 
 extern "C" void func_0030BD50(float delta, uint32_t vector_address)
 {
@@ -31,7 +31,7 @@ extern "C" void func_0030BD50(float delta, uint32_t vector_address)
         buttons = func_0012FD70(0);
         if ((buttons & 0x200) != 0) floats[5] += delta;
     }
-    uint32_t rotation[12];
+    uint32_t rotation[16];
     func_001236E8(rotation, 0, halfwords[2], 0);
     if ((bytes[0x60] & 0x02) == 0) {
         const uint64_t buttons = func_0012FD70(0);

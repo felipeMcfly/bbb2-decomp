@@ -3,7 +3,7 @@
 extern "C" void func_0013F590(uint32_t);
 extern "C" void func_0013F5A0(uint32_t);
 extern "C" void func_0013F570(uint32_t);
-extern "C" void func_00131B30(uint16_t, uint32_t);
+extern "C" void func_00131B30(int32_t, int32_t);
 extern "C" void func_00132670(uint32_t, uint32_t, uint32_t);
 
 extern "C" int32_t func_002E56F0(GameLeafObject2E56F0* object)

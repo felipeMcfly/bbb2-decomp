@@ -90,40 +90,41 @@ struct DecodedSample {
     std::size_t loop = 0;
 };
 
-// SPU-ADPCM blocks have a predictor/shift byte, a flag byte and 28 low-first
-// nibbles. The history persists across blocks and is clamped to PCM16.
-DecodedSample decode_adpcm(Bytes body)
+// SPU-ADPCM uses 16-byte blocks with 28 low-first signed nibbles.
+void decode_adpcm_block(Bytes block, std::array<int, 2>& history, std::span<int16_t, 28> output)
 {
     constexpr int filters[][2]{{0, 0}, {60, 0}, {115, -52}, {98, -55}, {122, -60}};
+    const auto control = word(block, 0, 1);
+    const auto predictor = control >> 4;
+    const auto filter = predictor < std::size(filters) ? predictor : 0;
+    const auto shift = (control & 15) <= 12 ? control & 15 : 9;
+    for (unsigned index = 0; index < output.size(); ++index) {
+        const auto packed = word(block, 2 + index / 2, 1);
+        const int nibble = static_cast<int>((packed >> (4 * (index % 2))) & 15);
+        const int residual = ((nibble < 8 ? nibble : nibble - 16) * 4096) >> shift;
+        const int prediction = (filters[filter][0] * history[0] + filters[filter][1] * history[1] + 32) >> 6;
+        history[1] = history[0];
+        history[0] = std::clamp(residual + prediction, -32768, 32767);
+        output[index] = static_cast<int16_t>(history[0]);
+    }
+}
+
+DecodedSample decode_adpcm(Bytes body)
+{
     DecodedSample result;
-    int previous = 0, older = 0;
+    std::array<int, 2> history{};
     std::size_t loop_start = 0;
     for (std::size_t offset = 0; offset + 16 <= body.size(); offset += 16) {
-        const auto control = word(body, offset, 1);
         const auto flags = word(body, offset + 1, 1);
-        auto filter = control >> 4;
-        auto shift = control & 15;
-        if (filter >= std::size(filters)) {
-            filter = 0;
-        }
-        if (shift > 12) {
-            shift = 9;
-        }
         if (flags & 4) {
             loop_start = result.pcm.size();
         }
         if ((flags & 7) == 7) {
-            break; // Silent terminal block.
+            break;
         }
-        for (unsigned index = 0; index < 28; ++index) {
-            const auto packed = word(body, offset + 2 + index / 2, 1);
-            const int nibble = static_cast<int>((packed >> (4 * (index % 2))) & 15);
-            const int residual = ((nibble < 8 ? nibble : nibble - 16) * 4096) >> shift;
-            const int prediction = (filters[filter][0] * previous + filters[filter][1] * older + 32) >> 6;
-            older = previous;
-            previous = std::clamp(residual + prediction, -32768, 32767);
-            result.pcm.push_back(static_cast<int16_t>(previous));
-        }
+        const auto frame = result.pcm.size();
+        result.pcm.resize(frame + 28);
+        decode_adpcm_block(body.subspan(offset, 16), history, std::span{result.pcm}.subspan(frame).first<28>());
         if (flags & 1) {
             result.loop = (flags & 2) ? loop_start : result.pcm.size();
             return result;
@@ -418,12 +419,115 @@ void AudioCommandPlayer::stop_effect(uint32_t handle) noexcept
     }
 }
 
+void AudioCommandPlayer::open_xa_archive()
+{
+    xa_ = files_.open("cdrom0:\\XA\\XA.PAK");
+    if (!xa_.is_open()) xa_ = files_.open("cdrom0:\\XA.PAK");
+    xa_.seekg(0, std::ios::end);
+    const auto size = xa_.tellg();
+    xa_size_ = size > 0 ? static_cast<uint64_t>(size) : 0;
+}
+
+bool AudioCommandPlayer::start_xa(std::size_t slot, uint32_t offset, uint32_t length, uint16_t pitch) noexcept
+{
+    auto& stream = xa_streams_[slot];
+    stream = {};
+    constexpr unsigned chunk = 2 * XaStream::interleave;
+    const auto end = uint64_t{offset} + length;
+    if (!pitch || !length || length % chunk || end > xa_size_ || end > UINT32_MAX) {
+        return false;
+    }
+    stream.next_offset = offset;
+    stream.end_offset = static_cast<uint32_t>(end);
+    stream.pitch = pitch;
+    stream.active = audio_output_available();
+    if (audio_trace()) {
+        std::fprintf(stderr, "XA start slot=%zu offset=%08x length=%08x pitch=%04x output=%d\n",
+                     slot, offset, length, unsigned(pitch), stream.active);
+    }
+    return true;
+}
+
+void AudioCommandPlayer::set_xa_gain(std::size_t slot, float gain) noexcept
+{
+    xa_streams_[slot].gain = gain;
+}
+
+bool AudioCommandPlayer::xa_active(std::size_t slot) const noexcept
+{
+    return xa_streams_[slot].active;
+}
+
+void AudioCommandPlayer::stop_xa(std::size_t slot) noexcept
+{
+    xa_streams_[slot].active = false;
+}
+
+bool AudioCommandPlayer::read_xa_chunk(XaStream& stream) noexcept
+{
+    if (stream.next_offset == stream.end_offset) return false;
+
+    std::array<std::byte, 2 * XaStream::interleave> bytes;
+    xa_.clear();
+    xa_.seekg(stream.next_offset);
+    if (!xa_.read(reinterpret_cast<char*>(bytes.data()), bytes.size())) {
+        std::fprintf(stderr, "XA read failed at offset %08x.\n", stream.next_offset);
+        return false;
+    }
+    const bool first_chunk = stream.available == 0;
+    stream.next_offset += bytes.size();
+    stream.available = XaStream::frames;
+    for (unsigned channel = 0; channel < 2; ++channel) {
+        unsigned frames = 0;
+        const auto data = Bytes{bytes}.subspan(channel * XaStream::interleave, XaStream::interleave);
+        for (unsigned offset = 0; offset < data.size(); offset += 16) {
+            const auto flags = word(data, offset + 1, 1);
+            if ((flags & 7) == 7) break;
+            decode_adpcm_block(data.subspan(offset, 16), stream.history[channel],
+                               std::span{stream.pcm[channel]}.subspan(frames).first<28>());
+            frames += 28;
+            if (flags & 1) {
+                stream.next_offset = stream.end_offset;
+                break;
+            }
+        }
+        stream.available = std::min(stream.available, frames);
+    }
+    if (first_chunk && audio_trace()) {
+        const auto [minimum, maximum] = std::ranges::minmax(stream.pcm[0]);
+        std::fprintf(stderr, "XA decoded frames=%u left_min=%d left_max=%d gain=%f\n",
+                     stream.available, minimum, maximum, stream.gain);
+    }
+    return stream.available != 0;
+}
+
+void AudioCommandPlayer::mix_xa(float& left, float& right) noexcept
+{
+    for (auto& stream : xa_streams_) {
+        if (!stream.active) continue;
+        while (stream.position >= stream.available) {
+            stream.position -= stream.available;
+            if (!read_xa_chunk(stream)) {
+                stream.active = false;
+                break;
+            }
+        }
+        if (!stream.active) continue;
+        left += stream.pcm[0][stream.position] * stream.gain;
+        right += stream.pcm[1][stream.position] * stream.gain;
+        stream.phase += stream.pitch;
+        stream.position += stream.phase >> 12;
+        stream.phase &= 0xfff;
+    }
+}
+
 void AudioCommandPlayer::submit_audio() noexcept
 {
     while (audio_pcm_ready()) {
         if (!pending_samples_) {
             const auto playing = std::ranges::any_of(voices_, [](const auto& voice) { return voice.handle != 0; });
-            if (!playing && (bgm_paused_ || !unread_bytes_)) {
+            const bool streaming = std::ranges::any_of(xa_streams_, &XaStream::active);
+            if (!playing && !streaming && (bgm_paused_ || !unread_bytes_)) {
                 break;
             }
             pcm_.fill(0);
@@ -439,7 +543,7 @@ void AudioCommandPlayer::submit_audio() noexcept
             if (!unread_bytes_ && bgm_.is_open()) {
                 bgm_.close();
             }
-            pending_samples_ = playing ? pcm_.size() : bytes / sizeof(pcm_[0]);
+            pending_samples_ = playing || streaming ? pcm_.size() : bytes / sizeof(pcm_[0]);
             for (std::size_t i = 0; i < pending_samples_; i += 2) {
                 float left = pcm_[i] * bgm_gain_, right = pcm_[i + 1] * bgm_gain_;
                 for (auto& voice : voices_) {
@@ -462,6 +566,7 @@ void AudioCommandPlayer::submit_audio() noexcept
                         }
                     }
                 }
+                mix_xa(left, right);
                 if (mono_output) {
                     left = right = (left + right) * 0.5f;
                 }

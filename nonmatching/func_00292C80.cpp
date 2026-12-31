@@ -14,7 +14,7 @@ extern "C" void func_00124200(void*, const void*);
 extern "C" void func_00123FF0(float, void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
 extern "C" float func_0030C0D0(const void*);
-extern "C" void func_00123408(float, sceVu0FVECTOR);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(const sceVu0FVECTOR, const void*);
 extern "C" void func_0027DC60(void*, const sceVu0FVECTOR);
 
@@ -22,7 +22,7 @@ extern "C" uint32_t func_00292C80(void* object)
 {
     uint8_t* bytes = static_cast<uint8_t*>(object);
     sceVu0FVECTOR transform;
-    sceVu0FVECTOR rotation;
+    alignas(16) float rotation[16]{};
     sceVu0FVECTOR result;
     if (bytes[0x250] != 0) {
         func_0013F530();

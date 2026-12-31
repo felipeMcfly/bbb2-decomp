@@ -4,12 +4,12 @@ extern "C" void func_00123EF0(void*, const void*, const void*);
 extern "C" float func_00122B70(const void*);
 extern "C" void func_00124200(void*, const void*);
 extern "C" void func_00123FF0(float, const void*, void*);
-extern "C" float func_00122C80(const void*, uint32_t);
+extern "C" float func_00122C80(const void*, const void*);
 extern "C" void func_00123F20(void*, const void*, const void*);
-extern "C" float* func_0012DFD0(int64_t);
+extern "C" float* func_0012DFD0(int32_t selector);
 extern "C" float func_00118BD0(float);
 extern "C" float func_00118918(float);
-extern "C" sceVu0FMATRIX* func_0012E030(int64_t);
+extern "C" uint32_t func_0012E030(int32_t selector);
 extern "C" uint8_t* func_00311670(uint8_t*, const void*);
 extern "C" uint8_t* func_00311560(uint8_t*, const void*);
 
@@ -45,7 +45,7 @@ extern "C" uint8_t* func_00310DA0(uint8_t* packet, const void* context)
     {
         sceVu0FVECTOR normalized;
         func_00124200(normalized, local);
-        float atten = func_00122C80(normalized, 0x0038A040) * -1.0f;
+        float atten = func_00122C80(normalized, reinterpret_cast<const void*>(uintptr_t{0x0038A040})) * -1.0f;
         if (atten < 0.0f) atten = 0.0f;
         const unsigned int power = ctx[0x80];
         for (unsigned int i = 0; i < power; ++i) atten *= atten;
@@ -63,7 +63,7 @@ extern "C" uint8_t* func_00310DA0(uint8_t* packet, const void* context)
     global_0038A080[0] = scratch[0] * (cs * half_width - sn * depth);
     global_0038A074[0] = scratch[5] * (sn * half_width - cs * depth);
     global_0038A084[0] = scratch[5] * (-sn * half_width - cs * depth);
-    sceVu0FMATRIX* matrix = func_0012E030(-1);
+    auto* matrix = reinterpret_cast<sceVu0FMATRIX*>(static_cast<uintptr_t>(func_0012E030(-1)));
     unsigned int shared_clip = 0x3F;
     const float offsets[2][2] = {
         { global_0038A070[0], global_0038A074[0] },

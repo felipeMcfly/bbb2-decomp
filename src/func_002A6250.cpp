@@ -2,7 +2,7 @@
 #include "pc_native_primitives.hpp"
 
 extern "C" float func_0030C0D0(const float*);
-extern "C" void func_00123408(float, sceVu0FMATRIX);
+extern "C" void func_00123408(float, void*);
 extern "C" void func_00124C38(sceVu0FMATRIX, const void*);
 #ifndef _WIN64
 extern "C" void func_00124C48(sceVu0FVECTOR, float, float, float);

@@ -2,8 +2,8 @@
 #include "pc_native_primitives.hpp"
 #include "ee_vu0_types.hpp"
 
-extern "C" uint32_t func_00131960();
-extern "C" float func_0026DDA0(float, float, uint32_t);
+extern "C" float func_00131960();
+extern "C" float func_0026DDA0(float, float, float);
 #ifndef _WIN64
 extern "C" void func_00124C48(float, float, float, sceVu0FVECTOR);
 #endif
